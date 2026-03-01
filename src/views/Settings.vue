@@ -1,0 +1,765 @@
+<template>
+  <DashboardLayout>
+    <template #header>
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900">Settings</h1>
+          <p class="mt-1 text-sm text-gray-500">
+            Manage your account security and system preferences.
+          </p>
+        </div>
+      </div>
+    </template>
+
+    <div class="p-6 max-w-6xl mx-auto">
+      <!-- Tab Navigation -->
+      <div class="border-b border-gray-200 mb-6">
+        <nav class="-mb-px flex space-x-8">
+          <button
+            v-for="tab in tabs"
+            :key="tab.key"
+            @click="handleTabChange(tab.key)"
+            :class="[
+              currentTab === tab.key
+                ? 'border-primary-500 text-primary-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300',
+              'whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm flex items-center gap-2'
+            ]"
+          >
+            <i :class="tab.icon"></i>
+            {{ tab.name }}
+            <span
+              v-if="tabHasUnsavedChanges(tab.key)"
+              class="w-2 h-2 bg-orange-400 rounded-full"
+              title="Unsaved changes"
+            ></span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+        <!-- Profile Tab -->
+        <div v-if="currentTab === 'profile'" class="p-6">
+          <h2 class="text-lg font-medium text-gray-900 mb-4">Profile Information</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+              <input id="username" type="text" :value="user?.username" disabled class="w-full border-gray-300 rounded-md bg-gray-50 text-gray-500">
+            </div>
+            <div>
+              <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <input id="email" type="email" :value="user?.email" disabled class="w-full border-gray-300 rounded-md bg-gray-50 text-gray-500">
+            </div>
+            <div>
+              <label for="role" class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+              <input id="role" type="text" :value="user?.role" disabled class="w-full border-gray-300 rounded-md bg-gray-50 text-gray-500">
+            </div>
+            <div>
+              <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+              <span id="status" :class="user?.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                {{ user?.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security Tab -->
+        <div v-if="currentTab === 'security'" class="p-6">
+          <h2 class="text-lg font-medium text-gray-900 mb-4">Security Settings</h2>
+          
+          <!-- MFA Status -->
+          <div class="mb-6">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <div class="p-2 rounded-lg" :class="mfaEnabled ? 'bg-green-100' : 'bg-gray-100'">
+                  <i :class="mfaEnabled ? 'ti ti-shield-check text-green-600' : 'ti ti-shield text-gray-400'" class="text-xl"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-gray-900">
+                    {{ mfaEnabled ? 'Two-factor authentication is enabled' : 'Two-factor authentication is disabled' }}
+                  </p>
+                  <p class="text-xs text-gray-500">
+                    {{ mfaEnabled ? 'Your account is protected with 2FA' : 'Enable 2FA to secure your account' }}
+                  </p>
+                </div>
+              </div>
+              <button
+                v-if="!mfaEnabled"
+                @click="startMfaSetup"
+                class="bg-primary-600 text-white hover:bg-primary-700 px-4 py-2 rounded-md text-sm font-medium transition-colors"
+              >
+                Enable 2FA
+              </button>
+              <button
+                v-else
+                @click="showDisableMfaModal = true"
+                class="border border-red-300 text-red-600 hover:bg-red-50 px-4 py-2 rounded-md text-sm font-medium transition-colors"
+              >
+                Disable 2FA
+              </button>
+            </div>
+
+            <!-- MFA Setup Steps -->
+            <div v-if="showMfaSetup" class="border-t border-gray-200 pt-6">
+              <!-- Step 1: QR Code -->
+              <div v-if="mfaStep === 1" class="text-center">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Step 1: Scan QR Code</h3>
+                <p class="text-sm text-gray-500 mb-6">Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)</p>
+                
+                <div v-if="mfaLoading" class="py-8">
+                  <i class="ti ti-loader animate-spin text-3xl text-gray-400"></i>
+                </div>
+                <div v-else-if="mfaQrCode" class="mb-6">
+                  <img :src="mfaQrCode" alt="MFA QR Code" class="mx-auto rounded-lg border border-gray-200 shadow-sm">
+                  <p class="text-xs text-gray-500 mt-3">Or enter this code manually: <code class="bg-gray-100 px-2 py-1 rounded">{{ mfaSecret }}</code></p>
+                </div>
+                
+                <button @click="mfaStep = 2" :disabled="!mfaQrCode" class="bg-primary-600 text-white hover:bg-primary-700 px-6 py-2 rounded-md text-sm font-medium transition-colors disabled:opacity-50">
+                  Next Step
+                </button>
+              </div>
+
+              <!-- Step 2: Verify Token -->
+              <div v-if="mfaStep === 2" class="text-center">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Step 2: Verify Setup</h3>
+                <p class="text-sm text-gray-500 mb-6">Enter the 6-digit code from your authenticator app to verify setup</p>
+                
+                <div class="flex justify-center mb-6">
+                  <input
+                    v-model="mfaVerifyToken"
+                    type="text"
+                    maxlength="6"
+                    class="w-40 text-center text-2xl font-mono tracking-widest border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500"
+                    placeholder="000000"
+                    @input="mfaVerifyToken = mfaVerifyToken.replace(/\D/g, '')"
+                  >
+                </div>
+                
+                <div v-if="mfaBackupCodes.length > 0" class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6 text-left">
+                  <h4 class="text-sm font-medium text-yellow-800 mb-2">Backup Codes</h4>
+                  <p class="text-xs text-yellow-700 mb-3">Save these codes in a safe place. You can use them to access your account if you lose your authenticator device.</p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <code v-for="(code, i) in mfaBackupCodes" :key="i" class="bg-yellow-100 px-2 py-1 rounded text-xs font-mono">{{ code }}</code>
+                  </div>
+                </div>
+                
+                <div class="flex justify-center gap-3">
+                  <button @click="mfaStep = 1" class="border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors">
+                    Back
+                  </button>
+                  <button @click="verifyAndEnableMfa" :disabled="mfaVerifyToken.length !== 6 || mfaLoading" class="bg-primary-600 text-white hover:bg-primary-700 px-6 py-2 rounded-md text-sm font-medium transition-colors disabled:opacity-50">
+                    {{ mfaLoading ? 'Verifying...' : 'Verify & Enable' }}
+                  </button>
+                </div>
+                
+                <p v-if="mfaError" class="text-red-600 text-sm mt-4">{{ mfaError }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- PIN Section (Cashiers only) -->
+          <div v-if="user?.role === 'CASHIER' || user?.role === 'ADMIN'" class="border-t border-gray-200 pt-6">
+            <h3 class="text-md font-medium text-gray-900 mb-4">PIN Authentication</h3>
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-medium text-gray-900">
+                  {{ pinSet ? 'PIN is set' : 'PIN is not set' }}
+                </p>
+                <p class="text-xs text-gray-500">Quick login for point-of-sale operations</p>
+              </div>
+              <button
+                v-if="!pinSet"
+                @click="showPinSetupModal = true"
+                class="bg-primary-600 text-white hover:bg-primary-700 px-4 py-2 rounded-md text-sm font-medium transition-colors"
+              >
+                Set PIN
+              </button>
+              <button
+                v-else
+                @click="showPinChangeModal = true"
+                class="border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors"
+              >
+                Change PIN
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Currency Tab -->
+        <div v-if="currentTab === 'currency'" class="p-6">
+          <h2 class="text-lg font-medium text-gray-900 mb-4">Currency Settings</h2>
+          
+          <div class="space-y-6">
+            <!-- Current Currency Display -->
+            <div>
+              <div class="block text-sm font-medium text-gray-700 mb-2">
+                Current Currency
+              </div>
+              <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                <span class="text-2xl">{{ currencySymbol }}</span>
+                <div>
+                  <p class="font-semibold text-gray-900">
+                    {{ activeCurrency?.name }}
+                  </p>
+                  <p class="text-sm text-gray-500">{{ activeCurrency?.code }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Currency Selector -->
+            <div>
+              <label for="currency-select" class="block text-sm font-medium text-gray-700 mb-2">
+                Select Currency
+              </label>
+              <select
+                id="currency-select"
+                v-model="currencyForm.selectedCurrency"
+                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                :disabled="loading"
+                @change="markTabAsDirty('currency')"
+              >
+                <option value="">Choose a currency...</option>
+                <optgroup
+                  v-for="region in groupedCurrencies"
+                  :key="region.name"
+                  :label="region.name"
+                >
+                  <option
+                    v-for="currency in region.currencies"
+                    :key="currency.code"
+                    :value="currency.code"
+                  >
+                    {{ currency.symbol }} {{ currency.name }} ({{ currency.code }})
+                  </option>
+                </optgroup>
+              </select>
+              <p class="mt-2 text-sm text-gray-500">
+                Select the currency to be used for all pricing and transactions
+              </p>
+            </div>
+
+            <!-- Preview Section -->
+            <div v-if="currencyForm.selectedCurrency && currencyForm.selectedCurrency !== currencySettings.activeCurrency">
+              <h3 class="text-sm font-medium text-gray-700 mb-3">Preview</h3>
+              <div class="space-y-2 p-4 bg-blue-50 rounded-lg">
+                <div class="flex justify-between">
+                  <span class="text-gray-700">Sample Product Price:</span>
+                  <span class="font-semibold">{{ formatPrice(99.99, currencyForm.selectedCurrency) }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-700">Order Total:</span>
+                  <span class="font-semibold">{{ formatPrice(1234.56, currencyForm.selectedCurrency) }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-700">Daily Sales:</span>
+                  <span class="font-semibold">{{ formatPrice(9876.54, currencyForm.selectedCurrency) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Tab -->
+        <div v-if="currentTab === 'payment'" class="p-6">
+          <PaymentSettings />
+        </div>
+
+        <!-- Danger Zone Tab -->
+        <div v-if="currentTab === 'danger'" class="p-6">
+          <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <h3 class="text-lg font-medium text-red-900 mb-2">Danger Zone</h3>
+            <p class="text-sm text-red-700">These actions are irreversible and may impact your system.</p>
+          </div>
+
+          <div class="space-y-6">
+            <!-- Sign out all devices -->
+            <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+              <div>
+                <p class="text-sm font-medium text-gray-900">Sign out of all devices</p>
+                <p class="text-xs text-gray-500">This will sign you out everywhere, including this device</p>
+              </div>
+              <button @click="logoutAll" class="border border-red-300 text-red-600 hover:bg-red-50 px-4 py-2 rounded-md text-sm font-medium transition-colors">
+                Sign Out All
+              </button>
+            </div>
+
+            <!-- Sample Data Management (Admin only) -->
+            <div v-if="user?.role === 'ADMIN'" class="flex items-start justify-between p-4 border border-gray-200 rounded-lg">
+              <div>
+                <p class="text-sm font-medium text-gray-900">Sample Data Management</p>
+                <p class="text-xs text-gray-500 mt-1">
+                  Remove seeded demo users, categories, products and discounts in one click.
+                </p>
+                <p v-if="sampleDataLoading" class="text-xs text-gray-500 mt-2">Loading sample data status...</p>
+                <p v-else-if="sampleDataStatus?.hasSampleData" class="text-xs text-amber-700 mt-2">
+                  Seed batch {{ sampleDataStatus.batchId }} ·
+                  {{ sampleDataStatus.counts.users }} users,
+                  {{ sampleDataStatus.counts.categories }} categories,
+                  {{ sampleDataStatus.counts.products }} products,
+                  {{ sampleDataStatus.counts.discounts }} discounts
+                </p>
+                <p v-else class="text-xs text-green-700 mt-2">No tracked sample data found.</p>
+              </div>
+              <button
+                @click="clearSampleData"
+                :disabled="sampleDataClearing || !sampleDataStatus?.hasSampleData"
+                class="border border-red-300 text-red-600 hover:bg-red-50 px-4 py-2 rounded-md text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {{ sampleDataClearing ? 'Clearing...' : 'Clear Sample Data' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Actions -->
+      <div v-if="currentTab !== 'profile'" class="mt-6 flex justify-end gap-3">
+        <button
+          v-if="tabHasUnsavedChanges(currentTab)"
+          @click="discardTabChanges(currentTab)"
+          class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+        >
+          Discard Changes
+        </button>
+        <button
+          v-if="currentTab === 'currency'"
+          @click="saveCurrencySettings"
+          :disabled="!tabHasUnsavedChanges('currency') || saving"
+          class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <i v-if="saving" class="ti ti-loader animate-spin mr-2"></i>
+          {{ saving ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Change Warning Modal -->
+    <div v-if="showTabChangeWarning" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50" @click.self="cancelTabChange">
+      <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Unsaved Changes</h3>
+        <p class="text-sm text-gray-500 mb-6">
+          You have unsaved changes on the {{ getTabName(currentTab) }} tab. If you continue, these changes will be discarded. Would you like to save your changes first?
+        </p>
+        
+        <div class="flex justify-end gap-3">
+          <button @click="discardAndContinue" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+            Discard & Continue
+          </button>
+          <button @click="saveAndContinue" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700">
+            Save & Continue
+          </button>
+          <button @click="cancelTabChange" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Message -->
+    <div v-if="showSuccess" class="fixed bottom-4 right-4 bg-green-50 border border-green-200 rounded-lg p-4 shadow-lg">
+      <div class="flex">
+        <i class="ti ti-check text-green-400"></i>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-green-800">Settings Saved</h3>
+          <div class="mt-1 text-sm text-green-700">
+            Your changes have been successfully saved.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All existing modals -->
+    <!-- Disable MFA Modal -->
+    <div v-if="showDisableMfaModal" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50" @click.self="showDisableMfaModal = false">
+      <div class="bg-white rounded-lg p-6 max-w-sm w-full mx-4">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Disable Two-Factor Authentication?</h3>
+        <p class="text-sm text-gray-500 mb-6">Your account will be less secure without 2FA. Are you sure you want to disable it?</p>
+        
+        <div class="flex justify-end gap-3">
+          <button @click="showDisableMfaModal = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+          <button @click="disableMfa" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700">Disable 2FA</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PIN Setup Modal -->
+    <div v-if="showPinSetupModal" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50" @click.self="showPinSetupModal = false">
+      <PinSetupModal @close="showPinSetupModal = false" @success="handlePinSet" />
+    </div>
+
+    <!-- PIN Change Modal -->
+    <div v-if="showPinChangeModal" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50" @click.self="showPinChangeModal = false">
+      <PinChangeModal @close="showPinChangeModal = false" @success="handlePinChanged" />
+    </div>
+  </DashboardLayout>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { useAuth } from '@/composables/useAuth'
+import { mfaService } from '@/services/mfa'
+import { adminToolsService, type SampleDataStatus } from '@/services/admin-tools'
+import { currencyService, type Currency, type CurrencySettings } from '@/services/currency'
+import PaymentSettings from './admin/settings/Payment.vue'
+import { SUPPORTED_CURRENCIES } from '@/services/currency'
+import PinSetupModal from '@/components/PinSetupModal.vue'
+import PinChangeModal from '@/components/PinChangeModal.vue'
+
+const { user, logout } = useAuth()
+
+// Tab management
+const tabs = [
+  { key: 'profile', name: 'Profile', icon: 'ti ti-user' },
+  { key: 'security', name: 'Security', icon: 'ti ti-shield' },
+  { key: 'currency', name: 'Currency', icon: 'ti ti-currency' },
+  { key: 'payment', name: 'Payment', icon: 'ti ti-credit-card' },
+  { key: 'danger', name: 'Danger Zone', icon: 'ti ti-alert-triangle' },
+]
+
+const currentTab = ref('profile')
+const pendingTab = ref<string | null>(null)
+const showTabChangeWarning = ref(false)
+const unsavedChanges = ref<Record<string, boolean>>({})
+const saving = ref(false)
+const showSuccess = ref(false)
+
+// Currency state
+const currencySettings = ref<CurrencySettings>({ activeCurrency: 'USD' })
+const activeCurrency = ref<Currency | null>(null)
+const supportedCurrencies = ref<Currency[]>([])
+const loading = ref(true)
+
+const currencyForm = ref({
+  selectedCurrency: '',
+})
+
+// MFA state
+const mfaEnabled = ref(false)
+const showMfaSetup = ref(false)
+const mfaStep = ref(1)
+const mfaLoading = ref(false)
+const mfaQrCode = ref('')
+const mfaSecret = ref('')
+const mfaVerifyToken = ref('')
+const mfaBackupCodes = ref<string[]>([])
+const mfaError = ref('')
+const showDisableMfaModal = ref(false)
+
+// PIN state
+const pinSet = ref(false)
+const showPinSetupModal = ref(false)
+const showPinChangeModal = ref(false)
+
+// Sample data state
+const sampleDataStatus = ref<SampleDataStatus | null>(null)
+const sampleDataLoading = ref(false)
+const sampleDataClearing = ref(false)
+
+// Computed properties
+const currencySymbol = computed(() => {
+  return activeCurrency.value?.symbol || '$'
+})
+
+const groupedCurrencies = computed(() => {
+  const groups = [
+    {
+      name: 'Major Currencies',
+      currencies: supportedCurrencies.value.filter(c => 
+        ['USD', 'EUR', 'GBP', 'JPY'].includes(c.code)
+      )
+    },
+    {
+      name: 'Americas',
+      currencies: supportedCurrencies.value.filter(c => 
+        ['CAD', 'BRL', 'MXN'].includes(c.code)
+      )
+    },
+    {
+      name: 'Europe',
+      currencies: supportedCurrencies.value.filter(c => 
+        ['CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'RUB'].includes(c.code)
+      )
+    },
+    {
+      name: 'Asia & Middle East',
+      currencies: supportedCurrencies.value.filter(c => 
+        ['CNY', 'INR', 'THB', 'VND', 'IDR', 'MYR', 'PHP', 'SGD', 'HKD', 'KRW', 'ILS', 'SAR', 'AED'].includes(c.code)
+      )
+    },
+    {
+      name: 'Africa',
+      currencies: supportedCurrencies.value.filter(c => 
+        ['NGN', 'KES', 'TZS', 'UGX', 'GHS', 'EGP', 'MAD', 'ZAR'].includes(c.code)
+      )
+    },
+    {
+      name: 'Oceania',
+      currencies: supportedCurrencies.value.filter(c => 
+        ['AUD', 'NZD'].includes(c.code)
+      )
+    }
+  ].filter(group => group.currencies.length > 0)
+
+  return groups
+})
+
+// Methods
+const tabHasUnsavedChanges = (tabKey: string) => {
+  return unsavedChanges.value[tabKey] || false
+}
+
+const markTabAsDirty = (tabKey: string) => {
+  unsavedChanges.value[tabKey] = true
+}
+
+const markTabAsClean = (tabKey: string) => {
+  unsavedChanges.value[tabKey] = false
+}
+
+const getTabName = (tabKey: string) => {
+  return tabs.find(t => t.key === tabKey)?.name || tabKey
+}
+
+const handleTabChange = (tabKey: string) => {
+  if (tabKey === currentTab.value) return
+
+  if (tabHasUnsavedChanges(currentTab.value)) {
+    pendingTab.value = tabKey
+    showTabChangeWarning.value = true
+  } else {
+    currentTab.value = tabKey
+  }
+}
+
+const cancelTabChange = () => {
+  pendingTab.value = null
+  showTabChangeWarning.value = false
+}
+
+const discardAndContinue = () => {
+  discardTabChanges(currentTab.value)
+  if (pendingTab.value) {
+    currentTab.value = pendingTab.value
+    pendingTab.value = null
+  }
+  showTabChangeWarning.value = false
+}
+
+const saveAndContinue = async () => {
+  if (currentTab.value === 'currency') {
+    await saveCurrencySettings()
+    if (pendingTab.value) {
+      currentTab.value = pendingTab.value
+      pendingTab.value = null
+    }
+    showTabChangeWarning.value = false
+  }
+}
+
+const discardTabChanges = (tabKey: string) => {
+  if (tabKey === 'currency') {
+    currencyForm.value.selectedCurrency = currencySettings.value.activeCurrency
+  }
+  markTabAsClean(tabKey)
+}
+
+const formatPrice = (amount: number, currencyCode: string): string => {
+  const currency = supportedCurrencies.value.find(c => c.code === currencyCode)
+  if (!currency) return `$${amount.toFixed(2)}`
+
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: currency.code,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount)
+  } catch (error) {
+    console.warn('Currency formatting failed:', error)
+    return `${currency.symbol}${amount.toFixed(2)}`
+  }
+}
+
+// Currency methods
+const loadCurrencySettings = async () => {
+  try {
+    loading.value = true
+    currencySettings.value = await currencyService.getSettings()
+    activeCurrency.value = await currencyService.getActiveCurrency()
+    supportedCurrencies.value = SUPPORTED_CURRENCIES
+  } catch (error) {
+    console.error('Failed to load currency settings:', error)
+    supportedCurrencies.value = SUPPORTED_CURRENCIES
+  } finally {
+    loading.value = false
+  }
+}
+
+const saveCurrencySettings = async () => {
+  if (!currencyForm.value.selectedCurrency || currencyForm.value.selectedCurrency === currencySettings.value.activeCurrency) {
+    return
+  }
+
+  try {
+    saving.value = true
+    await currencyService.updateSettings({ activeCurrency: currencyForm.value.selectedCurrency })
+    currencySettings.value.activeCurrency = currencyForm.value.selectedCurrency
+    activeCurrency.value = await currencyService.getActiveCurrency()
+    
+    markTabAsClean('currency')
+    showSuccess.value = true
+    setTimeout(() => {
+      showSuccess.value = false
+    }, 3000)
+  } catch (error) {
+    console.error('Failed to update currency:', error)
+    alert('Failed to update currency. Please try again.')
+  } finally {
+    saving.value = false
+  }
+}
+
+// MFA methods
+const checkMfaStatus = async () => {
+  try {
+    mfaEnabled.value = await mfaService.isEnabled()
+  } catch (error) {
+    console.error('Failed to check MFA status:', error)
+  }
+}
+
+const startMfaSetup = async () => {
+  try {
+    mfaLoading.value = true
+    mfaError.value = ''
+    const setup = await mfaService.setup()
+    mfaQrCode.value = setup.qrCode
+    mfaSecret.value = setup.secret
+    showMfaSetup.value = true
+  } catch (error: any) {
+    mfaError.value = error.response?.data?.message || 'Failed to setup MFA'
+  } finally {
+    mfaLoading.value = false
+  }
+}
+
+const verifyAndEnableMfa = async () => {
+  try {
+    mfaLoading.value = true
+    mfaError.value = ''
+    const result = await mfaService.verifyAndEnable(mfaVerifyToken.value)
+    if (result.backupCodes) {
+      mfaBackupCodes.value = result.backupCodes
+    }
+    mfaEnabled.value = true
+    showMfaSetup.value = false
+    mfaStep.value = 1
+    mfaVerifyToken.value = ''
+    showSuccess.value = true
+    setTimeout(() => {
+      showSuccess.value = false
+    }, 3000)
+  } catch (error: any) {
+    mfaError.value = error.response?.data?.message || 'Invalid verification code'
+  } finally {
+    mfaLoading.value = false
+  }
+}
+
+const disableMfa = async () => {
+  try {
+    await mfaService.disable()
+    mfaEnabled.value = false
+    showDisableMfaModal.value = false
+    showSuccess.value = true
+    setTimeout(() => {
+      showSuccess.value = false
+    }, 3000)
+  } catch (error: any) {
+    alert(error.response?.data?.message || 'Failed to disable MFA')
+  }
+}
+
+// PIN methods
+const checkPinStatus = () => {
+  // The pinEnabled status is already included in the user object from JWT
+  pinSet.value = user.value?.pinEnabled || false
+}
+
+const handlePinSet = () => {
+  pinSet.value = true
+  showPinSetupModal.value = false
+  showSuccess.value = true
+  setTimeout(() => {
+    showSuccess.value = false
+  }, 3000)
+}
+
+const handlePinChanged = () => {
+  showPinChangeModal.value = false
+  showSuccess.value = true
+  setTimeout(() => {
+    showSuccess.value = false
+  }, 3000)
+}
+
+// Sample data methods
+const loadSampleDataStatus = async () => {
+  if (user.value?.role !== 'ADMIN') return
+  
+  try {
+    sampleDataLoading.value = true
+    sampleDataStatus.value = await adminToolsService.getSampleDataStatus()
+  } catch (error) {
+    console.error('Failed to load sample data status:', error)
+  } finally {
+    sampleDataLoading.value = false
+  }
+}
+
+const clearSampleData = async () => {
+  if (!confirm('Are you sure you want to clear all sample data? This action cannot be undone.')) {
+    return
+  }
+
+  try {
+    sampleDataClearing.value = true
+    await adminToolsService.clearSampleData()
+    await loadSampleDataStatus()
+    showSuccess.value = true
+    setTimeout(() => {
+      showSuccess.value = false
+    }, 3000)
+  } catch (error: any) {
+    alert(error.response?.data?.message || 'Failed to clear sample data')
+  } finally {
+    sampleDataClearing.value = false
+  }
+}
+
+// Other methods
+const logoutAll = async () => {
+  if (!confirm('Are you sure you want to sign out of all devices?')) {
+    return
+  }
+  
+  try {
+    // This would be an API call to invalidate all sessions
+    await logout()
+  } catch (error) {
+    console.error('Failed to logout all devices:', error)
+  }
+}
+
+// Initialize
+onMounted(async () => {
+  checkMfaStatus()
+  checkPinStatus()
+  await Promise.all([
+    loadCurrencySettings(),
+    loadSampleDataStatus(),
+  ])
+})
+</script>
