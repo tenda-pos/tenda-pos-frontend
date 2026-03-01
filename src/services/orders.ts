@@ -1,0 +1,168 @@
+import { apiService } from './api'
+import { offlineOrdersStore } from './offline-orders'
+
+export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'REFUNDED'
+export type PaymentMethod = 'CASH'
+
+export interface OrderItem {
+  id: string
+  productId: string
+  productName: string
+  quantity: number
+  unitPrice: number
+  totalPrice: number
+  bulkPriceApplied?: boolean
+}
+
+export interface CreateOrderResult {
+  queued: boolean
+  order?: Order
+  queueId?: string
+}
+
+export interface Order {
+  id: string
+  customerId?: string
+  customerEmail?: string
+  customerName?: string
+  items: OrderItem[]
+  subtotal: number
+  tax: number
+  totalAmount: number
+  paymentMethod: PaymentMethod
+  status: OrderStatus
+  ipAddress?: string
+  userAgent?: string
+  deviceId?: string
+  idempotencyKey?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface OrderQuery {
+  page?: number
+  limit?: number
+  status?: OrderStatus
+  customerId?: string
+  dateFrom?: string
+  dateTo?: string
+  sortBy?: 'createdAt' | 'totalAmount' | 'status'
+  sortOrder?: 'asc' | 'desc'
+}
+
+export interface OrderStats {
+  totalOrders: number
+  totalRevenue: number
+  averageOrderValue: number
+  ordersByStatus: Record<OrderStatus, number>
+  topProducts: Array<{
+    productId: string
+    productName: string
+    quantitySold: number
+    revenue: number
+  }>
+}
+
+export interface CreateOrderDto {
+  customerId?: string
+  customerEmail?: string
+  customerName?: string
+  items: Array<{
+    productId: string
+    quantity: number
+  }>
+  idempotencyKey: string
+}
+
+export interface PaginatedOrders {
+  data: Order[]
+  meta: {
+    total: number
+    page: number
+    limit: number
+    totalPages: number
+  }
+}
+
+export class OrdersService {
+  async getOrders(params?: OrderQuery): Promise<PaginatedOrders> {
+    return apiService.get('/orders', { params })
+  }
+
+  async getOrder(id: string): Promise<Order> {
+    return apiService.get(`/orders/${id}`)
+  }
+
+  async createOrder(data: CreateOrderDto): Promise<Order> {
+    return apiService.post('/orders', data)
+  }
+
+  async createOrderWithOfflineFallback(data: CreateOrderDto): Promise<CreateOrderResult> {
+    const shouldQueue = !navigator.onLine
+
+    if (shouldQueue) {
+      const record = await offlineOrdersStore.enqueue(data)
+      return { queued: true, queueId: record.id }
+    }
+
+    try {
+      const order = await this.createOrder(data)
+      return { queued: false, order }
+    } catch (error) {
+      const record = await offlineOrdersStore.enqueue(data)
+      console.warn('Order queued for sync due to network/server issue', error)
+      return { queued: true, queueId: record.id }
+    }
+  }
+
+  async syncQueuedOrders(): Promise<{ synced: number; failed: number }> {
+    if (!navigator.onLine) {
+      return { synced: 0, failed: 0 }
+    }
+
+    const queued = await offlineOrdersStore.list()
+    let synced = 0
+    let failed = 0
+
+    for (const record of queued) {
+      try {
+        await this.createOrder(record.payload)
+        await offlineOrdersStore.remove(record.id)
+        synced++
+      } catch (error) {
+        failed++
+        await offlineOrdersStore.markFailure(
+          record.id,
+          error instanceof Error ? error.message : 'Failed to sync queued order',
+        )
+      }
+    }
+
+    return { synced, failed }
+  }
+
+  async confirmOrder(id: string): Promise<Order> {
+    return apiService.post(`/orders/${id}/confirm`)
+  }
+
+  async completeOrder(id: string): Promise<Order> {
+    return apiService.post(`/orders/${id}/complete`)
+  }
+
+  async cancelOrder(id: string): Promise<Order> {
+    return apiService.post(`/orders/${id}/cancel`)
+  }
+
+  async refundOrder(id: string, reason?: string): Promise<Order> {
+    return apiService.post(`/orders/${id}/refund`, { reason })
+  }
+
+  async getOrderStats(dateFrom?: string, dateTo?: string): Promise<OrderStats> {
+    const params: Record<string, string> = {}
+    if (dateFrom) params.dateFrom = dateFrom
+    if (dateTo) params.dateTo = dateTo
+    return apiService.get('/orders/stats', { params })
+  }
+}
+
+export const ordersService = new OrdersService()
