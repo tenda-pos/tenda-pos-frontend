@@ -292,7 +292,7 @@
     </div>
     
     <!-- Version Footer -->
-    <div class="fixed bottom-0 left-0 right-0 text-center py-4 text-sm text-gray-500">
+    <div class="text-center py-4 text-sm text-gray-500 mt-8">
       Version {{ APP_VERSION }} &bull; {{ BUILD_DATE }}
     </div>
   </div>
