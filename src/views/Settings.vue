@@ -64,6 +64,147 @@
           </div>
         </div>
 
+        <!-- Business Settings Tab -->
+        <div v-if="currentTab === 'business'" class="p-6">
+          <h2 class="text-lg font-medium text-gray-900 mb-4">Business Information</h2>
+          <p class="text-sm text-gray-500 mb-6">
+            Configure your business details. This information will appear on receipts and throughout the application.
+          </p>
+
+          <div class="space-y-6">
+            <!-- Business Name -->
+            <div>
+              <label for="business-name" class="block text-sm font-medium text-gray-700 mb-1">
+                Business Name <span class="text-red-500">*</span>
+              </label>
+              <input
+                id="business-name"
+                v-model="businessForm.name"
+                type="text"
+                required
+                class="w-full border-gray-300 rounded-md"
+                @input="markTabAsDirty('business')"
+              />
+            </div>
+
+            <!-- Logo Upload -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Business Logo</label>
+              <div class="flex items-start gap-4">
+                <div class="flex-shrink-0">
+                  <div class="w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center overflow-hidden bg-gray-50">
+                    <img
+                      v-if="logoPreview || businessForm.logoUrl"
+                      :src="logoPreview || businessForm.logoUrl || ''"
+                      alt="Business Logo"
+                      class="w-full h-full object-contain"
+                    />
+                    <i v-else class="ti ti-building-store text-4xl text-gray-400"></i>
+                  </div>
+                </div>
+                <div class="flex-1">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    class="hidden"
+                    ref="logoInput"
+                    @change="handleLogoSelect"
+                  />
+                  <button
+                    type="button"
+                    @click="$refs.logoInput?.click()"
+                    :disabled="uploadingLogo"
+                    class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
+                  >
+                    <i v-if="uploadingLogo" class="ti ti-loader animate-spin mr-2"></i>
+                    {{ uploadingLogo ? 'Uploading...' : 'Choose Image' }}
+                  </button>
+                  <p class="text-xs text-gray-500 mt-2">
+                    Recommended: Square image, at least 200x200px. PNG or JPG format.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Address -->
+            <div>
+              <label for="business-address" class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+              <textarea
+                id="business-address"
+                v-model="businessForm.address"
+                rows="3"
+                class="w-full border-gray-300 rounded-md"
+                @input="markTabAsDirty('business')"
+              ></textarea>
+            </div>
+
+            <!-- Phone and Email -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label for="business-phone" class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                <input
+                  id="business-phone"
+                  v-model="businessForm.phone"
+                  type="tel"
+                  class="w-full border-gray-300 rounded-md"
+                  @input="markTabAsDirty('business')"
+                />
+              </div>
+              <div>
+                <label for="business-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <input
+                  id="business-email"
+                  v-model="businessForm.email"
+                  type="email"
+                  class="w-full border-gray-300 rounded-md"
+                  @input="markTabAsDirty('business')"
+                />
+              </div>
+            </div>
+
+            <!-- Tax ID and VAT -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label for="business-tax-id" class="block text-sm font-medium text-gray-700 mb-1">Tax ID / Registration Number</label>
+                <input
+                  id="business-tax-id"
+                  v-model="businessForm.taxId"
+                  type="text"
+                  class="w-full border-gray-300 rounded-md"
+                  @input="markTabAsDirty('business')"
+                />
+              </div>
+              <div>
+                <label for="business-vat" class="block text-sm font-medium text-gray-700 mb-1">VAT Percentage (%)</label>
+                <input
+                  id="business-vat"
+                  v-model.number="businessForm.vatPercentage"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  class="w-full border-gray-300 rounded-md"
+                  @input="markTabAsDirty('business')"
+                />
+              </div>
+            </div>
+
+            <!-- Receipt Footer -->
+            <div>
+              <label for="receipt-footer" class="block text-sm font-medium text-gray-700 mb-1">Receipt Footer</label>
+              <textarea
+                id="receipt-footer"
+                v-model="businessForm.receiptFooter"
+                rows="2"
+                placeholder="Thank you for your business!"
+                class="w-full border-gray-300 rounded-md"
+                @input="markTabAsDirty('business')"
+              ></textarea>
+              <p class="text-xs text-gray-500 mt-1">This message will appear at the bottom of all receipts.</p>
+            </div>
+          </div>
+        </div>
+
         <!-- Security Tab -->
         <div v-if="currentTab === 'security'" class="p-6">
           <h2 class="text-lg font-medium text-gray-900 mb-4">Security Settings</h2>
@@ -314,13 +455,22 @@
       </div>
 
       <!-- Tab Actions -->
-      <div v-if="currentTab !== 'profile'" class="mt-6 flex justify-end gap-3">
+      <div v-if="currentTab !== 'profile' && currentTab !== 'security' && currentTab !== 'payment' && currentTab !== 'danger'" class="mt-6 flex justify-end gap-3">
         <button
           v-if="tabHasUnsavedChanges(currentTab)"
           @click="discardTabChanges(currentTab)"
           class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
         >
           Discard Changes
+        </button>
+        <button
+          v-if="currentTab === 'business'"
+          @click="saveBusinessSettings"
+          :disabled="!tabHasUnsavedChanges('business') || saving"
+          class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <i v-if="saving" class="ti ti-loader animate-spin mr-2"></i>
+          {{ saving ? 'Saving...' : 'Save Changes' }}
         </button>
         <button
           v-if="currentTab === 'currency'"
@@ -402,6 +552,7 @@ import { useAuth } from '@/composables/useAuth'
 import { mfaService } from '@/services/mfa'
 import { adminToolsService, type SampleDataStatus } from '@/services/admin-tools'
 import { currencyService, type Currency, type CurrencySettings } from '@/services/currency'
+import { settingsService, type BusinessSettings } from '@/services/settings'
 import PaymentSettings from './admin/settings/Payment.vue'
 import { SUPPORTED_CURRENCIES } from '@/services/currency'
 import PinSetupModal from '@/components/PinSetupModal.vue'
@@ -412,6 +563,7 @@ const { user, logout } = useAuth()
 // Tab management
 const tabs = [
   { key: 'profile', name: 'Profile', icon: 'ti ti-user' },
+  { key: 'business', name: 'Business', icon: 'ti ti-building-store' },
   { key: 'security', name: 'Security', icon: 'ti ti-shield' },
   { key: 'currency', name: 'Currency', icon: 'ti ti-currency' },
   { key: 'payment', name: 'Payment', icon: 'ti ti-credit-card' },
@@ -456,6 +608,31 @@ const showPinChangeModal = ref(false)
 const sampleDataStatus = ref<SampleDataStatus | null>(null)
 const sampleDataLoading = ref(false)
 const sampleDataClearing = ref(false)
+
+// Business settings state
+const businessSettings = ref<BusinessSettings>({
+  name: 'Tenda POS',
+  address: '',
+  logoUrl: null,
+  phone: '',
+  email: '',
+  taxId: '',
+  receiptFooter: '',
+  vatPercentage: 0,
+})
+const businessForm = ref({
+  name: '',
+  address: '',
+  logoUrl: null as string | null,
+  phone: '',
+  email: '',
+  taxId: '',
+  receiptFooter: '',
+  vatPercentage: 0,
+})
+const logoFile = ref<File | null>(null)
+const logoPreview = ref<string | null>(null)
+const uploadingLogo = ref(false)
 
 // Computed properties
 const currencySymbol = computed(() => {
@@ -550,17 +727,32 @@ const discardAndContinue = () => {
 const saveAndContinue = async () => {
   if (currentTab.value === 'currency') {
     await saveCurrencySettings()
-    if (pendingTab.value) {
-      currentTab.value = pendingTab.value
-      pendingTab.value = null
-    }
-    showTabChangeWarning.value = false
+  } else if (currentTab.value === 'business') {
+    await saveBusinessSettings()
   }
+  
+  if (pendingTab.value) {
+    currentTab.value = pendingTab.value
+    pendingTab.value = null
+  }
+  showTabChangeWarning.value = false
 }
 
 const discardTabChanges = (tabKey: string) => {
   if (tabKey === 'currency') {
     currencyForm.value.selectedCurrency = currencySettings.value.activeCurrency
+  } else if (tabKey === 'business') {
+    businessForm.value = {
+      name: businessSettings.value.name,
+      address: businessSettings.value.address || '',
+      logoUrl: businessSettings.value.logoUrl || null,
+      phone: businessSettings.value.phone || '',
+      email: businessSettings.value.email || '',
+      taxId: businessSettings.value.taxId || '',
+      receiptFooter: businessSettings.value.receiptFooter || '',
+      vatPercentage: businessSettings.value.vatPercentage,
+    }
+    logoPreview.value = businessForm.value.logoUrl
   }
   markTabAsClean(tabKey)
 }
@@ -579,6 +771,86 @@ const formatPrice = (amount: number, currencyCode: string): string => {
   } catch (error) {
     console.warn('Currency formatting failed:', error)
     return `${currency.symbol}${amount.toFixed(2)}`
+  }
+}
+
+// Business settings methods
+const loadBusinessSettings = async () => {
+  try {
+    businessSettings.value = await settingsService.getBusinessSettings()
+    businessForm.value = {
+      name: businessSettings.value.name,
+      address: businessSettings.value.address || '',
+      logoUrl: businessSettings.value.logoUrl || null,
+      phone: businessSettings.value.phone || '',
+      email: businessSettings.value.email || '',
+      taxId: businessSettings.value.taxId || '',
+      receiptFooter: businessSettings.value.receiptFooter || '',
+      vatPercentage: businessSettings.value.vatPercentage,
+    }
+    if (businessForm.value.logoUrl) {
+      logoPreview.value = businessForm.value.logoUrl
+    }
+  } catch (error) {
+    console.error('Failed to load business settings:', error)
+  }
+}
+
+const handleLogoSelect = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  if (!input.files || !input.files[0]) return
+
+  const file = input.files[0]
+  logoFile.value = file
+
+  // Create preview
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    logoPreview.value = e.target?.result as string
+  }
+  reader.readAsDataURL(file)
+
+  // Upload immediately
+  try {
+    uploadingLogo.value = true
+    const result = await settingsService.uploadBusinessLogo(file)
+    businessForm.value.logoUrl = result.url
+    // Update preview to show the uploaded URL
+    logoPreview.value = result.url
+    markTabAsDirty('business')
+  } catch (error: any) {
+    alert(error?.response?.data?.message || 'Failed to upload logo')
+    logoPreview.value = businessForm.value.logoUrl
+  } finally {
+    uploadingLogo.value = false
+  }
+}
+
+const saveBusinessSettings = async () => {
+  if (!businessForm.value.name) {
+    alert('Business name is required')
+    return
+  }
+
+  try {
+    saving.value = true
+    await settingsService.updateBusinessSettings(businessForm.value)
+    businessSettings.value = { ...businessForm.value }
+    
+    // Refresh the global business settings store to update branding throughout the app
+    const { useBusinessSettingsStore } = await import('@/stores/businessSettings')
+    const businessSettingsStore = useBusinessSettingsStore()
+    await businessSettingsStore.fetchBusinessSettings()
+    
+    markTabAsClean('business')
+    showSuccess.value = true
+    setTimeout(() => {
+      showSuccess.value = false
+    }, 3000)
+  } catch (error: any) {
+    alert(error?.response?.data?.message || 'Failed to update business settings')
+  } finally {
+    saving.value = false
   }
 }
 
@@ -758,6 +1030,7 @@ onMounted(async () => {
   checkMfaStatus()
   checkPinStatus()
   await Promise.all([
+    loadBusinessSettings(),
     loadCurrencySettings(),
     loadSampleDataStatus(),
   ])
