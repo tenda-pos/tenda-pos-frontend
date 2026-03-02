@@ -9,6 +9,12 @@ export enum ReceiptPaperSize {
   LETTER = "Letter",
 }
 
+export enum MarkupCalculationMode {
+  COST_BASED = "cost_based",
+  FLEXIBLE = "flexible",
+  PRICE_BASED = "price_based",
+}
+
 export interface BusinessSettings {
   name: string;
   address?: string;
@@ -18,6 +24,7 @@ export interface BusinessSettings {
   taxId?: string;
   receiptFooter?: string;
   receiptPaperSize?: ReceiptPaperSize;
+  markupCalculationMode?: MarkupCalculationMode;
 }
 
 export interface AppSettings {
@@ -37,6 +44,7 @@ const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
   taxId: "",
   receiptFooter: "Thank you for your business!",
   receiptPaperSize: ReceiptPaperSize.MM_80,
+  markupCalculationMode: MarkupCalculationMode.FLEXIBLE,
 };
 
 export const useBusinessSettingsStore = defineStore('businessSettings', () => {
@@ -61,6 +69,12 @@ export const useBusinessSettingsStore = defineStore('businessSettings', () => {
     () =>
       settings.value?.business?.receiptPaperSize ||
       DEFAULT_BUSINESS_SETTINGS.receiptPaperSize,
+  );
+
+  const markupCalculationMode = computed(
+    () =>
+      settings.value?.business?.markupCalculationMode ||
+      DEFAULT_BUSINESS_SETTINGS.markupCalculationMode,
   );
 
   const hasCustomBranding = computed(() => {
@@ -146,6 +160,7 @@ export const useBusinessSettingsStore = defineStore('businessSettings', () => {
     businessTaxId,
     receiptFooter,
     receiptPaperSize,
+    markupCalculationMode,
     hasCustomBranding,
     // Actions
     fetchSettings,

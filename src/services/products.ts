@@ -19,22 +19,24 @@ export type {
 } from '@/types/product'
 
 export interface CreateProductDto {
-  name: string
-  description?: string
-  sku?: string
-  barcode?: string
-  price: number
-  costPrice?: number
-  markupType?: 'percentage' | 'fixed'
-  markupValue?: number
-  categoryId?: string | null
-  categoryIds?: string[]
-  isActive?: boolean
-  trackStock?: boolean
-  stockQuantity?: number
-  lowStockThreshold?: number
-  vatPercentage?: number
-  images?: ProductImage[]
+  name: string;
+  description?: string;
+  sku?: string;
+  barcode?: string;
+  price: number;
+  costPrice?: number;
+  markupType?: "percentage" | "fixed";
+  markupValue?: number;
+  categoryId?: string | null;
+  categoryIds?: string[];
+  isActive?: boolean;
+  trackStock?: boolean;
+  stockQuantity?: number;
+  lowStockThreshold?: number;
+  vatPercentage?: number;
+  vatExempt?: boolean;
+  vatRateType?: "STANDARD" | "REDUCED" | "ZERO_RATED";
+  images?: ProductImage[];
 }
 
 export interface UpdateProductDto extends Partial<CreateProductDto> {}

@@ -10,6 +10,7 @@ export interface BusinessSettings {
   receiptFooter?: string;
   vatPercentage: number;
   receiptPaperSize?: string;
+  markupCalculationMode?: string;
 }
 
 export interface UpdateBusinessSettingsDto {
@@ -22,6 +23,7 @@ export interface UpdateBusinessSettingsDto {
   receiptFooter?: string;
   vatPercentage?: number;
   receiptPaperSize?: string;
+  markupCalculationMode?: string;
 }
 
 export class SettingsService {
