@@ -60,10 +60,11 @@ export interface CsvValidationError {
 }
 
 export interface CsvImportResult {
-  created: number
-  failed: number
-  errors: CsvValidationError[]
-  warnings: string[]
+  created: number;
+  updated: number;
+  failed: number;
+  errors: CsvValidationError[];
+  warnings: string[];
 }
 
 export class ProductsService {

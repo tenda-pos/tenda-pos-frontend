@@ -152,10 +152,14 @@ const executeImport = async () => {
     importResult.value = result
     currentStep.value = 'result'
 
+    const total = result.created + (result.updated || 0) + result.failed
     if (result.failed === 0) {
-      success(`Successfully imported ${result.created} products!`)
+      const message = result.updated 
+        ? `Successfully processed ${total} products: ${result.created} created, ${result.updated} updated!`
+        : `Successfully imported ${result.created} products!`
+      success(message)
     } else {
-      showError(`Import completed with ${result.failed} errors out of ${result.created + result.failed} products`)
+      showError(`Import completed with ${result.failed} errors out of ${total} products`)
     }
   } catch (err: any) {
     showError(err?.response?.data?.message || 'Import failed')
@@ -485,7 +489,10 @@ const finishImport = () => {
               Import {{ importResult.failed === 0 ? 'Successful' : importResult.created > 0 ? 'Partially Successful' : 'Failed' }}
             </h2>
             <p class="text-gray-600">
-              {{ importResult.created }} products imported successfully
+              {{ importResult.created }} created
+              <span v-if="importResult.updated">
+                , {{ importResult.updated }} updated
+              </span>
               <span v-if="importResult.failed > 0">
                 , {{ importResult.failed }} failed
               </span>
@@ -493,10 +500,14 @@ const finishImport = () => {
           </div>
 
           <!-- Summary Stats -->
-          <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="grid grid-cols-3 gap-4 mb-6">
             <div class="bg-green-50 rounded-lg p-4 text-center">
               <p class="text-3xl font-bold text-green-600">{{ importResult.created }}</p>
-              <p class="text-sm text-green-700">Successfully Created</p>
+              <p class="text-sm text-green-700">Created</p>
+            </div>
+            <div class="bg-blue-50 rounded-lg p-4 text-center">
+              <p class="text-3xl font-bold text-blue-600">{{ importResult.updated || 0 }}</p>
+              <p class="text-sm text-blue-700">Updated</p>
             </div>
             <div
               :class="[
