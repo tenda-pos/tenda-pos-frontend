@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v4.0.0...v5.0.0) (2026-03-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* The application version is now reported as 4.0.0.
+
+### Features
+
+* bump application version to 4.0.0 ([fd23afd](https://github.com/Tenda-POS/tenda-pos-frontend/commit/fd23afd370431a350ab8feebf2549a6ef2f5ae3a))
+* **ui:** enhance login view responsiveness with visual feedback mechanisms ([df99569](https://github.com/Tenda-POS/tenda-pos-frontend/commit/df9956954b6e9869e2b77deea40c68bb03854e50))
+
 ## [4.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v3.0.0...v4.0.0) (2026-03-02)
 
 
