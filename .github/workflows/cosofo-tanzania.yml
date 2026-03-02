@@ -104,7 +104,7 @@ jobs:
           command_timeout: 10m
           script: |
             # Navigate to deployment directory
-            cd ~/deployments/prod/cosofo-tanzania-pos
+            cd ~/deployments/prod/cosofo-tanzania-pos-frontend
 
             # Resolve compose file path used on server
             if [ -f docker-compose.frontend.yml ]; then
