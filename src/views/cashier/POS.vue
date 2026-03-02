@@ -872,8 +872,21 @@ const printReceipt = () => {
   const businessName = settingsStore.businessName
   const receiptFooter = settingsStore.receiptFooter
   const businessAddress = settingsStore.businessAddress
+  const businessLogo = settingsStore.businessLogoUrl
+  const paperSize = settingsStore.receiptPaperSize || '80mm'
 
-  const popup = window.open('', '_blank', 'width=420,height=700')
+  // Paper size configurations
+  const paperSizes: Record<string, { width: string; fontSize: string; logoSize: string }> = {
+    '58mm': { width: '58mm', fontSize: '11px', logoSize: '50px' },
+    '80mm': { width: '80mm', fontSize: '13px', logoSize: '60px' },
+    'A4': { width: '210mm', fontSize: '14px', logoSize: '80px' },
+    'Letter': { width: '8.5in', fontSize: '14px', logoSize: '80px' }
+  }
+
+  const config = paperSizes[paperSize] || paperSizes['80mm']
+  const popupWidth = paperSize === 'A4' || paperSize === 'Letter' ? 800 : 420
+
+  const popup = window.open('', '_blank', `width=${popupWidth},height=700`)
   if (!popup) return
 
   popup.document.write(`
@@ -881,55 +894,82 @@ const printReceipt = () => {
       <head>
         <title>Receipt ${receiptNumber}</title>
         <style>
-          body { font-family: Arial, sans-serif; margin: 16px; color: #111827; }
-          .header { text-align: center; margin-bottom: 16px; }
-          .business-name { margin: 0; font-size: 20px; font-weight: bold; }
-          .business-address { margin: 4px 0 0; font-size: 11px; color: #6b7280; }
-          .meta { font-size: 12px; color: #4b5563; margin-bottom: 12px; }
-          table { width: 100%; border-collapse: collapse; font-size: 13px; }
-          th, td { padding: 6px 0; border-bottom: 1px dashed #d1d5db; }
-          th { text-align: left; font-size: 12px; color: #6b7280; }
-          .totals { margin-top: 14px; font-size: 14px; }
-          .row { display: flex; justify-content: space-between; margin: 6px 0; }
-          .total { font-weight: bold; font-size: 16px; border-top: 1px solid #d1d5db; padding-top: 8px; }
-          .footer { margin-top: 18px; text-align: center; font-size: 12px; color: #6b7280; border-top: 1px dashed #d1d5db; padding-top: 12px; }
+          @media print {
+            @page { 
+              size: ${paperSize === 'A4' ? 'A4' : paperSize === 'Letter' ? 'letter' : `${config.width} auto`};
+              margin: ${paperSize === 'A4' || paperSize === 'Letter' ? '10mm' : '2mm'};
+            }
+            body { margin: 0; }
+          }
+          body { 
+            font-family: 'Courier New', monospace; 
+            margin: ${paperSize === 'A4' || paperSize === 'Letter' ? '20px' : '8px'}; 
+            color: #000; 
+            width: ${config.width};
+            max-width: ${config.width};
+            font-size: ${config.fontSize};
+          }
+          .receipt-container {
+            width: 100%;
+            max-width: ${config.width};
+          }
+          .header { text-align: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #000; }
+          .logo { margin: 0 auto 8px; }
+          .logo img { max-height: ${config.logoSize}; width: auto; }
+          .business-name { margin: 4px 0; font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '18px' : '16px'}; font-weight: bold; }
+          .business-address { margin: 2px 0; font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '11px' : '10px'}; color: #333; }
+          .receipt-number { margin: 6px 0 0; font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '12px' : '11px'}; font-weight: bold; }
+          .meta { font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '11px' : '10px'}; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #000; }
+          .meta div { margin: 2px 0; }
+          table { width: 100%; border-collapse: collapse; font-size: ${config.fontSize}; margin-bottom: 8px; }
+          th, td { padding: 4px 2px; text-align: left; }
+          th { border-bottom: 1px solid #000; font-weight: bold; }
+          td { border-bottom: 1px dashed #ccc; }
+          .totals { margin-top: 10px; font-size: ${config.fontSize}; border-top: 1px solid #000; padding-top: 8px; }
+          .row { display: flex; justify-content: space-between; margin: 4px 0; }
+          .row.subtotal, .row.tax { font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '13px' : '12px'}; }
+          .row.total { font-weight: bold; font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '16px' : '14px'}; border-top: 2px solid #000; padding-top: 6px; margin-top: 6px; }
+          .row.payment-info { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #000; }
+          .row.change { color: #000; font-weight: 600; }
+          .footer { margin-top: 16px; text-align: center; font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '11px' : '10px'}; padding-top: 10px; border-top: 2px solid #000; }
+          .text-right { text-align: right; }
+          .text-center { text-align: center; }
         </style>
       </head>
       <body>
-        <div class="header">
-          <h2 class="business-name">${businessName}</h2>
-          ${businessAddress ? `<p class="business-address">${businessAddress.split('\n').join('<br>')}</p>` : ''}
-          <p style="margin: 8px 0 0; font-size: 12px;">Receipt #${receiptNumber}</p>
-        </div>
-        <div class="meta">
-          <div>Order: ${completedOrder.value.id.slice(0, 8).toUpperCase()}</div>
-          <div>Printed: ${printedAt}</div>
-          <div>Payment: ${paymentMethod.value}</div>
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Item</th>
-              <th style="text-align:center;">Qty</th>
-              <th style="text-align:right;">Price</th>
-              <th style="text-align:right;">Total</th>
-            </tr>
-          </thead>
-          <tbody>${itemsHtml}</tbody>
-        </table>
-        <div class="totals">
-          <div class="row"><span>Subtotal</span><span>${formatCurrency(completedOrder.value.subtotal)}</span></div>
-          <div class="row"><span>Tax</span><span>${formatCurrency(completedOrder.value.tax)}</span></div>
-          <div class="row total"><span>Total</span><span>${formatCurrency(completedOrder.value.totalAmount)}</span></div>
-          ${paymentMethod.value === PaymentMethod.CASH && changeDue.value > 0 ? `
-          <div class="row" style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #d1d5db;">
-            <span>Amount Tendered</span><span>${formatCurrency(Number(amountTendered.value))}</span>
+        <div class="receipt-container">
+          <div class="header">
+            ${businessLogo ? `<div class="logo"><img src="${businessLogo}" alt="${businessName}" /></div>` : ''}
+            <div class="business-name">${businessName}</div>
+            ${businessAddress ? `<div class="business-address">${businessAddress.split('\n').join('<br>')}</div>` : ''}
+            <div class="receipt-number">Receipt #${receiptNumber}</div>
           </div>
-          <div class="row" style="color: #059669; font-weight: 600;">
-            <span>Change</span><span>${formatCurrency(changeDue.value)}</span>
-          </div>` : ''}
+          <div class="meta">
+            <div>Order: ${completedOrder.value.id.slice(0, 8).toUpperCase()}</div>
+            <div>Date: ${printedAt}</div>
+            <div>Payment: ${paymentMethod.value}</div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th class="text-center">Qty</th>
+                <th class="text-right">Price</th>
+                <th class="text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody>${itemsHtml}</tbody>
+          </table>
+          <div class="totals">
+            <div class="row subtotal"><span>Subtotal</span><span>${formatCurrency(completedOrder.value.subtotal)}</span></div>
+            ${completedOrder.value.tax > 0 ? `<div class="row tax"><span>VAT/Tax</span><span>${formatCurrency(completedOrder.value.tax)}</span></div>` : ''}
+            <div class="row total"><span>TOTAL</span><span>${formatCurrency(completedOrder.value.totalAmount)}</span></div>
+            ${paymentMethod.value === PaymentMethod.CASH && changeDue.value > 0 ? `
+            <div class="row payment-info"><span>Amount Tendered</span><span>${formatCurrency(Number(amountTendered.value))}</span></div>
+            <div class="row change"><span>Change</span><span>${formatCurrency(changeDue.value)}</span></div>` : ''}
+          </div>
+          <div class="footer">${receiptFooter}</div>
         </div>
-        <div class="footer">${receiptFooter}</div>
       </body>
     </html>
   `)
