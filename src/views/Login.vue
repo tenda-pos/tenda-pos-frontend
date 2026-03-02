@@ -366,10 +366,10 @@ const handleLogin = async () => {
     if (err.message === 'MFA_REQUIRED') {
       showMfaModal.value = true
       toast.info('Please enter your 2FA code to continue')
-    } else if (err.message?.includes('Network') || err.message?.includes('network')) {
+    } else if (err.response?.status === 401) {
+      toast.error('Invalid login credentials')
+    } else if (err.message?.includes('Network') || err.message?.includes('network') || !err.response) {
       toast.error('Network error: Unable to connect to server. Please check your connection.')
-    } else if (err.message?.includes('credentials') || err.message?.includes('Invalid')) {
-      toast.error('Invalid username or password. Please try again.')
     } else {
       toast.error(err.message || 'Login failed. Please try again.')
     }
@@ -390,10 +390,10 @@ const handlePinLogin = async () => {
     // Router navigation is handled by the auth store
   } catch (err: any) {
     hideLoader()
-    if (err.message?.includes('Network') || err.message?.includes('network')) {
+    if (err.response?.status === 401) {
+      toast.error('Invalid login credentials')
+    } else if (err.message?.includes('Network') || err.message?.includes('network') || !err.response) {
       toast.error('Network error: Unable to connect to server. Please check your connection.')
-    } else if (err.message?.includes('Invalid') || err.message?.includes('incorrect')) {
-      toast.error('Invalid PIN. Please try again.')
     } else {
       toast.error(err.message || 'PIN login failed. Please try again.')
     }
@@ -413,10 +413,10 @@ const handleMfaVerify = async () => {
     // Router navigation is handled by the auth store
   } catch (err: any) {
     hideLoader()
-    if (err.message?.includes('Network') || err.message?.includes('network')) {
-      toast.error('Network error: Unable to verify code. Please check your connection.')
-    } else if (err.message?.includes('Invalid') || err.message?.includes('incorrect')) {
+    if (err.response?.status === 401) {
       toast.error('Invalid 2FA code. Please try again.')
+    } else if (err.message?.includes('Network') || err.message?.includes('network') || !err.response) {
+      toast.error('Network error: Unable to verify code. Please check your connection.')
     } else {
       toast.error(err.message || '2FA verification failed. Please try again.')
     }
