@@ -58,7 +58,7 @@
             <div
               v-for="product in paginatedProducts" 
               :key="product.id"
-              @click="addToCart(product)"
+              @click.prevent="addToCart(product)"
               :class="[
                 'relative bg-white border border-gray-200 rounded-xl p-4 flex flex-col items-center text-center hover:border-primary-500 hover:shadow-md transition-all group',
                 (product.trackStock && product.stockQuantity <= 0) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
@@ -705,8 +705,11 @@ const addToCart = (product: Product) => {
     cart.value.push(newItem)
   }
   
-  // Refocus search for barcode scanner continuity
-  searchInput.value?.focus()
+  // Refocus search for barcode scanner continuity (desktop only)
+  // On mobile/tablet, this causes unwanted focus/highlighting
+  if (window.matchMedia('(min-width: 1024px)').matches) {
+    searchInput.value?.focus()
+  }
 }
 
 const updateQuantity = (index: number, delta: number) => {
