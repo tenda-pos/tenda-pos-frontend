@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+
+## [3.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.2.0...v3.0.0) (2026-03-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ci:** The release workflow no longer relies on Git tags (`v*.*.*`) or manual input for versioning. Versioning is now driven by the `APP_VERSION` constant in `frontend/src/constants/version.ts`.
+
+docs(memory): update context and tasks for CI/versioning update
+* **settings:** The structure of `BusinessSettings` and related DTOs has changed to include `receiptPaperSize`. Consumers relying on the exact structure of these objects might need updates.
+
+### Features
+
+* **cashier:** display payment details on receipt ([21a7eb8](https://github.com/Tenda-POS/tenda-pos-frontend/commit/21a7eb83a012799774da2f23bbb49e665e76be36))
+* **cashier:** enhance receipt printing with paper size configuration ([faa7344](https://github.com/Tenda-POS/tenda-pos-frontend/commit/faa73440ee43e903253841c604372d030890ae5c))
+* **ci:** update release workflow and versioning strategy ([1fdc283](https://github.com/Tenda-POS/tenda-pos-frontend/commit/1fdc283b2f6783e177c7195b4c5e9527464eee84))
+* **pricing:** introduce flexible product markup calculation mode ([434ffe7](https://github.com/Tenda-POS/tenda-pos-frontend/commit/434ffe7cb117ea6d7ca54bc3c30597eb6fa21a18))
+* **settings:** introduce receipt paper size configuration ([bcd8c7f](https://github.com/Tenda-POS/tenda-pos-frontend/commit/bcd8c7f84526d00197820854efd0ed3df11e2041))
+* **ui:** introduce dynamic SVG placeholders for missing images ([8b176f1](https://github.com/Tenda-POS/tenda-pos-frontend/commit/8b176f13b19b8a8d209cc7fd0a571db6f442d9c4))
+* **version:** bump version to 1.6.0 ([4ac249f](https://github.com/Tenda-POS/tenda-pos-frontend/commit/4ac249fd78e94860b2781a88ea225175b7cf4b30))
+
+
+### Bug Fixes
+
+* **cashier:** prevent accidental product selection on mobile in POS view ([e9828f7](https://github.com/Tenda-POS/tenda-pos-frontend/commit/e9828f7fa70d6f1623176371e371316aa376cb42))
+* **ci:** update sed pattern to properly replace image tag in compose file ([3b9d028](https://github.com/Tenda-POS/tenda-pos-frontend/commit/3b9d028f331b42bd82b725848587d4085c4aa12a))
+* **nginx:** remove invalid must-revalidate from gzip_proxied directive ([aedf7c2](https://github.com/Tenda-POS/tenda-pos-frontend/commit/aedf7c2647196cfc250c02eff46fb9b6c95c56a7))
+* **ui:** change AppIcon asset extension from svg to png ([3f2331f](https://github.com/Tenda-POS/tenda-pos-frontend/commit/3f2331f8741286f5d25c58e832c2ec2f38413e69))
+
+
+### Code Refactoring
+
+* **api,auth:** remove verbose console logging from interceptors and initialization ([fef5c51](https://github.com/Tenda-POS/tenda-pos-frontend/commit/fef5c51bca11e26b6e4aa9ddae974257bf2e5d04))
+* **ci:** adjust deployment workflow branch triggers ([f8b7009](https://github.com/Tenda-POS/tenda-pos-frontend/commit/f8b70097b472acda11d5d92538b153cc028798cb))
+* **ci:** remove deprecated dev deployment workflow ([097dffa](https://github.com/Tenda-POS/tenda-pos-frontend/commit/097dffa537440a53fda1f889e7ddd8ec4515959c))
+* **ci:** update deployment path for cosofo-tanzania-pos ([586c610](https://github.com/Tenda-POS/tenda-pos-frontend/commit/586c610bd540aa64c59160b3a2681471c24fd900))
