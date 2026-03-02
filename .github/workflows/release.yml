@@ -2,14 +2,8 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*.*.*"
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "Version to release (e.g., 1.0.0)"
-        required: true
-        type: string
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -35,25 +29,13 @@ jobs:
       - name: Determine version
         id: version
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            VERSION="${{ github.event.inputs.version }}"
-          else
-            # Extract version from tag (v1.0.0 -> 1.0.0)
-            VERSION="${GITHUB_REF#refs/tags/v}"
-          fi
-
-          # Verify version matches app version
-          APP_VERSION=$(grep "version" package.json | cut -d'"' -f4)
-
-          if [ "$VERSION" != "$APP_VERSION" ]; then
-            echo "::error::Version mismatch! Tag/Input: $VERSION, App version: $APP_VERSION"
-            echo "Please update the app version in package.json to match."
-            exit 1
-          fi
+          # Get version from app
+          APP_VERSION=$(grep "APP_VERSION" frontend/src/constants/version.ts | cut -d"'" -f2)
+          VERSION="$APP_VERSION"
 
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "tag=v$VERSION" >> $GITHUB_OUTPUT
-          echo "✅ Version verified: $VERSION"
+          echo "✅ Version: $VERSION"
 
       - name: Extract changelog
         id: changelog
@@ -134,8 +116,8 @@ jobs:
             type=raw,value=latest
           labels: |
             org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
-            org.opencontainers.image.title=Tenda POS Frontend
-            org.opencontainers.image.description=Frontend web application for Tenda POS
+            org.opencontainers.image.title=Tenda POS
+            org.opencontainers.image.description=Point of Sale application
 
       - name: Build and push image
         id: build
@@ -149,11 +131,7 @@ jobs:
           cache-from: type=gha,scope=${{ github.workflow }}
           cache-to: type=gha,scope=${{ github.workflow }},mode=max
           build-args: |
-            VITE_API_URL=${{ vars.VITE_API_URL || 'https://api.tz.cosofo.com/api/v1' }}
-            VITE_APP_NAME=${{ vars.VITE_APP_NAME || 'Tenda POS' }}
-            VITE_APP_VERSION=${{ needs.prepare.outputs.version }}
-            VITE_ENABLE_OFFLINE=${{ vars.VITE_ENABLE_OFFLINE || 'true' }}
-            VITE_ENABLE_DEBUG=${{ vars.VITE_ENABLE_DEBUG || 'false' }}
+            APP_VERSION=${{ needs.prepare.outputs.version }}
 
   create-release:
     needs: [prepare, build-and-push]

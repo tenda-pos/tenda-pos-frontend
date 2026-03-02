@@ -152,7 +152,7 @@ jobs:
             # Wait for container to be healthy
             echo "Waiting for container to be healthy..."
             for i in {1..20}; do
-              if docker ps --filter "name=cosofo-tz-pos-frontend-prod" --filter "health=healthy" --format "{{.Names}}" | grep -q cosofo-tz-pos-frontend-prod; then
+              if docker ps --filter "name=cosofo-tz-pos-frontend" --filter "health=healthy" --format "{{.Names}}" | grep -q cosofo-tz-pos-frontend; then
                 echo "Container is healthy!"
                 break
               fi
@@ -161,7 +161,7 @@ jobs:
             done
 
             # If not healthy after 20 attempts, rollback
-            if ! docker ps --filter "name=cosofo-tz-pos-frontend-prod" --filter "health=healthy" --format "{{.Names}}" | grep -q cosofo-tz-pos-frontend-prod; then
+            if ! docker ps --filter "name=cosofo-tz-pos-frontend" --filter "health=healthy" --format "{{.Names}}" | grep -q cosofo-tz-pos-frontend; then
               echo "❌ Health check failed! Rolling back to previous image..."
               
               # Restore previous image tag
@@ -172,7 +172,7 @@ jobs:
               
               echo "✅ Rollback completed. Restored image: $REGISTRY/$IMAGE_NAME:prod-$PREVIOUS_IMAGE"
               echo "🔍 Check logs to investigate the failure:"
-              docker logs --tail 100 cosofo-tz-pos-frontend-prod
+              docker logs --tail 100 cosofo-tz-pos-frontend
               
               # Exit with error to mark deployment as failed
               exit 1
@@ -180,11 +180,11 @@ jobs:
 
             # Show container status
             echo "Container status:"
-            docker ps -a --filter "name=cosofo-tz-pos-frontend-prod"
+            docker ps -a --filter "name=cosofo-tz-pos-frontend"
 
             # Show recent logs
             echo "Recent logs:"
-            docker logs --tail 50 cosofo-tz-pos-frontend-prod
+            docker logs --tail 50 cosofo-tz-pos-frontend
 
             echo "Deployment completed successfully!"
 

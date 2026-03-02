@@ -2,14 +2,22 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { apiService } from '@/services/api'
 
+export enum ReceiptPaperSize {
+  MM_58 = "58mm",
+  MM_80 = "80mm",
+  A4 = "A4",
+  LETTER = "Letter",
+}
+
 export interface BusinessSettings {
-  name: string
-  address?: string
-  logoUrl?: string | null
-  phone?: string
-  email?: string
-  taxId?: string
-  receiptFooter?: string
+  name: string;
+  address?: string;
+  logoUrl?: string | null;
+  phone?: string;
+  email?: string;
+  taxId?: string;
+  receiptFooter?: string;
+  receiptPaperSize?: ReceiptPaperSize;
 }
 
 export interface AppSettings {
@@ -21,14 +29,15 @@ export interface AppSettings {
 }
 
 const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
-  name: 'Tenda POS',
-  address: '',
+  name: "Tenda POS",
+  address: "",
   logoUrl: null,
-  phone: '',
-  email: '',
-  taxId: '',
-  receiptFooter: 'Thank you for your business!',
-}
+  phone: "",
+  email: "",
+  taxId: "",
+  receiptFooter: "Thank you for your business!",
+  receiptPaperSize: ReceiptPaperSize.MM_80,
+};
 
 export const useBusinessSettingsStore = defineStore('businessSettings', () => {
   // State
@@ -48,6 +57,11 @@ export const useBusinessSettingsStore = defineStore('businessSettings', () => {
   const receiptFooter = computed(
     () => settings.value?.business?.receiptFooter || DEFAULT_BUSINESS_SETTINGS.receiptFooter,
   )
+  const receiptPaperSize = computed(
+    () =>
+      settings.value?.business?.receiptPaperSize ||
+      DEFAULT_BUSINESS_SETTINGS.receiptPaperSize,
+  );
 
   const hasCustomBranding = computed(() => {
     return (
@@ -131,11 +145,12 @@ export const useBusinessSettingsStore = defineStore('businessSettings', () => {
     businessEmail,
     businessTaxId,
     receiptFooter,
+    receiptPaperSize,
     hasCustomBranding,
     // Actions
     fetchSettings,
     fetchBusinessSettings,
     updateBusinessSettings,
     initializeWithDefaults,
-  }
+  };
 })

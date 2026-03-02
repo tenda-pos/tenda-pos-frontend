@@ -1,25 +1,27 @@
 import { apiService } from './api'
 
 export interface BusinessSettings {
-  name: string
-  address?: string
-  logoUrl?: string | null
-  phone?: string
-  email?: string
-  taxId?: string
-  receiptFooter?: string
-  vatPercentage: number
+  name: string;
+  address?: string;
+  logoUrl?: string | null;
+  phone?: string;
+  email?: string;
+  taxId?: string;
+  receiptFooter?: string;
+  vatPercentage: number;
+  receiptPaperSize?: string;
 }
 
 export interface UpdateBusinessSettingsDto {
-  name?: string
-  address?: string
-  logoUrl?: string | null
-  phone?: string
-  email?: string
-  taxId?: string
-  receiptFooter?: string
-  vatPercentage?: number
+  name?: string;
+  address?: string;
+  logoUrl?: string | null;
+  phone?: string;
+  email?: string;
+  taxId?: string;
+  receiptFooter?: string;
+  vatPercentage?: number;
+  receiptPaperSize?: string;
 }
 
 export class SettingsService {

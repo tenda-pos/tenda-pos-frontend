@@ -189,6 +189,23 @@
               </div>
             </div>
 
+            <!-- Receipt Paper Size -->
+            <div>
+              <label for="receipt-paper-size" class="block text-sm font-medium text-gray-700 mb-1">Receipt Paper Size</label>
+              <select
+                id="receipt-paper-size"
+                v-model="businessForm.receiptPaperSize"
+                class="w-full border-gray-300 rounded-md"
+                @change="markTabAsDirty('business')"
+              >
+                <option value="58mm">58mm (Mobile Printer)</option>
+                <option value="80mm">80mm (Standard POS)</option>
+                <option value="A4">A4 (210mm x 297mm)</option>
+                <option value="Letter">Letter (8.5" x 11")</option>
+              </select>
+              <p class="text-xs text-gray-500 mt-1">Select the paper size for printed receipts.</p>
+            </div>
+
             <!-- Receipt Footer -->
             <div>
               <label for="receipt-footer" class="block text-sm font-medium text-gray-700 mb-1">Receipt Footer</label>
@@ -619,6 +636,7 @@ const businessSettings = ref<BusinessSettings>({
   taxId: '',
   receiptFooter: '',
   vatPercentage: 0,
+  receiptPaperSize: '80mm',
 })
 const businessForm = ref({
   name: '',
@@ -629,6 +647,7 @@ const businessForm = ref({
   taxId: '',
   receiptFooter: '',
   vatPercentage: 0,
+  receiptPaperSize: '80mm',
 })
 const logoFile = ref<File | null>(null)
 const logoPreview = ref<string | null>(null)
@@ -751,6 +770,7 @@ const discardTabChanges = (tabKey: string) => {
       taxId: businessSettings.value.taxId || '',
       receiptFooter: businessSettings.value.receiptFooter || '',
       vatPercentage: businessSettings.value.vatPercentage,
+      receiptPaperSize: businessSettings.value.receiptPaperSize || '80mm',
     }
     logoPreview.value = businessForm.value.logoUrl
   }
@@ -787,6 +807,7 @@ const loadBusinessSettings = async () => {
       taxId: businessSettings.value.taxId || '',
       receiptFooter: businessSettings.value.receiptFooter || '',
       vatPercentage: businessSettings.value.vatPercentage,
+      receiptPaperSize: businessSettings.value.receiptPaperSize || '80mm',
     }
     if (businessForm.value.logoUrl) {
       logoPreview.value = businessForm.value.logoUrl
