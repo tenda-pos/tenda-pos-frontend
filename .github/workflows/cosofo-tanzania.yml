@@ -1,9 +1,9 @@
-name: Cosofo Tanzania Prod Deployment
+name: Cosofo Tanzania Deployment
 
 on:
   push:
     branches:
-      - cosofo-tanzania-prod
+      - cosofo-tanzania
     tags:
       - "v*"
   workflow_dispatch:
@@ -90,7 +90,7 @@ jobs:
   deploy:
     needs: build-and-push
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/cosofo-tanzania-prod'
+    if: github.ref == 'refs/heads/cosofo-tanzania'
     environment: cosofo-server
     steps:
       - name: Deploy to server via SSH
