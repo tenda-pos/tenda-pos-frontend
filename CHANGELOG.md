@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v3.0.0...v4.0.0) (2026-03-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ci:** Removed `scripts/install-hooks.sh` and `scripts/version-bump.sh`. Automated version bumping via git hooks is deprecated in favor of external version management.
+
+### Miscellaneous Chores
+
+* **ci:** Remove hardcoded version variables from build configurations ([0b280b4](https://github.com/Tenda-POS/tenda-pos-frontend/commit/0b280b44c3f86845a61212fb620a9540c97fbeaf))
+
+
+### Code Refactoring
+
+* **ci:** replace workflow-based version bumping with script ([6bea15a](https://github.com/Tenda-POS/tenda-pos-frontend/commit/6bea15ac5d1ad2efffac5206e0a01ef21e277ed3))
+
 ## [3.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.2.0...v3.0.0) (2026-03-02)
 
 
