@@ -154,7 +154,7 @@
                   <div class="flex items-center">
                     <div class="flex-shrink-0 h-10 w-10 bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
                       <img
-                        :src="product.images?.[0]?.thumbnailUrl || product.images?.[0]?.url || '/assets/placeholder.jpg'"
+                        :src="product.images?.[0]?.thumbnailUrl || product.images?.[0]?.url || getProductPlaceholder(product.name)"
                         :alt="product.name"
                         class="w-full h-full object-contain"
                       >
@@ -526,8 +526,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { getProductPlaceholder } from '@/utils/placeholder'
 import { productsService } from '@/services/products'
 import type { Product, Category } from '@/types/product'
 import { useToast } from '@/composables/useToast'

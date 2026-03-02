@@ -83,7 +83,6 @@ jobs:
           build-args: |
             VITE_API_URL=${{ vars.VITE_API_URL || 'https://api.tz.cosofo.com/api/v1' }}
             VITE_APP_NAME=${{ vars.VITE_APP_NAME || 'Tenda POS' }}
-            VITE_APP_VERSION=1.0.0
             VITE_ENABLE_OFFLINE=${{ vars.VITE_ENABLE_OFFLINE || 'true' }}
             VITE_ENABLE_DEBUG=${{ vars.VITE_ENABLE_DEBUG || 'false' }}
 

@@ -248,6 +248,9 @@
       </form>
     </div>
 
+    <!-- Toast Notifications -->
+    <ToastContainer />
+
     <!-- Version Footer -->
     <div class="fixed bottom-0 left-0 right-0 text-center py-4 text-sm text-gray-500">
       Version {{ APP_VERSION }} &bull; {{ BUILD_DATE }}
@@ -318,9 +321,14 @@ import { ref, reactive } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { APP_VERSION, BUILD_DATE } from '@/constants/version'
 import AppLogo from '@/components/AppLogo.vue'
+import ToastContainer from '@/components/ToastContainer.vue'
+import { useToast } from '@/composables/useToast'
+import { useFullPageLoader } from '@/composables/useFullPageLoader'
 
 const authStore = useAuthStore()
 const { login, loginWithPin, verifyMfa, isLoading, error, clearError } = authStore
+const toast = useToast()
+const { showLoader, hideLoader } = useFullPageLoader()
 
 // Form state
 const showPassword = ref(false)
@@ -343,16 +351,27 @@ const pinForm = reactive({
 const handleLogin = async () => {
   try {
     clearError()
+    showLoader('Signing in...')
     await login({
       username: loginForm.username,
       password: loginForm.password,
       deviceFingerprint: navigator.userAgent,
       rememberMe: rememberMe.value
     })
+    hideLoader()
+    toast.success('Login successful! Redirecting...')
     // Router navigation is handled by the auth store
   } catch (err: any) {
+    hideLoader()
     if (err.message === 'MFA_REQUIRED') {
       showMfaModal.value = true
+      toast.info('Please enter your 2FA code to continue')
+    } else if (err.response?.status === 401) {
+      toast.error('Invalid login credentials')
+    } else if (err.message?.includes('Network') || err.message?.includes('network') || !err.response) {
+      toast.error('Network error: Unable to connect to server. Please check your connection.')
+    } else {
+      toast.error(err.message || 'Login failed. Please try again.')
     }
   }
 }
@@ -360,14 +379,24 @@ const handleLogin = async () => {
 const handlePinLogin = async () => {
   try {
     clearError()
+    showLoader('Verifying PIN...')
     await loginWithPin({
       username: pinForm.username,
       pin: pinForm.pin,
       deviceFingerprint: navigator.userAgent
     })
+    hideLoader()
+    toast.success('Login successful! Redirecting...')
     // Router navigation is handled by the auth store
-  } catch (err) {
-    // Error is handled by the auth store
+  } catch (err: any) {
+    hideLoader()
+    if (err.response?.status === 401) {
+      toast.error('Invalid login credentials')
+    } else if (err.message?.includes('Network') || err.message?.includes('network') || !err.response) {
+      toast.error('Network error: Unable to connect to server. Please check your connection.')
+    } else {
+      toast.error(err.message || 'PIN login failed. Please try again.')
+    }
     console.error('PIN login failed:', err)
   }
 }
@@ -375,11 +404,22 @@ const handlePinLogin = async () => {
 const handleMfaVerify = async () => {
   try {
     clearError()
+    showLoader('Verifying 2FA code...')
     await verifyMfa(mfaCode.value)
+    hideLoader()
     showMfaModal.value = false
     mfaCode.value = ''
+    toast.success('2FA verification successful! Redirecting...')
     // Router navigation is handled by the auth store
-  } catch (err) {
+  } catch (err: any) {
+    hideLoader()
+    if (err.response?.status === 401) {
+      toast.error('Invalid 2FA code. Please try again.')
+    } else if (err.message?.includes('Network') || err.message?.includes('network') || !err.response) {
+      toast.error('Network error: Unable to verify code. Please check your connection.')
+    } else {
+      toast.error(err.message || '2FA verification failed. Please try again.')
+    }
     console.error('MFA verification failed:', err)
   }
 }

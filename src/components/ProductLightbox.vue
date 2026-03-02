@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { DEFAULT_PLACEHOLDER } from '@/utils/placeholder'
 import type { ProductImage } from '@/types/product'
 
 interface Props {
@@ -67,7 +68,7 @@ const prev = () => {
 
       <div class="max-w-[90vw] max-h-[90vh] overflow-auto" @click.stop>
         <img
-          :src="currentImage?.url || '/assets/placeholder.jpg'"
+          :src="currentImage?.url || DEFAULT_PLACEHOLDER"
           alt="Product preview"
           class="max-w-none max-h-none transition-transform duration-200 hover:scale-150 cursor-zoom-in"
           style="min-width: 100%; min-height: 100%"
