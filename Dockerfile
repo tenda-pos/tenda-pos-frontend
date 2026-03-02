@@ -36,6 +36,9 @@ RUN pnpm run build
 # Use nginx to serve the built files
 FROM nginx:alpine
 
+# Install dumb-init
+RUN apk add --no-cache dumb-init
+
 # Copy built files
 COPY --from=builder /app/dist /usr/share/nginx/html
 
