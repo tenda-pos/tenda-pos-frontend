@@ -55,6 +55,17 @@
               <td class="px-6 py-4">
                 <div class="flex items-center gap-3">
                   <button
+                    v-if="!shopper.isActive"
+                    @click="confirmResendActivation(shopper)"
+                    :disabled="resendingId === shopper.id"
+                    class="text-blue-600 hover:text-blue-800 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                    title="Resend activation email"
+                  >
+                    <i v-if="resendingId === shopper.id" class="ti ti-loader animate-spin"></i>
+                    <i v-else class="ti ti-mail"></i>
+                    {{ resendingId === shopper.id ? 'Sending...' : 'Resend' }}
+                  </button>
+                  <button
                     @click="editShopper(shopper)"
                     class="text-primary-600 hover:text-primary-800 text-sm font-medium"
                   >
@@ -164,6 +175,27 @@
         </form>
       </div>
     </div>
+
+    <!-- Resend Activation Confirmation Modal -->
+    <div v-if="showResendModal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-xl border border-gray-200 p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-2">Resend Activation Email</h2>
+        <p class="text-sm text-gray-600 mb-4">
+          Send a new activation email to <strong>{{ shopperToResend?.email }}</strong>?
+        </p>
+        <div class="flex justify-end gap-2">
+          <button type="button" @click="closeResendModal" class="px-4 py-2 border border-gray-300 rounded-md text-sm">Cancel</button>
+          <button
+            type="button"
+            @click="resendActivation"
+            :disabled="resendingId !== null"
+            class="px-4 py-2 bg-blue-600 text-white rounded-md text-sm disabled:opacity-60 hover:bg-blue-700"
+          >
+            {{ resendingId ? 'Sending...' : 'Send Email' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </DashboardLayout>
 </template>
 
@@ -171,6 +203,9 @@
 import { onMounted, ref } from 'vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { usersService } from '@/services/users'
+import { useToast } from '@/composables/useToast'
+
+const toast = useToast()
 
 interface Shopper {
   id: string
@@ -191,12 +226,15 @@ const deleteSubmitting = ref(false)
 const showCreateModal = ref(false)
 const showEditModal = ref(false)
 const showDeleteModal = ref(false)
+const showResendModal = ref(false)
 const errorMessage = ref('')
 const editErrorMessage = ref('')
 const deleteErrorMessage = ref('')
 const shoppers = ref<Shopper[]>([])
 const selectedShopper = ref<Shopper | null>(null)
 const shopperToDelete = ref<Shopper | null>(null)
+const shopperToResend = ref<Shopper | null>(null)
+const resendingId = ref<string | null>(null)
 
 const form = ref({
   firstName: '',
@@ -308,6 +346,31 @@ const updateShopper = async (): Promise<void> => {
     editErrorMessage.value = error?.response?.data?.message ?? 'Failed to update shopper'
   } finally {
     editSubmitting.value = false
+  }
+}
+
+const confirmResendActivation = (shopper: Shopper): void => {
+  shopperToResend.value = shopper
+  showResendModal.value = true
+}
+
+const closeResendModal = (): void => {
+  showResendModal.value = false
+  shopperToResend.value = null
+}
+
+const resendActivation = async (): Promise<void> => {
+  if (!shopperToResend.value) return
+
+  resendingId.value = shopperToResend.value.id
+  try {
+    await usersService.resendActivationEmail(shopperToResend.value.id)
+    toast.success(`Activation email sent to ${shopperToResend.value.email}`)
+    closeResendModal()
+  } catch (error: any) {
+    toast.error(error?.response?.data?.message ?? 'Failed to resend activation email')
+  } finally {
+    resendingId.value = null
   }
 }
 

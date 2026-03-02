@@ -39,9 +39,10 @@
     <div v-else class="relative">
       <div class="border-2 border-gray-200 rounded-lg p-4 bg-gray-50">
         <img
-          :src="logoUrl"
+          :src="fullLogoUrl"
           alt="Business Logo"
           class="max-h-32 mx-auto object-contain"
+          @error="handleImageError"
         />
       </div>
       <button
@@ -89,6 +90,24 @@ const logoUrl = computed({
   get: () => props.modelValue,
   set: (val) => emit('update:modelValue', val),
 })
+
+const fullLogoUrl = computed(() => {
+  if (!logoUrl.value) return ''
+  
+  // If it's already a full URL, return as is
+  if (logoUrl.value.startsWith('http://') || logoUrl.value.startsWith('https://')) {
+    return logoUrl.value
+  }
+  
+  // Construct full URL from relative path
+  const baseUrl = apiService.getBaseUrl().replace('/api/v1', '')
+  return `${baseUrl}${logoUrl.value}`
+})
+
+function handleImageError() {
+  console.error('Failed to load logo image:', fullLogoUrl.value)
+  emit('error', 'Failed to load logo preview')
+}
 
 function triggerFileInput() {
   fileInputRef.value?.click()
