@@ -89,7 +89,7 @@
 
             <!-- Logo Upload -->
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Business Logo</label>
+              <label for="logo-upload" class="block text-sm font-medium text-gray-700 mb-2">Business Logo</label>
               <div class="flex items-start gap-4">
                 <div class="flex-shrink-0">
                   <div class="w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center overflow-hidden bg-gray-50">
@@ -104,6 +104,7 @@
                 </div>
                 <div class="flex-1">
                   <input
+                    id="logo-upload"
                     type="file"
                     accept="image/*"
                     class="hidden"
@@ -112,7 +113,7 @@
                   />
                   <button
                     type="button"
-                    @click="$refs.logoInput?.click()"
+                    @click="logoInput?.click()"
                     :disabled="uploadingLogo"
                     class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
                   >
@@ -204,6 +205,27 @@
                 <option value="Letter">Letter (8.5" x 11")</option>
               </select>
               <p class="text-xs text-gray-500 mt-1">Select the paper size for printed receipts.</p>
+            </div>
+
+            <!-- Markup Calculation Mode -->
+            <div>
+              <label for="markup-calculation-mode" class="block text-sm font-medium text-gray-700 mb-1">Markup Calculation Behavior</label>
+              <select
+                id="markup-calculation-mode"
+                v-model="businessForm.markupCalculationMode"
+                class="w-full border-gray-300 rounded-md"
+                @change="markTabAsDirty('business')"
+              >
+                <option value="cost_based">Cost-Based (Requires cost price)</option>
+                <option value="flexible">Flexible (Use cost if available)</option>
+                <option value="price_based">Price-Based (Ignore cost price)</option>
+              </select>
+              <p class="text-xs text-gray-500 mt-1">
+                Controls how markup is calculated when adding products:
+                <br><strong>Cost-Based:</strong> Markup requires cost price to be entered.
+                <br><strong>Flexible:</strong> Uses cost price when available, otherwise uses current selling price.
+                <br><strong>Price-Based:</strong> Always calculates from current selling price, ignores cost.
+              </p>
             </div>
 
             <!-- Receipt Footer -->
@@ -637,6 +659,7 @@ const businessSettings = ref<BusinessSettings>({
   receiptFooter: '',
   vatPercentage: 0,
   receiptPaperSize: '80mm',
+  markupCalculationMode: 'flexible',
 })
 const businessForm = ref({
   name: '',
@@ -648,10 +671,12 @@ const businessForm = ref({
   receiptFooter: '',
   vatPercentage: 0,
   receiptPaperSize: '80mm',
+  markupCalculationMode: 'flexible',
 })
 const logoFile = ref<File | null>(null)
 const logoPreview = ref<string | null>(null)
 const uploadingLogo = ref(false)
+const logoInput = ref<HTMLInputElement | null>(null)
 
 // Computed properties
 const currencySymbol = computed(() => {
@@ -764,13 +789,14 @@ const discardTabChanges = (tabKey: string) => {
     businessForm.value = {
       name: businessSettings.value.name,
       address: businessSettings.value.address || '',
-      logoUrl: businessSettings.value.logoUrl || null,
+      logoUrl: businessSettings.value.logoUrl ?? null,
       phone: businessSettings.value.phone || '',
       email: businessSettings.value.email || '',
       taxId: businessSettings.value.taxId || '',
       receiptFooter: businessSettings.value.receiptFooter || '',
       vatPercentage: businessSettings.value.vatPercentage,
       receiptPaperSize: businessSettings.value.receiptPaperSize || '80mm',
+      markupCalculationMode: businessSettings.value.markupCalculationMode || 'flexible',
     }
     logoPreview.value = businessForm.value.logoUrl
   }
@@ -801,13 +827,14 @@ const loadBusinessSettings = async () => {
     businessForm.value = {
       name: businessSettings.value.name,
       address: businessSettings.value.address || '',
-      logoUrl: businessSettings.value.logoUrl || null,
+      logoUrl: businessSettings.value.logoUrl ?? null,
       phone: businessSettings.value.phone || '',
       email: businessSettings.value.email || '',
       taxId: businessSettings.value.taxId || '',
       receiptFooter: businessSettings.value.receiptFooter || '',
       vatPercentage: businessSettings.value.vatPercentage,
       receiptPaperSize: businessSettings.value.receiptPaperSize || '80mm',
+      markupCalculationMode: businessSettings.value.markupCalculationMode || 'flexible',
     }
     if (businessForm.value.logoUrl) {
       logoPreview.value = businessForm.value.logoUrl

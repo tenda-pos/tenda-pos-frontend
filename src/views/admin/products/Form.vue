@@ -7,10 +7,12 @@ import { useToast } from '@/composables/useToast'
 import ToastContainer from '@/components/ToastContainer.vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
+import { useBusinessSettingsStore, MarkupCalculationMode } from '@/stores/businessSettings'
 
 const route = useRoute()
 const router = useRouter()
 const { success, error: showError } = useToast()
+const settingsStore = useBusinessSettingsStore()
 
 // State
 const loading = ref(false)
@@ -118,12 +120,30 @@ const loadProduct = async () => {
 
 // Calculate selling price from cost price and markup
 const calculatePriceFromMarkup = () => {
-  if (!form.costPrice || !markupValue.value) return
+  if (!markupValue.value) return
+
+  const mode = settingsStore.markupCalculationMode
+  let basePrice: number
+
+  // Determine base price based on markup calculation mode
+  if (mode === MarkupCalculationMode.COST_BASED) {
+    // Cost-based: require cost price
+    if (!form.costPrice) return
+    basePrice = form.costPrice
+  } else if (mode === MarkupCalculationMode.PRICE_BASED) {
+    // Price-based: always use current selling price
+    basePrice = form.price || 0
+  } else {
+    // Flexible: use cost price if available, otherwise use selling price
+    basePrice = form.costPrice || form.price || 0
+  }
+
+  if (!basePrice) return
 
   if (markupType.value === 'percentage') {
-    form.price = form.costPrice * (1 + markupValue.value / 100)
+    form.price = basePrice * (1 + markupValue.value / 100)
   } else {
-    form.price = form.costPrice + markupValue.value
+    form.price = basePrice + markupValue.value
   }
 
   // Round to 2 decimal places
@@ -132,11 +152,20 @@ const calculatePriceFromMarkup = () => {
 
 // Calculate markup from cost and selling price
 const calculateMarkupFromPrice = () => {
-  if (!form.costPrice || !form.price || form.costPrice >= form.price) {
-    markupValue.value = 0
+  const mode = settingsStore.markupCalculationMode
+
+  // Price-based mode doesn't auto-calculate markup from cost
+  if (mode === MarkupCalculationMode.PRICE_BASED) {
     return
   }
 
+  // Only calculate markup if both cost price and selling price exist
+  if (!form.costPrice || !form.price || form.costPrice >= form.price) {
+    // Don't reset markup value if user is manually entering it
+    return
+  }
+
+  // Auto-calculate markup for cost-based and flexible modes
   if (markupType.value === 'percentage') {
     const diff = form.price - form.costPrice
     markupValue.value = Math.round(((diff / form.costPrice) * 100) * 100) / 100
@@ -476,7 +505,18 @@ onMounted(() => {
                     @input="calculatePriceFromMarkup"
                   />
                 </div>
-                <p class="mt-1 text-xs text-gray-500">Markup is optional. Selling price is calculated automatically.</p>
+                <div class="mt-2 flex items-start gap-2">
+                  <i class="ti ti-info-circle text-blue-500 text-sm mt-0.5"></i>
+                  <div class="text-xs text-gray-600">
+                    <span v-if="settingsStore.markupCalculationMode === 'cost_based'" class="font-medium text-blue-600">Cost-Based Mode:</span>
+                    <span v-else-if="settingsStore.markupCalculationMode === 'price_based'" class="font-medium text-purple-600">Price-Based Mode:</span>
+                    <span v-else class="font-medium text-green-600">Flexible Mode:</span>
+                    
+                    <span v-if="settingsStore.markupCalculationMode === 'cost_based'"> Markup requires cost price. Calculated from cost.</span>
+                    <span v-else-if="settingsStore.markupCalculationMode === 'price_based'"> Markup calculated from current selling price.</span>
+                    <span v-else> Uses cost price when available, otherwise uses selling price.</span>
+                  </div>
+                </div>
               </div>
             </div>
 
