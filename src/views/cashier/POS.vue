@@ -921,6 +921,13 @@ const printReceipt = () => {
           <div class="row"><span>Subtotal</span><span>${formatCurrency(completedOrder.value.subtotal)}</span></div>
           <div class="row"><span>Tax</span><span>${formatCurrency(completedOrder.value.tax)}</span></div>
           <div class="row total"><span>Total</span><span>${formatCurrency(completedOrder.value.totalAmount)}</span></div>
+          ${paymentMethod.value === PaymentMethod.CASH && changeDue.value > 0 ? `
+          <div class="row" style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #d1d5db;">
+            <span>Amount Tendered</span><span>${formatCurrency(Number(amountTendered.value))}</span>
+          </div>
+          <div class="row" style="color: #059669; font-weight: 600;">
+            <span>Change</span><span>${formatCurrency(changeDue.value)}</span>
+          </div>` : ''}
         </div>
         <div class="footer">${receiptFooter}</div>
       </body>
