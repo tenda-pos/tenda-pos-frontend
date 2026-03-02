@@ -67,14 +67,13 @@
 
                 <div class="flex-shrink-0 flex items-center gap-2 lg:hidden">
                   <AppLogo :height="32" />
-                  <span class="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary-700 to-primary-500">{{ settingsStore.businessName }}</span>
                 </div>
               </div>
 
               <!-- User Menu & Actions -->
               <div class="flex items-center space-x-2 sm:space-x-4">
             <router-link
-              v-if="authStore.isAdmin || authStore.isCashier"
+              v-if="(authStore.isAdmin || authStore.isCashier) && $route.path !== '/cashier/pos'"
               to="/cashier/pos"
               class="inline-flex items-center bg-primary-600 text-white hover:bg-primary-700 px-3 py-2 rounded-md text-sm font-semibold transition-colors shadow-sm"
             >
@@ -188,8 +187,7 @@
         <div v-show="mobileMenuOpen" class="lg:hidden fixed inset-0 z-40 bg-black/30" @click.self="mobileMenuOpen = false">
           <div class="h-full w-72 bg-white border-r border-gray-200 shadow-xl">
             <div class="h-16 px-4 border-b border-gray-200 flex items-center gap-2">
-              <div class="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">{{ settingsStore.businessName.charAt(0) }}</div>
-              <span class="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary-700 to-primary-500">{{ settingsStore.businessName }}</span>
+              <AppLogo :height="32" />
             </div>
             <div class="pt-2 pb-3 space-y-1">
               <router-link

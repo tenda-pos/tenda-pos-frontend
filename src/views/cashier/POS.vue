@@ -56,7 +56,7 @@
           </div>
           <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             <div
-              v-for="product in filteredProducts" 
+              v-for="product in paginatedProducts" 
               :key="product.id"
               @click="addToCart(product)"
               :class="[
@@ -98,6 +98,27 @@
                 <span class="bg-red-100 text-red-800 text-xs font-bold px-2 py-1 rounded">Out of Stock</span>
               </div>
             </div>
+          </div>
+          
+          <!-- Pagination Controls -->
+          <div v-if="totalPages > 1" class="flex justify-center items-center gap-2 mt-4 pb-2">
+            <button
+              @click="currentPage = Math.max(1, currentPage - 1)"
+              :disabled="currentPage === 1"
+              class="px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <i class="ti ti-chevron-left"></i>
+            </button>
+            <span class="text-sm text-gray-600 px-3">
+              Page {{ currentPage }} of {{ totalPages }}
+            </span>
+            <button
+              @click="currentPage = Math.min(totalPages, currentPage + 1)"
+              :disabled="currentPage === totalPages"
+              class="px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <i class="ti ti-chevron-right"></i>
+            </button>
           </div>
         </div>
       </div>
@@ -310,16 +331,58 @@
             {{ checkoutError }}
           </div>
           <button 
-            @click="processOrder"
-            :disabled="processing || !canCompletePayment"
+            @click="confirmTransaction"
+            :disabled="!canCompletePayment"
             class="w-full bg-primary-600 text-white hover:bg-primary-700 py-3.5 rounded-xl text-lg font-bold shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center"
           >
-            <i v-if="processing" class="ti ti-loader animate-spin mr-2"></i>
-            {{ processing ? 'Processing...' : 'Complete Transaction' }}
+            Complete Transaction
           </button>
         </div>
       </div>
     </div>
+
+    <!-- Confirmation Dialog -->
+    <div v-if="showConfirmationDialog" class="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl shadow-lg max-w-sm w-full p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="p-2 bg-primary-100 rounded-full">
+            <i class="ti ti-alert-circle text-primary-600 text-xl"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-900">Confirm Transaction</h3>
+        </div>
+
+        <p class="text-gray-600 mb-6">
+          Are you sure you want to complete this transaction for <strong>{{ formatCurrency(total) }}</strong>?
+        </p>
+
+        <div class="flex justify-end gap-3">
+          <button
+            @click="cancelTransaction"
+            class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+          >
+            Cancel
+          </button>
+          <button
+            @click="processOrder"
+            :disabled="processing"
+            class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-60 flex items-center gap-2"
+          >
+            <i v-if="processing" class="ti ti-loader-2 animate-spin"></i>
+            {{ processing ? 'Processing...' : 'Confirm' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating View Cart Button (Mobile/Tablet) -->
+    <button
+      v-if="cart.length > 0"
+      @click="scrollToCart"
+      class="lg:hidden fixed bottom-6 right-6 bg-primary-600 text-white px-4 py-3 rounded-full shadow-lg hover:bg-primary-700 transition-all z-40 flex items-center gap-2 font-medium"
+    >
+      <i class="ti ti-shopping-cart text-lg"></i>
+      <span>View Cart ({{ cart.length }})</span>
+    </button>
 
     <!-- Success Receipt Modal -->
     <div v-if="showSuccessModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
@@ -398,12 +461,20 @@ const cart = ref<CartItem[]>([])
 
 // Checkout State
 const showCheckoutModal = ref(false)
+const showConfirmationDialog = ref(false)
 const processing = ref(false)
 const paymentMethod = ref<PaymentMethod>(PaymentMethod.CASH)
 const amountTendered = ref<number | ''>('')
 const checkoutError = ref('')
 const enabledPaymentMethods = ref<PaymentMethod[]>([])
 const bankDetails = ref<any>(undefined)
+
+// Pagination State
+const currentPage = ref(1)
+const itemsPerPage = ref(25)
+
+// Mobile Cart Button State
+const showFloatingCart = ref(false)
 
 // Success State
 const showSuccessModal = ref(false)
@@ -459,6 +530,16 @@ const filteredProducts = computed(() => {
   }
 
   return result
+})
+
+const paginatedProducts = computed(() => {
+  const start = (currentPage.value - 1) * itemsPerPage.value
+  const end = start + itemsPerPage.value
+  return filteredProducts.value.slice(start, end)
+})
+
+const totalPages = computed(() => {
+  return Math.ceil(filteredProducts.value.length / itemsPerPage.value)
 })
 
 const subtotal = computed(() => {
@@ -669,12 +750,20 @@ const clearCart = () => {
 
 const openCheckoutModal = () => {
   if (cart.value.length === 0) return
-  amountTendered.value = ''
   paymentMethod.value = enabledPaymentMethods.value.includes(PaymentMethod.CASH) ? PaymentMethod.CASH : enabledPaymentMethods.value[0]
+  // Auto-fill amount tendered with total for cash payments
+  amountTendered.value = paymentMethod.value === PaymentMethod.CASH ? total.value : ''
   checkoutError.value = ''
   showCheckoutModal.value = true
   // Disable scanner during checkout
   disableScanner()
+}
+
+const scrollToCart = () => {
+  const cartElement = document.querySelector('.lg\\:w-96')
+  if (cartElement) {
+    cartElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 }
 
 const setAmountTendered = (amt: number) => {
@@ -686,10 +775,19 @@ const addAmountTendered = (amt: number) => {
   amountTendered.value = current + amt
 }
 
+const confirmTransaction = () => {
+  showConfirmationDialog.value = true
+}
+
+const cancelTransaction = () => {
+  showConfirmationDialog.value = false
+}
+
 const processOrder = async () => {
   try {
     processing.value = true
     checkoutError.value = ''
+    showConfirmationDialog.value = false
 
     const stockValidationError = validateCartStockConstraints()
     if (stockValidationError) {
@@ -830,6 +928,18 @@ const printReceipt = () => {
   popup.print()
   popup.close()
 }
+
+// Auto-fill amount tendered when payment method changes
+watch(paymentMethod, (newMethod) => {
+  if (newMethod === PaymentMethod.CASH && showCheckoutModal.value) {
+    amountTendered.value = total.value
+  }
+})
+
+// Reset pagination when filters change
+watch([searchQuery, categoryFilter], () => {
+  currentPage.value = 1
+})
 
 // Focus trap logic for amounts
 watch(showCheckoutModal, (newVal) => {
