@@ -1,0 +1,55 @@
+name: Frontend Version Bump
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+
+jobs:
+  version-bump:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, 'chore: bump frontend version')"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: "18"
+
+      - name: Configure Git
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+
+      - name: Bump Frontend Version
+        id: bump-version
+        run: |
+          chmod +x scripts/version-bump.sh
+          ./scripts/version-bump.sh || echo "No version bump needed"
+          if ! git diff --quiet package.json; then
+            echo "version_bumped=true" >> $GITHUB_OUTPUT
+            NEW_VERSION=$(node -p "require('./package.json').version")
+            echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          else
+            echo "version_bumped=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Commit and Push Version Changes
+        if: steps.bump-version.outputs.version_bumped == 'true'
+        run: |
+          git add .
+          git commit -m "chore: bump frontend version to ${{ steps.bump-version.outputs.new_version }}"
+          git push
+
+      - name: Create Git Tag
+        if: steps.bump-version.outputs.version_bumped == 'true'
+        run: |
+          git tag "frontend-v${{ steps.bump-version.outputs.new_version }}"
+          git push --tags
