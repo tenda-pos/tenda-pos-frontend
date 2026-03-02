@@ -289,11 +289,11 @@
           Go to Login
         </router-link>
       </div>
-    </div>
-    
-    <!-- Version Footer -->
-    <div class="text-center py-4 text-sm text-gray-500 mt-8">
-      Version {{ APP_VERSION }} &bull; {{ BUILD_DATE }}
+
+      <!-- Version Footer -->
+      <div class="text-center py-4 text-sm text-gray-500 mt-8">
+        Version {{ APP_VERSION }} &bull; {{ BUILD_DATE }}
+      </div>
     </div>
   </div>
 </template>
