@@ -1,0 +1,987 @@
+<template>
+  <DashboardLayout>
+    <template #header>
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900">POS Register</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <button @click="clearCart" class="text-gray-500 hover:text-red-600 px-3 py-1.5 rounded-md text-sm font-medium transition-colors border border-transparent hover:bg-red-50">
+            <i class="ti ti-trash mr-1"></i> Clear Cart
+          </button>
+          <router-link to="/cashier/dashboard" class="bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center shadow-sm">
+            <i class="ti ti-arrow-left mr-2"></i> Dashboard
+          </router-link>
+        </div>
+      </div>
+    </template>
+
+    <div class="flex flex-col lg:flex-row lg:h-[calc(100vh-140px)] gap-6 p-6 lg:overflow-hidden">
+      
+      <!-- Left Panel: Products Grid -->
+      <div class="flex-1 flex flex-col bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden min-h-[400px] lg:h-full">
+        <!-- Search & Filter Bar -->
+        <div class="p-4 border-b border-gray-200 bg-gray-50 flex gap-4 items-center flex-wrap">
+          <div class="relative flex-1 min-w-[200px]">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="ti ti-barcode text-gray-400"></i>
+            </div>
+            <input 
+              v-model="searchQuery" 
+              type="text" 
+              class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              placeholder="Scan barcode or search products..."
+              @keyup.enter="handleBarcodeScan"
+              ref="searchInput"
+            >
+          </div>
+          <div class="w-full sm:w-auto">
+            <select v-model="categoryFilter" class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm rounded-md">
+              <option value="">All Categories</option>
+              <option v-for="cat in categories" :key="cat.id" :value="cat.id">
+                {{ cat.name }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="flex-1 p-4 overflow-y-auto bg-gray-50">
+          <div v-if="loading" class="flex justify-center items-center h-full">
+            <i class="ti ti-loader animate-spin text-3xl text-primary-500"></i>
+          </div>
+          <div v-else-if="filteredProducts.length === 0" class="flex flex-col items-center justify-center h-full text-gray-500">
+            <i class="ti ti-package text-5xl mb-4 text-gray-300"></i>
+            <p>No products found</p>
+          </div>
+          <div v-else class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <div
+              v-for="product in paginatedProducts" 
+              :key="product.id"
+              @click.prevent="addToCart(product)"
+              :class="[
+                'relative bg-white border border-gray-200 rounded-xl p-4 flex flex-col items-center text-center hover:border-primary-500 hover:shadow-md transition-all group',
+                (product.trackStock && product.stockQuantity <= 0) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+              ]"
+            >
+              <button
+                class="absolute top-2 right-2 p-1.5 bg-white/90 rounded-full text-gray-600 hover:text-primary-600 hover:bg-white transition-colors z-10"
+                type="button"
+                title="View image"
+                @click.stop="openProductLightbox(product)"
+                @keydown.enter.stop="openProductLightbox(product)"
+                @keydown.space.prevent.stop="openProductLightbox(product)"
+              >
+                <i class="ti ti-eye text-sm"></i>
+              </button>
+
+              <div class="w-16 h-16 bg-gray-100 rounded-full overflow-hidden border border-gray-200 mb-3">
+                <img
+                  :src="product.images?.[0]?.thumbnailUrl || product.images?.[0]?.url || '/assets/placeholder.jpg'"
+                  :alt="product.name"
+                  class="w-full h-full object-contain"
+                >
+              </div>
+              <h3 class="text-sm font-medium text-gray-900 line-clamp-2 mb-1">{{ product.name }}</h3>
+              <p class="text-sm font-bold text-primary-600 mt-auto">{{ formatCurrency(product.price) }}</p>
+              
+              <!-- Wholesale pricing indicator -->
+              <div v-if="product.bulkPrices && product.bulkPrices.length > 0" class="mt-1">
+                <p class="text-xs text-gray-500">
+                  From {{ formatCurrency(Math.min(...product.bulkPrices.map((bp: any) => bp.price))) }}
+                  <span class="text-gray-400">({{ product.bulkPrices.length }} tier{{ product.bulkPrices.length > 1 ? 's' : '' }})</span>
+                </p>
+              </div>
+              
+              <!-- Out of stock overlay -->
+              <div v-if="product.trackStock && product.stockQuantity <= 0" class="absolute inset-0 bg-white/60 flex items-center justify-center rounded-xl backdrop-blur-[1px]">
+                <span class="bg-red-100 text-red-800 text-xs font-bold px-2 py-1 rounded">Out of Stock</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Pagination Controls -->
+          <div v-if="totalPages > 1" class="flex justify-center items-center gap-2 mt-4 pb-2">
+            <button
+              @click="currentPage = Math.max(1, currentPage - 1)"
+              :disabled="currentPage === 1"
+              class="px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <i class="ti ti-chevron-left"></i>
+            </button>
+            <span class="text-sm text-gray-600 px-3">
+              Page {{ currentPage }} of {{ totalPages }}
+            </span>
+            <button
+              @click="currentPage = Math.min(totalPages, currentPage + 1)"
+              :disabled="currentPage === totalPages"
+              class="px-3 py-1.5 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <i class="ti ti-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Cart & Checkout -->
+      <div class="w-full lg:w-96 flex flex-col bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden min-h-[400px] lg:h-full">
+        <!-- Cart Header -->
+        <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+          <h2 class="font-bold text-gray-900 flex items-center">
+            <i class="ti ti-shopping-cart text-lg mr-2 text-primary-600"></i>
+            Current Order
+          </h2>
+          <span class="bg-primary-100 text-primary-800 text-xs font-bold px-2 py-1 rounded-full">
+            {{ cart.length }} items
+          </span>
+        </div>
+
+        <!-- Cart Items -->
+        <div class="flex-1 overflow-y-auto p-4 bg-white max-h-[400px] lg:max-h-none">
+          <div v-if="cart.length === 0" class="h-full flex flex-col items-center justify-center text-gray-400">
+            <i class="ti ti-shopping-cart text-5xl mb-4 text-gray-200"></i>
+            <p>Cart is empty</p>
+            <p class="text-xs mt-2">Scan a barcode or select a product</p>
+          </div>
+          <ul v-else class="space-y-3">
+            <li v-for="(item, index) in cart" :key="index" class="flex flex-col p-3 border border-gray-100 bg-gray-50 rounded-lg group">
+              <div class="flex justify-between items-start mb-2">
+                <div class="pr-2 flex-1">
+                  <h4 class="text-sm font-medium text-gray-900 line-clamp-1">{{ item.product.name }}</h4>
+                  
+                  <!-- Pricing tier selector -->
+                  <div v-if="item.product.bulkPrices && item.product.bulkPrices.length > 0" class="mt-1">
+                    <select 
+                      v-model="item.selectedBulkPrice" 
+                      @change="updateCartItemPrice(index)"
+                      class="text-xs px-2 py-1 border border-gray-200 rounded focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
+                    >
+                      <option :value="undefined">Retail ({{ formatCurrency(item.product.price) }})</option>
+                      <option 
+                        v-for="bp in getAvailableBulkPrices(item)" 
+                        :key="bp.quantity"
+                        :value="bp"
+                      >
+                        {{ bp.quantity }}+ ({{ formatCurrency(bp.price) }})
+                      </option>
+                    </select>
+                    <p
+                      v-if="getHiddenBulkTierCount(item) > 0"
+                      class="mt-1 text-[11px] text-amber-700"
+                    >
+                      {{ getHiddenBulkTierCount(item) }} tier{{ getHiddenBulkTierCount(item) > 1 ? 's are' : ' is' }} hidden (insufficient stock).
+                    </p>
+                  </div>
+                  <p v-else class="text-xs text-gray-500">{{ formatCurrency(item.unitPrice) }}</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-sm font-bold text-gray-900">{{ formatCurrency(item.quantity * item.unitPrice) }}</p>
+                </div>
+              </div>
+              <div class="flex justify-between items-center mt-auto">
+                <div class="flex items-center bg-white border border-gray-200 rounded-md overflow-hidden">
+                  <button @click="updateQuantity(index, -1)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-primary-600">
+                    <i class="ti ti-minus text-xs"></i>
+                  </button>
+                  <input type="number" v-model.number="item.quantity" @change="validateQuantity(index)" class="w-10 h-8 text-center text-sm font-medium border-x border-gray-200 focus:outline-none appearance-none p-0" min="1">
+                  <button @click="updateQuantity(index, 1)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-primary-600">
+                    <i class="ti ti-plus text-xs"></i>
+                  </button>
+                </div>
+                <button @click="removeFromCart(index)" class="text-red-400 hover:text-red-600 p-1.5 rounded-md hover:bg-red-50 transition-colors">
+                  <i class="ti ti-trash"></i>
+                </button>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Totals & Checkout -->
+        <div class="p-4 border-t border-gray-200 bg-gray-50">
+          <div class="space-y-2 mb-4">
+            <div class="flex justify-between text-sm text-gray-600">
+              <span>Subtotal</span>
+              <span>{{ formatCurrency(subtotal) }}</span>
+            </div>
+            <div class="flex justify-between text-sm text-gray-600">
+              <span>VAT</span>
+              <span>{{ formatCurrency(completedOrder?.tax || 0) }}</span>
+            </div>
+            <div class="flex justify-between text-lg font-bold text-gray-900 pt-2 border-t border-gray-200">
+              <span>Total</span>
+              <span>{{ formatCurrency(total) }}</span>
+            </div>
+          </div>
+          
+          <button 
+            @click="openCheckoutModal"
+            :disabled="cart.length === 0"
+            class="w-full bg-primary-600 text-white hover:bg-primary-700 py-3 rounded-lg text-base font-bold shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2"
+          >
+            <i class="ti ti-credit-card"></i> Charge {{ formatCurrency(total) }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div v-if="showCheckoutModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+          <h3 class="text-xl font-bold text-gray-900">Checkout</h3>
+          <button @click="showCheckoutModal = false" class="text-gray-400 hover:text-gray-600 p-1 rounded-full hover:bg-gray-200 transition-colors">
+            <i class="ti ti-x text-xl"></i>
+          </button>
+        </div>
+
+        <div class="p-6">
+          <div class="text-center mb-6">
+            <p class="text-sm text-gray-500 mb-1">Total Amount Due</p>
+            <p class="text-4xl font-black text-gray-900">{{ formatCurrency(total) }}</p>
+          </div>
+
+          <div class="space-y-4">
+            <span class="block text-sm font-medium text-gray-700 mb-2">Payment Method</span>
+            <div class="grid grid-cols-2 gap-3">
+              <button 
+                v-for="method in enabledPaymentMethods"
+                :key="method"
+                @click="paymentMethod = method"
+                class="flex flex-col items-center justify-center p-4 border rounded-xl transition-all"
+                :class="paymentMethod === method ? 'border-primary-500 bg-primary-50 text-primary-700 ring-1 ring-primary-500' : 'border-gray-200 text-gray-600 hover:bg-gray-50'"
+              >
+                <i :class="paymentService.getPaymentMethodIcon(method)" class="text-2xl mb-2"></i>
+                <span class="font-medium">{{ paymentService.getPaymentMethodName(method) }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Cash Payment Details -->
+          <div v-if="paymentMethod === PaymentMethod.CASH" class="mt-6 space-y-4 animate-fade-in">
+            <div>
+              <label for="amount-tendered" class="block text-sm font-medium text-gray-700 mb-1">Amount Tendered</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <span class="text-gray-500 font-medium">{{ currencySymbol }}</span>
+                </div>
+                <input
+                  id="amount-tendered"
+                  v-model.number="amountTendered" 
+                  type="number" 
+                  step="0.01"
+                  class="block w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl leading-5 bg-white text-lg font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  placeholder="0.00"
+                  @focus="($event.target as HTMLInputElement)?.select()"
+                >
+              </div>
+            </div>
+
+            <!-- Quick Cash Buttons -->
+            <div class="grid grid-cols-4 gap-2">
+              <button @click="setAmountTendered(total)" class="py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition-colors">Exact</button>
+              <button @click="addAmountTendered(5)" class="py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition-colors">+{{ currencySymbol }}5</button>
+              <button @click="addAmountTendered(10)" class="py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition-colors">+{{ currencySymbol }}10</button>
+              <button @click="addAmountTendered(20)" class="py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition-colors">+{{ currencySymbol }}20</button>
+            </div>
+
+            <div class="bg-gray-50 rounded-xl p-4 flex justify-between items-center border border-gray-100">
+              <span class="text-sm font-medium text-gray-600">Change Due</span>
+              <span class="text-xl font-bold" :class="changeDue >= 0 ? 'text-green-600' : 'text-red-500'">
+                {{ formatCurrency(changeDue > 0 ? changeDue : 0) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Bank Transfer Details -->
+          <div v-if="paymentMethod === PaymentMethod.BANK_TRANSFER && bankDetails" class="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-4 animate-fade-in">
+            <h4 class="font-medium text-blue-900 mb-3 flex items-center">
+              <i class="ti ti-building-bank mr-2"></i>
+              Bank Transfer Details
+            </h4>
+            <div class="space-y-2 text-sm text-blue-800">
+              <div class="flex justify-between">
+                <span class="font-medium">Bank Name:</span>
+                <span>{{ bankDetails.bankName }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="font-medium">Account Name:</span>
+                <span>{{ bankDetails.accountName }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="font-medium">Account Number:</span>
+                <span class="font-mono">{{ bankDetails.accountNumber }}</span>
+              </div>
+              <div v-if="bankDetails.swiftCode" class="flex justify-between">
+                <span class="font-medium">SWIFT Code:</span>
+                <span class="font-mono">{{ bankDetails.swiftCode }}</span>
+              </div>
+              <div v-if="bankDetails.routingNumber" class="flex justify-between">
+                <span class="font-medium">Routing Number:</span>
+                <span class="font-mono">{{ bankDetails.routingNumber }}</span>
+              </div>
+              <div v-if="bankDetails.additionalInfo" class="mt-3 pt-3 border-t border-blue-200">
+                <p class="text-xs">{{ bankDetails.additionalInfo }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 pt-0">
+          <div v-if="checkoutError" class="mb-4 text-red-600 text-sm font-medium text-center bg-red-50 py-2 rounded-lg">
+            {{ checkoutError }}
+          </div>
+          <button 
+            @click="confirmTransaction"
+            :disabled="!canCompletePayment"
+            class="w-full bg-primary-600 text-white hover:bg-primary-700 py-3.5 rounded-xl text-lg font-bold shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center"
+          >
+            Complete Transaction
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation Dialog -->
+    <div v-if="showConfirmationDialog" class="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl shadow-lg max-w-sm w-full p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="p-2 bg-primary-100 rounded-full">
+            <i class="ti ti-alert-circle text-primary-600 text-xl"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-900">Confirm Transaction</h3>
+        </div>
+
+        <p class="text-gray-600 mb-6">
+          Are you sure you want to complete this transaction for <strong>{{ formatCurrency(total) }}</strong>?
+        </p>
+
+        <div class="flex justify-end gap-3">
+          <button
+            @click="cancelTransaction"
+            class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+          >
+            Cancel
+          </button>
+          <button
+            @click="processOrder"
+            :disabled="processing"
+            class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-60 flex items-center gap-2"
+          >
+            <i v-if="processing" class="ti ti-loader-2 animate-spin"></i>
+            {{ processing ? 'Processing...' : 'Confirm' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating View Cart Button (Mobile/Tablet) -->
+    <button
+      v-if="cart.length > 0"
+      @click="scrollToCart"
+      class="lg:hidden fixed bottom-6 right-6 bg-primary-600 text-white px-4 py-3 rounded-full shadow-lg hover:bg-primary-700 transition-all z-40 flex items-center gap-2 font-medium"
+    >
+      <i class="ti ti-shopping-cart text-lg"></i>
+      <span>View Cart ({{ cart.length }})</span>
+    </button>
+
+    <!-- Success Receipt Modal -->
+    <div v-if="showSuccessModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden text-center transform scale-100 transition-transform">
+        <div class="bg-green-500 p-6 flex justify-center">
+          <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-inner">
+            <i class="ti ti-check text-3xl text-green-500"></i>
+          </div>
+        </div>
+        <div class="p-6">
+          <h3 class="text-2xl font-black text-gray-900 mb-1">Payment Successful!</h3>
+          <p class="text-gray-500 mb-6">Order #{{ completedOrderNumber }}</p>
+
+          <div v-if="queuedOrder" class="bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-xl p-3 mb-4">
+            Saved offline. This order will sync automatically when the connection is restored.
+          </div>
+          
+          <div v-if="paymentMethod === PaymentMethod.CASH" class="bg-gray-50 rounded-xl p-4 mb-6 border border-gray-100">
+            <p class="text-sm text-gray-500 mb-1">Change to return</p>
+            <p class="text-3xl font-bold text-green-600">{{ formatCurrency(changeDue) }}</p>
+          </div>
+
+          <div class="space-y-3">
+            <button @click="printReceipt" class="w-full bg-white border-2 border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 py-3 rounded-xl font-bold transition-colors flex justify-center items-center gap-2">
+              <i class="ti ti-printer text-lg"></i> Print Receipt
+            </button>
+            <button @click="startNewOrder" class="w-full bg-primary-600 text-white hover:bg-primary-700 py-3 rounded-xl font-bold shadow-sm transition-colors">
+              Start New Order
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ProductLightbox
+      v-model="showProductLightbox"
+      :images="lightboxImages"
+      :initial-index="lightboxIndex"
+    />
+
+  </DashboardLayout>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted, watch } from 'vue'
+import DashboardLayout from '@/layouts/DashboardLayout.vue'
+import { productsService } from '@/services/products'
+import type { Product, Category, ProductImage } from '@/types/product'
+import ProductLightbox from '@/components/ProductLightbox.vue'
+import { ordersService, type Order } from '@/services/orders'
+import { useBarcodeScanner } from '@/composables/useBarcodeScanner'
+import { generateReceiptNumber } from '@/utils/formatting'
+import { useCurrency } from '@/composables/useCurrency'
+import { paymentService, PaymentMethod } from '@/services/payment'
+import { useBusinessSettingsStore } from '@/stores/businessSettings'
+
+// State
+const products = ref<Product[]>([])
+const categories = ref<Category[]>([])
+const loading = ref(true)
+const showProductLightbox = ref(false)
+const lightboxImages = ref<ProductImage[]>([])
+const lightboxIndex = ref(0)
+const searchQuery = ref('')
+const categoryFilter = ref('')
+const searchInput = ref<HTMLInputElement | null>(null)
+
+// Cart State
+interface CartItem {
+  product: Product
+  quantity: number
+  unitPrice: number
+  selectedBulkPrice?: { quantity: number; price: number }
+}
+const cart = ref<CartItem[]>([])
+
+// Checkout State
+const showCheckoutModal = ref(false)
+const showConfirmationDialog = ref(false)
+const processing = ref(false)
+const paymentMethod = ref<PaymentMethod>(PaymentMethod.CASH)
+const amountTendered = ref<number | ''>('')
+const checkoutError = ref('')
+const enabledPaymentMethods = ref<PaymentMethod[]>([])
+const bankDetails = ref<any>(undefined)
+
+// Pagination State
+const currentPage = ref(1)
+const itemsPerPage = ref(25)
+
+// Mobile Cart Button State
+const showFloatingCart = ref(false)
+
+// Success State
+const showSuccessModal = ref(false)
+const completedOrderNumber = ref('')
+const completedOrder = ref<Order | null>(null)
+const queuedOrder = ref(false)
+
+// Barcode scanner integration
+const { enable: enableScanner, disable: disableScanner } = useBarcodeScanner({
+  minLength: 4,
+  bufferTimeout: 30,
+  onScan: (barcode) => {
+    // Find product by barcode or SKU
+    const match = products.value.find(p => 
+      (p.barcode && p.barcode.toLowerCase() === barcode.toLowerCase()) || 
+      p.sku.toLowerCase() === barcode.toLowerCase()
+    )
+    
+    if (match) {
+      addToCart(match)
+      searchQuery.value = '' // Clear search after successful scan
+    } else {
+      // Show brief feedback for unknown barcode
+      searchQuery.value = barcode
+      setTimeout(() => {
+        searchQuery.value = ''
+      }, 1500)
+    }
+  }
+})
+
+// Currency formatting
+const { formatCurrency, currencySymbol } = useCurrency()
+
+// Business settings
+const settingsStore = useBusinessSettingsStore()
+
+// Computed
+const filteredProducts = computed(() => {
+  let result = products.value
+
+  if (categoryFilter.value) {
+    result = result.filter(p => p.categoryId === categoryFilter.value)
+  }
+
+  if (searchQuery.value) {
+    const q = searchQuery.value.toLowerCase()
+    result = result.filter(p => 
+      p.name.toLowerCase().includes(q) || 
+      p.sku.toLowerCase().includes(q) || 
+      (p.barcode && p.barcode.toLowerCase().includes(q))
+    )
+  }
+
+  return result
+})
+
+const paginatedProducts = computed(() => {
+  const start = (currentPage.value - 1) * itemsPerPage.value
+  const end = start + itemsPerPage.value
+  return filteredProducts.value.slice(start, end)
+})
+
+const totalPages = computed(() => {
+  return Math.ceil(filteredProducts.value.length / itemsPerPage.value)
+})
+
+const subtotal = computed(() => {
+  return cart.value.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0)
+})
+
+const total = computed(() => subtotal.value) // Assuming 0 tax for now
+
+const changeDue = computed(() => {
+  if (paymentMethod.value !== PaymentMethod.CASH || amountTendered.value === '') return 0
+  return Number(amountTendered.value) - total.value
+})
+
+const canCompletePayment = computed(() => {
+  if (paymentMethod.value === PaymentMethod.BANK_TRANSFER) return true
+  if (paymentMethod.value === PaymentMethod.CASH) {
+    if (amountTendered.value === '' || Number(amountTendered.value) < total.value) return false
+  }
+  return true
+})
+
+const openProductLightbox = (product: Product) => {
+  const images = product.images && product.images.length > 0
+    ? product.images
+    : [{
+        url: '/assets/placeholder.jpg',
+        filename: 'placeholder.jpg',
+        mimeType: 'image/jpeg',
+        size: 0,
+      }]
+
+  lightboxImages.value = images
+  lightboxIndex.value = 0
+  showProductLightbox.value = true
+}
+
+const fetchData = async () => {
+  try {
+    loading.value = true
+    const [catsRes, prodsRes] = await Promise.all([
+      productsService.getCategories(),
+      productsService.getProducts({ limit: 100, isActive: true })
+    ])
+    categories.value = catsRes
+    products.value = prodsRes.data
+  } catch (error) {
+    console.error('Failed to load POS data', error)
+  } finally {
+    loading.value = false
+    // Focus search input after loading
+    setTimeout(() => searchInput.value?.focus(), 100)
+  }
+}
+
+const handleBarcodeScan = () => {
+  if (!searchQuery.value) return
+  
+  // Exact barcode or SKU match
+  const match = products.value.find(p => 
+    (p.barcode && p.barcode.toLowerCase() === searchQuery.value.toLowerCase()) || 
+    p.sku.toLowerCase() === searchQuery.value.toLowerCase()
+  )
+  
+  if (match) {
+    addToCart(match)
+    searchQuery.value = '' // clear after scan
+  }
+}
+
+const getMaxAllowedQuantity = (product: Product): number => {
+  if (!product.trackStock) {
+    return Number.MAX_SAFE_INTEGER
+  }
+
+  return Math.max(product.stockQuantity, 0)
+}
+
+const getAvailableBulkPrices = (item: CartItem) => {
+  const maxQuantity = getMaxAllowedQuantity(item.product)
+  return (item.product.bulkPrices ?? [])
+    .filter((bp) => bp.quantity <= maxQuantity)
+    .slice()
+    .sort((a, b) => a.quantity - b.quantity)
+}
+
+const getHiddenBulkTierCount = (item: CartItem): number => {
+  const totalTiers = item.product.bulkPrices?.length ?? 0
+  return Math.max(totalTiers - getAvailableBulkPrices(item).length, 0)
+}
+
+const applyCartItemPricing = (item: CartItem) => {
+  const selectedTier = item.selectedBulkPrice
+  if (selectedTier && item.quantity >= selectedTier.quantity) {
+    item.unitPrice = selectedTier.price
+    return
+  }
+
+  item.unitPrice = item.product.price
+}
+
+const syncCartItemState = (item: CartItem) => {
+  const maxQuantity = getMaxAllowedQuantity(item.product)
+
+  if (item.quantity > maxQuantity) {
+    item.quantity = maxQuantity
+  }
+
+  if (item.quantity <= 0 || Number.isNaN(item.quantity)) {
+    item.quantity = 1
+  }
+
+  if (item.selectedBulkPrice) {
+    const tierStillAvailable = getAvailableBulkPrices(item).some(
+      (bp) => bp.quantity === item.selectedBulkPrice?.quantity && bp.price === item.selectedBulkPrice?.price,
+    )
+
+    if (!tierStillAvailable || item.quantity < item.selectedBulkPrice.quantity) {
+      item.selectedBulkPrice = undefined
+    }
+  }
+
+  applyCartItemPricing(item)
+}
+
+const validateCartStockConstraints = (): string | null => {
+  for (const item of cart.value) {
+    if (item.product.trackStock && item.quantity > item.product.stockQuantity) {
+      return `${item.product.name} only has ${item.product.stockQuantity} in stock.`
+    }
+
+    if (
+      item.selectedBulkPrice &&
+      item.product.trackStock &&
+      item.selectedBulkPrice.quantity > item.product.stockQuantity
+    ) {
+      return `Selected wholesale tier for ${item.product.name} exceeds available stock.`
+    }
+  }
+
+  return null
+}
+
+const addToCart = (product: Product) => {
+  if (product.trackStock && product.stockQuantity <= 0) {
+    return
+  }
+
+  const existing = cart.value.find(item => item.product.id === product.id)
+  
+  if (existing) {
+    const maxQuantity = getMaxAllowedQuantity(existing.product)
+    if (existing.quantity < maxQuantity) {
+      existing.quantity++
+      syncCartItemState(existing)
+    }
+  } else {
+    const newItem: CartItem = {
+      product,
+      quantity: 1,
+      unitPrice: product.price
+    }
+    syncCartItemState(newItem)
+    cart.value.push(newItem)
+  }
+  
+  // Refocus search for barcode scanner continuity (desktop only)
+  // On mobile/tablet, this causes unwanted focus/highlighting
+  if (window.matchMedia('(min-width: 1024px)').matches) {
+    searchInput.value?.focus()
+  }
+}
+
+const updateQuantity = (index: number, delta: number) => {
+  const item = cart.value[index]
+  const maxQuantity = getMaxAllowedQuantity(item.product)
+  const newQ = item.quantity + delta
+
+  if (newQ > maxQuantity) {
+    item.quantity = maxQuantity
+    syncCartItemState(item)
+    return
+  }
+
+  if (newQ > 0) {
+    item.quantity = newQ
+    syncCartItemState(item)
+  } else if (newQ === 0) {
+    removeFromCart(index)
+  }
+}
+
+const updateCartItemPrice = (index: number) => {
+  const item = cart.value[index]
+  syncCartItemState(item)
+}
+
+const validateQuantity = (index: number) => {
+  syncCartItemState(cart.value[index])
+}
+
+const removeFromCart = (index: number) => {
+  cart.value.splice(index, 1)
+}
+
+const clearCart = () => {
+  if (cart.value.length === 0) return
+  if (confirm('Are you sure you want to clear the cart?')) {
+    cart.value = []
+  }
+}
+
+const openCheckoutModal = () => {
+  if (cart.value.length === 0) return
+  paymentMethod.value = enabledPaymentMethods.value.includes(PaymentMethod.CASH) ? PaymentMethod.CASH : enabledPaymentMethods.value[0]
+  // Auto-fill amount tendered with total for cash payments
+  amountTendered.value = paymentMethod.value === PaymentMethod.CASH ? total.value : ''
+  checkoutError.value = ''
+  showCheckoutModal.value = true
+  // Disable scanner during checkout
+  disableScanner()
+}
+
+const scrollToCart = () => {
+  const cartElement = document.querySelector('.lg\\:w-96')
+  if (cartElement) {
+    cartElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
+
+const setAmountTendered = (amt: number) => {
+  amountTendered.value = amt
+}
+
+const addAmountTendered = (amt: number) => {
+  const current = amountTendered.value === '' ? 0 : Number(amountTendered.value)
+  amountTendered.value = current + amt
+}
+
+const confirmTransaction = () => {
+  showConfirmationDialog.value = true
+}
+
+const cancelTransaction = () => {
+  showConfirmationDialog.value = false
+}
+
+const processOrder = async () => {
+  try {
+    processing.value = true
+    checkoutError.value = ''
+    showConfirmationDialog.value = false
+
+    const stockValidationError = validateCartStockConstraints()
+    if (stockValidationError) {
+      checkoutError.value = stockValidationError
+      return
+    }
+
+    // Map cart items to API dto
+    const orderItems = cart.value.map(item => ({
+      productId: item.product.id,
+      quantity: item.quantity,
+      bulkPriceApplied: item.selectedBulkPrice ? {
+        quantity: item.selectedBulkPrice.quantity,
+        price: item.selectedBulkPrice.price
+      } : undefined
+    }))
+
+    const payload = {
+      items: orderItems,
+      idempotencyKey: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+    }
+
+    const result = await ordersService.createOrderWithOfflineFallback(payload)
+    
+    // Show success
+    showCheckoutModal.value = false
+    queuedOrder.value = result.queued
+    if (result.order) {
+      completedOrderNumber.value = result.order.id.slice(0, 8).toUpperCase()
+      completedOrder.value = result.order
+    } else {
+      completedOrderNumber.value = `OFFLINE-${Date.now().toString().slice(-6)}`
+      completedOrder.value = null
+    }
+    showSuccessModal.value = true
+    
+  } catch (error: any) {
+    console.error('Failed to create order', error)
+    checkoutError.value = error.response?.data?.message || 'Transaction failed. Please try again.'
+  } finally {
+    processing.value = false
+  }
+}
+
+const startNewOrder = () => {
+  cart.value = []
+  showSuccessModal.value = false
+  amountTendered.value = ''
+  completedOrder.value = null
+  queuedOrder.value = false
+  searchInput.value?.focus()
+  // Re-enable scanner for new order
+  enableScanner()
+  // Refresh products to get updated stock levels in background
+  productsService.getProducts({ limit: 100, isActive: true }).then(res => {
+    products.value = res.data
+  })
+}
+
+const printReceipt = () => {
+  if (!completedOrder.value) {
+    return
+  }
+
+  const receiptNumber = generateReceiptNumber(completedOrder.value.id)
+  const printedAt = new Date().toLocaleString()
+  const itemsHtml = completedOrder.value.items
+    .map(
+      (item) => `
+        <tr>
+          <td>${item.productName}</td>
+          <td style="text-align:center;">${item.quantity}</td>
+          <td style="text-align:right;">${formatCurrency(item.unitPrice)}</td>
+          <td style="text-align:right;">${formatCurrency(item.totalPrice)}</td>
+        </tr>`,
+    )
+    .join('')
+
+  const businessName = settingsStore.businessName
+  const receiptFooter = settingsStore.receiptFooter
+  const businessAddress = settingsStore.businessAddress
+
+  const popup = window.open('', '_blank', 'width=420,height=700')
+  if (!popup) return
+
+  popup.document.write(`
+    <html>
+      <head>
+        <title>Receipt ${receiptNumber}</title>
+        <style>
+          body { font-family: Arial, sans-serif; margin: 16px; color: #111827; }
+          .header { text-align: center; margin-bottom: 16px; }
+          .business-name { margin: 0; font-size: 20px; font-weight: bold; }
+          .business-address { margin: 4px 0 0; font-size: 11px; color: #6b7280; }
+          .meta { font-size: 12px; color: #4b5563; margin-bottom: 12px; }
+          table { width: 100%; border-collapse: collapse; font-size: 13px; }
+          th, td { padding: 6px 0; border-bottom: 1px dashed #d1d5db; }
+          th { text-align: left; font-size: 12px; color: #6b7280; }
+          .totals { margin-top: 14px; font-size: 14px; }
+          .row { display: flex; justify-content: space-between; margin: 6px 0; }
+          .total { font-weight: bold; font-size: 16px; border-top: 1px solid #d1d5db; padding-top: 8px; }
+          .footer { margin-top: 18px; text-align: center; font-size: 12px; color: #6b7280; border-top: 1px dashed #d1d5db; padding-top: 12px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h2 class="business-name">${businessName}</h2>
+          ${businessAddress ? `<p class="business-address">${businessAddress.split('\n').join('<br>')}</p>` : ''}
+          <p style="margin: 8px 0 0; font-size: 12px;">Receipt #${receiptNumber}</p>
+        </div>
+        <div class="meta">
+          <div>Order: ${completedOrder.value.id.slice(0, 8).toUpperCase()}</div>
+          <div>Printed: ${printedAt}</div>
+          <div>Payment: ${paymentMethod.value}</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th style="text-align:center;">Qty</th>
+              <th style="text-align:right;">Price</th>
+              <th style="text-align:right;">Total</th>
+            </tr>
+          </thead>
+          <tbody>${itemsHtml}</tbody>
+        </table>
+        <div class="totals">
+          <div class="row"><span>Subtotal</span><span>${formatCurrency(completedOrder.value.subtotal)}</span></div>
+          <div class="row"><span>Tax</span><span>${formatCurrency(completedOrder.value.tax)}</span></div>
+          <div class="row total"><span>Total</span><span>${formatCurrency(completedOrder.value.totalAmount)}</span></div>
+          ${paymentMethod.value === PaymentMethod.CASH && changeDue.value > 0 ? `
+          <div class="row" style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #d1d5db;">
+            <span>Amount Tendered</span><span>${formatCurrency(Number(amountTendered.value))}</span>
+          </div>
+          <div class="row" style="color: #059669; font-weight: 600;">
+            <span>Change</span><span>${formatCurrency(changeDue.value)}</span>
+          </div>` : ''}
+        </div>
+        <div class="footer">${receiptFooter}</div>
+      </body>
+    </html>
+  `)
+  popup.document.close()
+  popup.focus()
+  popup.print()
+  popup.close()
+}
+
+// Auto-fill amount tendered when payment method changes
+watch(paymentMethod, (newMethod) => {
+  if (newMethod === PaymentMethod.CASH && showCheckoutModal.value) {
+    amountTendered.value = total.value
+  }
+})
+
+// Reset pagination when filters change
+watch([searchQuery, categoryFilter], () => {
+  currentPage.value = 1
+})
+
+// Focus trap logic for amounts
+watch(showCheckoutModal, (newVal) => {
+  if (newVal && paymentMethod.value === PaymentMethod.CASH) {
+    // wait for DOM to render the input
+    setTimeout(() => {
+      document.querySelector<HTMLInputElement>('input[type="number"]')?.focus()
+    }, 100)
+  }
+})
+
+onMounted(async () => {
+  await fetchData()
+  // Load enabled payment methods
+  try {
+    enabledPaymentMethods.value = await paymentService.getEnabledPaymentMethods()
+    bankDetails.value = await paymentService.getBankDetails()
+  } catch (error) {
+    console.error('Failed to load payment methods:', error)
+    // Fallback to cash only
+    enabledPaymentMethods.value = [PaymentMethod.CASH]
+  }
+})
+</script>
+
+<style scoped>
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+</style>
