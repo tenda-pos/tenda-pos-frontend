@@ -52,12 +52,62 @@
         </div>
       </div>
 
+      <!-- Bulk Actions Toolbar -->
+      <div v-if="selectedProductIds.size > 0" class="bg-primary-50 border border-primary-200 rounded-lg p-4 mb-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="text-sm font-medium text-primary-900">
+            {{ selectedProductIds.size }} product(s) selected
+          </span>
+          <button @click="clearSelection" class="text-sm text-primary-600 hover:text-primary-800 font-medium">
+            Clear selection
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            @click="showBulkStockModal = true"
+            class="px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50 inline-flex items-center gap-2"
+          >
+            <i class="ti ti-package"></i>
+            Adjust Stock
+          </button>
+          <button
+            @click="showBulkPriceModal = true"
+            class="px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50 inline-flex items-center gap-2"
+          >
+            <i class="ti ti-currency-dollar"></i>
+            Adjust Price
+          </button>
+          <button
+            @click="showBulkCategoryModal = true"
+            class="px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50 inline-flex items-center gap-2"
+          >
+            <i class="ti ti-folder"></i>
+            Change Category
+          </button>
+          <button
+            @click="showBulkDeleteModal = true"
+            class="px-3 py-2 bg-red-600 text-white rounded-md text-sm font-medium hover:bg-red-700 inline-flex items-center gap-2"
+          >
+            <i class="ti ti-trash"></i>
+            Delete
+          </button>
+        </div>
+      </div>
+
       <!-- Products Table -->
       <div class="bg-white border border-gray-200 rounded-b-xl shadow-sm overflow-hidden">
         <div class="overflow-x-auto overflow-y-hidden">
           <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
               <tr>
+                <th scope="col" class="px-6 py-3 text-left">
+                  <input
+                    type="checkbox"
+                    :checked="selectedProductIds.size === products.length && products.length > 0"
+                    @change="toggleSelectAll"
+                    class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
+                  />
+                </th>
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Product
                 </th>
@@ -92,6 +142,14 @@
                 </td>
               </tr>
               <tr v-for="product in products" :key="product.id" class="hover:bg-gray-50 transition-colors">
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <input
+                    type="checkbox"
+                    :checked="selectedProductIds.has(product.id)"
+                    @change="toggleProductSelection(product.id)"
+                    class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
+                  />
+                </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                   <div class="flex items-center">
                     <div class="flex-shrink-0 h-10 w-10 bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
@@ -283,6 +341,186 @@
       </div>
     </div>
 
+    <!-- Bulk Stock Adjustment Modal -->
+    <div v-if="showBulkStockModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Bulk Stock Adjustment</h3>
+        <p class="text-sm text-gray-600 mb-4">Adjust stock for {{ selectedProductIds.size }} selected product(s)</p>
+        
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Adjustment (+/-)</label>
+            <input
+              v-model.number="bulkStockAdjustment"
+              type="number"
+              class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+              placeholder="e.g., +10 or -5"
+            />
+            <p class="mt-1 text-xs text-gray-500">Positive to increase, negative to decrease</p>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Reason (optional)</label>
+            <input
+              v-model="bulkStockReason"
+              type="text"
+              class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+              placeholder="e.g., Restock, Inventory correction"
+            />
+          </div>
+        </div>
+        
+        <div class="flex justify-end gap-3 mt-6">
+          <button
+            @click="showBulkStockModal = false"
+            class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Cancel
+          </button>
+          <button
+            @click="executeBulkStockAdjustment"
+            :disabled="bulkActionProcessing || bulkStockAdjustment === 0"
+            class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700 disabled:opacity-50 flex items-center gap-2"
+          >
+            <i v-if="bulkActionProcessing" class="ti ti-loader-2 animate-spin"></i>
+            {{ bulkActionProcessing ? 'Processing...' : 'Apply Adjustment' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bulk Price Adjustment Modal -->
+    <div v-if="showBulkPriceModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Bulk Price Adjustment</h3>
+        <p class="text-sm text-gray-600 mb-4">Adjust price for {{ selectedProductIds.size }} selected product(s)</p>
+        
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Operation</label>
+            <select
+              v-model="bulkPriceOperation"
+              class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+            >
+              <option value="increase">Increase</option>
+              <option value="decrease">Decrease</option>
+            </select>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Adjustment Type</label>
+            <select
+              v-model="bulkPriceType"
+              class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+            >
+              <option value="percentage">Percentage (%)</option>
+              <option value="fixed">Fixed Amount</option>
+            </select>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Value</label>
+            <input
+              v-model.number="bulkPriceValue"
+              type="number"
+              step="0.01"
+              min="0"
+              class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+              :placeholder="bulkPriceType === 'percentage' ? 'e.g., 10 for 10%' : 'e.g., 5.00'"
+            />
+          </div>
+        </div>
+        
+        <div class="flex justify-end gap-3 mt-6">
+          <button
+            @click="showBulkPriceModal = false"
+            class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Cancel
+          </button>
+          <button
+            @click="executeBulkPriceAdjustment"
+            :disabled="bulkActionProcessing || bulkPriceValue === 0"
+            class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700 disabled:opacity-50 flex items-center gap-2"
+          >
+            <i v-if="bulkActionProcessing" class="ti ti-loader-2 animate-spin"></i>
+            {{ bulkActionProcessing ? 'Processing...' : 'Apply Adjustment' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bulk Category Change Modal -->
+    <div v-if="showBulkCategoryModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Change Category</h3>
+        <p class="text-sm text-gray-600 mb-4">Change category for {{ selectedProductIds.size }} selected product(s)</p>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">New Category</label>
+          <select
+            v-model="bulkCategoryId"
+            class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+          >
+            <option :value="null">No Category</option>
+            <option v-for="category in categories" :key="category.id" :value="category.id">
+              {{ category.name }}
+            </option>
+          </select>
+        </div>
+        
+        <div class="flex justify-end gap-3 mt-6">
+          <button
+            @click="showBulkCategoryModal = false"
+            class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Cancel
+          </button>
+          <button
+            @click="executeBulkCategoryChange"
+            :disabled="bulkActionProcessing"
+            class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700 disabled:opacity-50 flex items-center gap-2"
+          >
+            <i v-if="bulkActionProcessing" class="ti ti-loader-2 animate-spin"></i>
+            {{ bulkActionProcessing ? 'Processing...' : 'Change Category' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bulk Delete Confirmation Modal -->
+    <div v-if="showBulkDeleteModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-6">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="p-2 bg-red-100 rounded-full">
+            <i class="ti ti-alert-triangle text-red-600 text-xl"></i>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-900">Delete Products</h3>
+        </div>
+
+        <p class="text-gray-600 mb-6">
+          Are you sure you want to delete <strong>{{ selectedProductIds.size }} product(s)</strong>? This action cannot be undone.
+        </p>
+
+        <div class="flex justify-end gap-3">
+          <button
+            @click="showBulkDeleteModal = false"
+            class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+          >
+            Cancel
+          </button>
+          <button
+            @click="executeBulkDelete"
+            :disabled="bulkActionProcessing"
+            class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-60 flex items-center gap-2"
+          >
+            <i v-if="bulkActionProcessing" class="ti ti-loader-2 animate-spin"></i>
+            {{ bulkActionProcessing ? 'Deleting...' : 'Delete Products' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
     <ToastContainer />
   </DashboardLayout>
 </template>
@@ -319,6 +557,22 @@ const showStockModal = ref(false)
 const selectedProduct = ref<Product | null>(null)
 const stockAdjustment = ref(0)
 const stockReason = ref('RESTOCK')
+
+// Bulk Actions State
+const selectedProductIds = ref<Set<string>>(new Set())
+const showBulkStockModal = ref(false)
+const showBulkPriceModal = ref(false)
+const showBulkDeleteModal = ref(false)
+const showBulkCategoryModal = ref(false)
+
+// Bulk action form data
+const bulkStockAdjustment = ref(0)
+const bulkStockReason = ref('')
+const bulkPriceType = ref<'fixed' | 'percentage'>('percentage')
+const bulkPriceOperation = ref<'increase' | 'decrease'>('increase')
+const bulkPriceValue = ref(0)
+const bulkCategoryId = ref<string | null>(null)
+const bulkActionProcessing = ref(false)
 
 const debounceSearch = () => {
   clearTimeout(searchTimeout)
@@ -422,6 +676,129 @@ const submitStockAdjustment = async () => {
     await fetchProducts()
   } catch (error) {
     showError('Failed to update stock level.')
+  }
+}
+
+// Bulk Actions Functions
+const toggleProductSelection = (productId: string) => {
+  if (selectedProductIds.value.has(productId)) {
+    selectedProductIds.value.delete(productId)
+  } else {
+    selectedProductIds.value.add(productId)
+  }
+}
+
+const toggleSelectAll = () => {
+  if (selectedProductIds.value.size === products.value.length) {
+    selectedProductIds.value.clear()
+  } else {
+    products.value.forEach(p => selectedProductIds.value.add(p.id))
+  }
+}
+
+const clearSelection = () => {
+  selectedProductIds.value.clear()
+}
+
+const executeBulkStockAdjustment = async () => {
+  if (selectedProductIds.value.size === 0 || bulkStockAdjustment.value === 0) return
+  
+  bulkActionProcessing.value = true
+  try {
+    const result = await productsService.bulkAdjustStock({
+      productIds: Array.from(selectedProductIds.value),
+      adjustment: bulkStockAdjustment.value,
+      reason: bulkStockReason.value
+    })
+    
+    success(`Stock adjusted for ${result.success} product(s)`)
+    if (result.failed > 0) {
+      showError(`Failed to adjust ${result.failed} product(s)`)
+    }
+    
+    showBulkStockModal.value = false
+    clearSelection()
+    await fetchProducts()
+  } catch (error) {
+    showError('Failed to adjust stock')
+  } finally {
+    bulkActionProcessing.value = false
+  }
+}
+
+const executeBulkPriceAdjustment = async () => {
+  if (selectedProductIds.value.size === 0 || bulkPriceValue.value === 0) return
+  
+  bulkActionProcessing.value = true
+  try {
+    const result = await productsService.bulkAdjustPrice({
+      productIds: Array.from(selectedProductIds.value),
+      adjustmentType: bulkPriceType.value,
+      adjustmentValue: bulkPriceValue.value,
+      operation: bulkPriceOperation.value
+    })
+    
+    success(`Price adjusted for ${result.success} product(s)`)
+    if (result.failed > 0) {
+      showError(`Failed to adjust ${result.failed} product(s)`)
+    }
+    
+    showBulkPriceModal.value = false
+    clearSelection()
+    await fetchProducts()
+  } catch (error) {
+    showError('Failed to adjust prices')
+  } finally {
+    bulkActionProcessing.value = false
+  }
+}
+
+const executeBulkDelete = async () => {
+  if (selectedProductIds.value.size === 0) return
+  
+  bulkActionProcessing.value = true
+  try {
+    const result = await productsService.bulkDelete({
+      productIds: Array.from(selectedProductIds.value)
+    })
+    
+    success(`Deleted ${result.success} product(s)`)
+    if (result.failed > 0) {
+      showError(`Failed to delete ${result.failed} product(s)`)
+    }
+    
+    showBulkDeleteModal.value = false
+    clearSelection()
+    await fetchProducts()
+  } catch (error) {
+    showError('Failed to delete products')
+  } finally {
+    bulkActionProcessing.value = false
+  }
+}
+
+const executeBulkCategoryChange = async () => {
+  if (selectedProductIds.value.size === 0) return
+  
+  bulkActionProcessing.value = true
+  try {
+    const result = await productsService.bulkChangeCategory({
+      productIds: Array.from(selectedProductIds.value),
+      categoryId: bulkCategoryId.value
+    })
+    
+    success(`Category changed for ${result.success} product(s)`)
+    if (result.failed > 0) {
+      showError(`Failed to change category for ${result.failed} product(s)`)
+    }
+    
+    showBulkCategoryModal.value = false
+    clearSelection()
+    await fetchProducts()
+  } catch (error) {
+    showError('Failed to change category')
+  } finally {
+    bulkActionProcessing.value = false
   }
 }
 
