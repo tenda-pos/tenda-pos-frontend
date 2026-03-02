@@ -139,7 +139,8 @@ jobs:
 
             # Update image tag in compose file
             echo "Updating image tag in $COMPOSE_FILE..."
-            sed -i "s|image: $REGISTRY/$IMAGE_NAME:prod-.*|image: $REGISTRY/$IMAGE_NAME:prod-$IMAGE_TAG|g" "$COMPOSE_FILE"
+            # Use a more specific pattern to match the image line
+            sed -i "s|image: ghcr.io/tenda-pos/tenda-pos-frontend:prod-[a-z0-9]*|image: ghcr.io/tenda-pos/tenda-pos-frontend:prod-${IMAGE_TAG}|g" "$COMPOSE_FILE"
 
             # Verify the change
             echo "Updated $COMPOSE_FILE:"
