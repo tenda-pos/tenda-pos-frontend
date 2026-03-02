@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.1.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v5.0.1...v5.1.0) (2026-03-02)
+
+
+### Features
+
+* **app:** implement automatic version checking and update notification ([8e9ef10](https://github.com/Tenda-POS/tenda-pos-frontend/commit/8e9ef1092824bac1365ba1d91c78ffec2090c76b))
+
+
+### Bug Fixes
+
+* **ui:** consolidate and refine login error handling logic ([075c7aa](https://github.com/Tenda-POS/tenda-pos-frontend/commit/075c7aa8545da0986d329294173b5828cc48b926))
+
 ### [5.0.1](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v5.0.0...v5.0.1) (2026-03-02)
 
 ## [5.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v4.0.0...v5.0.0) (2026-03-02)
