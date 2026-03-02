@@ -33,29 +33,19 @@ export const useAuthStore = defineStore('auth', () => {
     const storedToken = tokenStorage.getAccessToken()
     const storedRefreshToken = tokenStorage.getRefreshToken()
 
-    console.log('Auth initialize:', {
-      hasStoredToken: !!storedToken,
-      hasStoredRefreshToken: !!storedRefreshToken,
-      isExpired: storedToken ? tokenStorage.isTokenExpired(storedToken) : 'N/A',
-    })
-
     if (storedToken && !tokenStorage.isTokenExpired(storedToken)) {
       accessToken.value = storedToken
-      refreshToken.value = storedRefreshToken
-      console.log('Token valid, fetching current user...')
+      refreshToken.value = storedRefreshToken;
 
       try {
         // Verify token and get user data
-        user.value = await authService.getCurrentUser()
-        console.log('Current user fetched:', user.value?.username)
+        user.value = await authService.getCurrentUser();
       } catch (err) {
-        console.error('Failed to fetch current user:', err)
+        console.error("Failed to fetch current user:", err);
         // Token is invalid, clear everything
-        clearAuth()
+        clearAuth();
         // Don't re-throw - initialization failure is expected for expired tokens
       }
-    } else {
-      console.log('No valid token found')
     }
   }
 
@@ -221,19 +211,11 @@ export const useAuthStore = defineStore('auth', () => {
 
   // Private helper methods
   const handleAuthResponse = async (response: AuthResponse) => {
-    console.log('Handling auth response:', {
-      hasAccessToken: !!response.accessToken,
-      hasRefreshToken: !!response.refreshToken,
-      user: response.user.username,
-    })
-    
+    user.value = response.user;
     accessToken.value = response.accessToken
-    refreshToken.value = response.refreshToken
-    user.value = response.user
+    refreshToken.value = response.refreshToken;
 
-    tokenStorage.setTokens(response.accessToken, response.refreshToken)
-    
-    console.log('Tokens stored to localStorage')
+    tokenStorage.setTokens(response.accessToken, response.refreshToken);
 
     // Redirect based on role
     const redirectPath = getDashboardPathForRole(response.user.role)

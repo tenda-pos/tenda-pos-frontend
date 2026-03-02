@@ -54,26 +54,21 @@ class ApiService {
     // Request interceptor to add auth token
     this.api.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
-        // Debug logging
-        console.log('API Request:', config.method?.toUpperCase(), config.url)
-
         // Don't add auth header for setup endpoints
-        if (config.url?.includes('/setup')) {
-          console.log('Skipping auth header for setup endpoint')
-          return config
+        if (config.url?.includes("/setup")) {
+          return config;
         }
 
-        const token = localStorage.getItem('accessToken')
+        const token = localStorage.getItem("accessToken");
         if (token && config.headers) {
-          config.headers.Authorization = `Bearer ${token}`
-          console.log('Added auth header')
+          config.headers.Authorization = `Bearer ${token}`;
         }
-        return config
+        return config;
       },
       (error: any) => {
-        throw error
+        throw error;
       },
-    )
+    );
 
     // Response interceptor to handle token refresh
     this.api.interceptors.response.use(
