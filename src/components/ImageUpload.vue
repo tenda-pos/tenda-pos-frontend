@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { apiService } from '@/services/api'
+import { DEFAULT_PLACEHOLDER } from '@/utils/placeholder'
 import { useToast } from '@/composables/useToast'
 
 export interface ProductImage {
@@ -241,7 +242,7 @@ function formatFileSize(bytes: number): string {
 }
 
 function resolveImageUrl(path?: string): string {
-  if (!path) return '/assets/placeholder.jpg'
+  if (!path) return DEFAULT_PLACEHOLDER
   if (path.startsWith('http://') || path.startsWith('https://')) return path
 
   const apiBase = apiService.getBaseUrl()
