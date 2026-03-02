@@ -26,9 +26,9 @@ const settingsStore = useBusinessSettingsStore()
 
 const iconSrc = computed(() => {
   if (props.useDefault) {
-    return '/assets/tenda-pos-app-icon.svg'
+    return '/assets/tenda-pos-app-icon.png'
   }
-  return settingsStore.businessLogoUrl || '/assets/tenda-pos-app-icon.svg'
+  return settingsStore.businessLogoUrl || '/assets/tenda-pos-app-icon.png'
 })
 
 const iconAlt = computed(() => {
