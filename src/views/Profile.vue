@@ -47,6 +47,63 @@
         </div>
       </div>
 
+      <!-- Marketer Application (SHOPPER only) -->
+      <div v-if="user?.role === 'SHOPPER'" class="bg-white shadow rounded-lg">
+        <div class="px-6 py-5 border-b border-gray-200">
+          <h2 class="text-lg font-medium text-gray-900">Marketer Program</h2>
+        </div>
+        <div class="px-6 py-5">
+          <!-- Already a Marketer -->
+          <div v-if="user?.marketerStatus === 'APPROVED'" class="flex items-center text-green-600">
+            <i class="ti ti-check-circle text-2xl mr-3"></i>
+            <div>
+              <p class="font-medium">You are an approved marketer</p>
+              <p class="text-sm text-gray-600">You can now earn commissions on sales</p>
+            </div>
+          </div>
+
+          <!-- Application Pending -->
+          <div v-else-if="user?.marketerStatus === 'PENDING'" class="flex items-center text-yellow-600">
+            <i class="ti ti-clock text-2xl mr-3"></i>
+            <div>
+              <p class="font-medium">Application pending review</p>
+              <p class="text-sm text-gray-600">We'll notify you once your application is reviewed</p>
+            </div>
+          </div>
+
+          <!-- Application Rejected -->
+          <div v-else-if="user?.marketerStatus === 'REJECTED'" class="space-y-3">
+            <div class="flex items-center text-red-600">
+              <i class="ti ti-x-circle text-2xl mr-3"></i>
+              <div>
+                <p class="font-medium">Application not approved</p>
+                <p class="text-sm text-gray-600">You can reapply after addressing the feedback</p>
+              </div>
+            </div>
+            <button
+              @click="showMarketerModal = true"
+              class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+            >
+              Reapply as Marketer
+            </button>
+          </div>
+
+          <!-- Not Applied Yet -->
+          <div v-else class="space-y-3">
+            <p class="text-gray-600">
+              Join our marketer program and earn commissions by promoting our products to your network.
+            </p>
+            <button
+              @click="showMarketerModal = true"
+              class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+            >
+              <i class="ti ti-briefcase mr-2"></i>
+              Become a Marketer
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Edit Profile Form -->
       <div class="bg-white shadow rounded-lg">
         <div class="px-6 py-5 border-b border-gray-200">
@@ -390,6 +447,15 @@ const pinForm = ref({
 });
 const settingPin = ref(false);
 const pinError = ref("");
+
+// Marketer application
+const showMarketerModal = ref(false);
+const marketerForm = ref({
+  reason: "",
+  experience: "",
+});
+const submittingApplication = ref(false);
+const applicationError = ref("");
 
 // Password strength
 const passwordStrength = computed(() => ({
