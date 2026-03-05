@@ -385,11 +385,13 @@ const handleCheckoutSuccess = (orderId: string) => {
 }
 
 const navigateToLogin = () => {
-  router.push('/login')
+  const returnUrl = router.currentRoute.value.fullPath
+  router.push({ path: '/login', query: { redirect: returnUrl } })
 }
 
 const navigateToSignup = () => {
-  router.push('/register-shopper')
+  const returnUrl = router.currentRoute.value.fullPath
+  router.push({ path: '/register-shopper', query: { redirect: returnUrl } })
 }
 
 // Watchers
