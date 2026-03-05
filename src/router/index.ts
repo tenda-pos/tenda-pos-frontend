@@ -34,6 +34,16 @@ const router = createRouter({
       },
     },
     {
+      path: "/signup",
+      name: "signup",
+      component: () => import("../views/Signup.vue"),
+      meta: {
+        guest: true,
+        public: true,
+        title: "Sign Up - Tenda POS",
+      },
+    },
+    {
       path: "/forgot-password",
       name: "forgot-password",
       component: () => import("../views/ForgotPassword.vue"),

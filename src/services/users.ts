@@ -68,6 +68,21 @@ export class UsersService {
     return apiService.post("/users/shoppers", data);
   }
 
+  async registerShopper(data: {
+    firstName: string;
+    lastName?: string;
+    email: string;
+    phone: string;
+    tinNumber?: string;
+  }): Promise<{
+    id: string;
+    username: string;
+    email: string;
+    message: string;
+  }> {
+    return apiService.post("/users/register", data);
+  }
+
   async searchShoppers(query: {
     query: string;
     limit?: number;
