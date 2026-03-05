@@ -179,13 +179,22 @@
                 </div>
               </div>
               <div class="flex justify-between items-center mt-auto">
-                <div class="flex items-center bg-white border border-gray-200 rounded-md overflow-hidden">
-                  <button @click="updateQuantity(index, -1)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-primary-600">
-                    <i class="ti ti-minus text-xs"></i>
-                  </button>
-                  <input type="number" v-model.number="item.quantity" @change="validateQuantity(index)" class="w-10 h-8 text-center text-sm font-medium border-x border-gray-200 focus:outline-none appearance-none p-0" min="1">
-                  <button @click="updateQuantity(index, 1)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-primary-600">
-                    <i class="ti ti-plus text-xs"></i>
+                <div class="flex items-center gap-2">
+                  <div class="flex items-center bg-white border border-gray-200 rounded-md overflow-hidden">
+                    <button @click="updateQuantity(index, -1)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-primary-600">
+                      <i class="ti ti-minus text-xs"></i>
+                    </button>
+                    <input type="number" v-model.number="item.quantity" @change="validateQuantity(index)" class="w-10 h-8 text-center text-sm font-medium border-x border-gray-200 focus:outline-none appearance-none p-0" min="1">
+                    <button @click="updateQuantity(index, 1)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-primary-600">
+                      <i class="ti ti-plus text-xs"></i>
+                    </button>
+                  </div>
+                  <button 
+                    @click="openPriceEditModal(index)" 
+                    class="lg:opacity-0 lg:group-hover:opacity-100 transition-opacity p-1.5 text-blue-500 hover:text-blue-700 hover:bg-blue-50 rounded-md"
+                    title="Edit Price"
+                  >
+                    <i class="ti ti-edit text-sm"></i>
                   </button>
                 </div>
                 <button @click="removeFromCart(index)" class="text-red-400 hover:text-red-600 p-1.5 rounded-md hover:bg-red-50 transition-colors">
@@ -198,11 +207,34 @@
 
         <!-- Totals & Checkout -->
         <div class="p-4 border-t border-gray-200 bg-gray-50">
+          <!-- Apply Discount Button -->
+          <button
+            v-if="!appliedDiscount"
+            @click="openDiscountModal"
+            :disabled="cart.length === 0"
+            class="w-full mb-3 px-3 py-2 border border-primary-300 text-primary-600 hover:bg-primary-50 rounded-md text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <i class="ti ti-discount-2 mr-1"></i>
+            Apply Discount
+          </button>
+          
           <div class="space-y-2 mb-4">
             <div class="flex justify-between text-sm text-gray-600">
               <span>Subtotal</span>
               <span>{{ formatCurrency(subtotal) }}</span>
             </div>
+            
+            <!-- Discount Line -->
+            <div v-if="appliedDiscount" class="flex justify-between text-sm text-green-600">
+              <span class="flex items-center gap-2">
+                Discount ({{ appliedDiscount.type === 'percentage' ? `${appliedDiscount.value}%` : 'Fixed' }})
+                <button @click="removeDiscount" class="text-red-500 hover:text-red-700">
+                  <i class="ti ti-x text-xs"></i>
+                </button>
+              </span>
+              <span>-{{ formatCurrency(discountAmount) }}</span>
+            </div>
+            
             <div class="flex justify-between text-sm text-gray-600">
               <span>VAT</span>
               <span>{{ formatCurrency(completedOrder?.tax || 0) }}</span>
@@ -649,6 +681,7 @@ interface CartItem {
   quantity: number
   unitPrice: number
   selectedBulkPrice?: { quantity: number; price: number }
+  customPrice?: number
 }
 
 const POS_CART_STORAGE_KEY = 'pos_cart'
@@ -701,6 +734,17 @@ const amountTendered = ref<number | ''>('')
 const checkoutError = ref('')
 const enabledPaymentMethods = ref<PaymentMethod[]>([])
 const bankDetails = ref<any>(undefined)
+
+// Price Edit Modal State
+const showPriceEditModal = ref(false)
+const priceEditItemIndex = ref<number | null>(null)
+const customPriceInput = ref<number | ''>('')
+
+// Discount State
+const showDiscountModal = ref(false)
+const discountType = ref<'percentage' | 'fixed'>('percentage')
+const discountValue = ref<number | ''>('')
+const appliedDiscount = ref<{ type: 'percentage' | 'fixed'; value: number } | null>(null)
 
 // Customer State
 const showCustomerSearchModal = ref(false)
@@ -793,7 +837,17 @@ const subtotal = computed(() => {
   return cart.value.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0)
 })
 
-const total = computed(() => subtotal.value) // Assuming 0 tax for now
+const discountAmount = computed(() => {
+  if (!appliedDiscount.value) return 0
+  
+  if (appliedDiscount.value.type === 'percentage') {
+    return (subtotal.value * appliedDiscount.value.value) / 100
+  } else {
+    return appliedDiscount.value.value
+  }
+})
+
+const total = computed(() => Math.max(0, subtotal.value - discountAmount.value))
 
 const changeDue = computed(() => {
   if (paymentMethod.value !== PaymentMethod.CASH || amountTendered.value === '') return 0
@@ -991,10 +1045,77 @@ const removeFromCart = (index: number) => {
   cart.value.splice(index, 1)
 }
 
+// Price Edit Functions
+const openPriceEditModal = (index: number) => {
+  priceEditItemIndex.value = index
+  const item = cart.value[index]
+  customPriceInput.value = item.customPrice || item.unitPrice
+  showPriceEditModal.value = true
+}
+
+const saveCustomPrice = () => {
+  if (priceEditItemIndex.value === null || customPriceInput.value === '' || Number(customPriceInput.value) <= 0) return
+  
+  const item = cart.value[priceEditItemIndex.value]
+  item.customPrice = Number(customPriceInput.value)
+  item.unitPrice = Number(customPriceInput.value)
+  
+  showPriceEditModal.value = false
+  priceEditItemIndex.value = null
+  customPriceInput.value = ''
+}
+
+const resetToOriginalPrice = (index: number) => {
+  const item = cart.value[index]
+  delete item.customPrice
+  applyCartItemPricing(item)
+}
+
+// Discount Functions
+const openDiscountModal = () => {
+  if (appliedDiscount.value) {
+    discountType.value = appliedDiscount.value.type
+    discountValue.value = appliedDiscount.value.value
+  }
+  showDiscountModal.value = true
+}
+
+const applyDiscount = () => {
+  if (discountValue.value === '' || Number(discountValue.value) <= 0) return
+  
+  const value = Number(discountValue.value)
+  
+  // Validate percentage
+  if (discountType.value === 'percentage' && value > 100) {
+    alert('Percentage discount cannot exceed 100%')
+    return
+  }
+  
+  // Validate fixed amount
+  if (discountType.value === 'fixed' && value >= subtotal.value) {
+    alert('Fixed discount cannot be greater than or equal to subtotal')
+    return
+  }
+  
+  appliedDiscount.value = {
+    type: discountType.value,
+    value: value
+  }
+  
+  showDiscountModal.value = false
+}
+
+const removeDiscount = () => {
+  appliedDiscount.value = null
+  discountValue.value = ''
+  showDiscountModal.value = false
+}
+
 const clearCart = () => {
   if (cart.value.length === 0) return
   if (confirm('Are you sure you want to clear the cart?')) {
     cart.value = []
+    appliedDiscount.value = null
     localStorage.removeItem(POS_CART_STORAGE_KEY)
     localStorage.removeItem(POS_CART_EXPIRY_KEY)
   }

@@ -13,6 +13,7 @@ export interface AuthUser {
   isActive: boolean;
   mfaEnabled: boolean;
   pinEnabled: boolean;
+  marketerStatus?: "NONE" | "PENDING" | "APPROVED" | "REJECTED";
   createdAt?: string;
   updatedAt?: string;
 }

@@ -345,6 +345,68 @@
       </div>
     </div>
 
+    <!-- Marketer Application Modal -->
+    <div
+      v-if="showMarketerModal"
+      class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4"
+    >
+      <div class="bg-white w-full max-w-lg rounded-xl p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">
+          Apply to Become a Marketer
+        </h2>
+        <form @submit.prevent="submitMarketerApplication" class="space-y-4">
+          <div>
+            <label for="reason" class="block text-sm font-medium text-gray-700 mb-1">
+              Why do you want to become a marketer? <span class="text-red-500">*</span>
+            </label>
+            <textarea
+              id="reason"
+              v-model="marketerForm.reason"
+              required
+              rows="4"
+              class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+              placeholder="Tell us why you're interested in becoming a marketer..."
+            ></textarea>
+          </div>
+          <div>
+            <label for="experience" class="block text-sm font-medium text-gray-700 mb-1">
+              Relevant experience (optional)
+            </label>
+            <textarea
+              id="experience"
+              v-model="marketerForm.experience"
+              rows="4"
+              class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+              placeholder="Any sales, marketing, or related experience..."
+            ></textarea>
+          </div>
+          <div v-if="applicationError" class="text-sm text-red-600">
+            {{ applicationError }}
+          </div>
+          <div class="flex gap-3 justify-end">
+            <button
+              type="button"
+              @click="showMarketerModal = false"
+              class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              :disabled="submittingApplication"
+              class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700 disabled:opacity-50"
+            >
+              <span v-if="!submittingApplication">Submit Application</span>
+              <span v-else class="flex items-center">
+                <i class="ti ti-loader animate-spin mr-2"></i>
+                Submitting...
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- PIN Modal -->
     <div
       v-if="showPinModal"
@@ -415,6 +477,7 @@ import DashboardLayout from "@/layouts/DashboardLayout.vue";
 import { useAuthStore } from "@/stores/auth";
 import { useToast } from "@/composables/useToast";
 import apiService from "@/services/api";
+import type { AuthUser } from "@/types/auth.types";
 
 const authStore = useAuthStore();
 const { success, error } = useToast();
@@ -486,7 +549,7 @@ const updateProfile = async () => {
   try {
     await apiService.patch(`/users/${user.value?.id}`, profileForm.value);
     // Reload user data
-    const updatedUser = await apiService.get(`/users/${user.value?.id}`);
+    const updatedUser = await apiService.get<AuthUser>(`/users/${user.value?.id}`);
     authStore.user = updatedUser;
     success("Profile updated successfully");
   } catch (err: any) {
@@ -495,6 +558,29 @@ const updateProfile = async () => {
     error("Failed to update profile");
   } finally {
     updatingProfile.value = false;
+  }
+};
+
+const submitMarketerApplication = async () => {
+  submittingApplication.value = true;
+  applicationError.value = "";
+  try {
+    await apiService.post("/marketer/apply", {
+      reason: marketerForm.value.reason,
+      experience: marketerForm.value.experience,
+    });
+    success("Application submitted successfully! We'll review it soon.");
+    showMarketerModal.value = false;
+    marketerForm.value = { reason: "", experience: "" };
+    // Reload user data to get updated marketer status
+    const updatedUser = await apiService.get<AuthUser>(`/users/${user.value?.id}`);
+    authStore.user = updatedUser;
+  } catch (err: any) {
+    applicationError.value =
+      err.response?.data?.message || "Failed to submit application";
+    error("Failed to submit application");
+  } finally {
+    submittingApplication.value = false;
   }
 };
 
