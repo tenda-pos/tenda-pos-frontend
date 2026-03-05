@@ -43,12 +43,36 @@ export class UsersService {
     return apiService.post("/users", data);
   }
 
+  async createCustomer(data: {
+    username: string;
+    email: string;
+  }): Promise<{ message: string }> {
+    return apiService.post("/users/customers", data);
+  }
+
   async createShopper(data: {
     firstName: string;
     lastName: string;
     email: string;
   }): Promise<{ message: string }> {
     return apiService.post("/users/shoppers", data);
+  }
+
+  async createShopperByAdmin(data: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone?: string;
+    tinNumber?: string;
+  }): Promise<AuthUser> {
+    return apiService.post("/users/shoppers/by-admin", data);
+  }
+
+  async searchShoppers(query: {
+    query: string;
+    limit?: number;
+  }): Promise<PaginatedUsers> {
+    return apiService.get("/users/shoppers/search", { params: query });
   }
 
   async updateShopper(

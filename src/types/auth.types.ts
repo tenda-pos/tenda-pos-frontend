@@ -1,18 +1,20 @@
 import { z } from 'zod';
 
 export interface AuthUser {
-  id: string
-  username: string
-  email: string
-  firstName?: string
-  lastName?: string
-  phone?: string
-  role: 'ADMIN' | 'CASHIER' | 'SHOPPER'
-  isActive: boolean
-  mfaEnabled: boolean
-  pinEnabled: boolean
-  createdAt?: string
-  updatedAt?: string
+  id: string;
+  username: string;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  customerNumber?: string;
+  tinNumber?: string;
+  role: "ADMIN" | "CASHIER" | "SHOPPER";
+  isActive: boolean;
+  mfaEnabled: boolean;
+  pinEnabled: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface AuthResponse {

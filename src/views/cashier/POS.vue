@@ -240,6 +240,41 @@
             <p class="text-4xl font-black text-gray-900">{{ formatCurrency(total) }}</p>
           </div>
 
+          <!-- Customer Selection -->
+          <div class="mb-6">
+            <div class="flex items-center justify-between mb-2">
+              <span class="block text-sm font-medium text-gray-700">Customer</span>
+              <button 
+                type="button"
+                @click="showCustomerSearchModal = true"
+                class="text-primary-600 hover:text-primary-700 text-sm font-medium"
+              >
+                {{ selectedCustomer ? 'Change' : 'Add' }} Customer
+              </button>
+            </div>
+            <div v-if="selectedCustomer" class="bg-gray-50 rounded-lg p-3">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="font-medium text-gray-900">{{ selectedCustomer.firstName }} {{ selectedCustomer.lastName }}</p>
+                  <p v-if="selectedCustomer.customerNumber" class="text-sm text-gray-500">No: {{ selectedCustomer.customerNumber }}</p>
+                  <p v-if="selectedCustomer.email" class="text-sm text-gray-500">{{ selectedCustomer.email }}</p>
+                  <p v-if="selectedCustomer.phone" class="text-sm text-gray-500">{{ selectedCustomer.phone }}</p>
+                  <p v-if="selectedCustomer.tinNumber" class="text-sm text-gray-500">TIN: {{ selectedCustomer.tinNumber }}</p>
+                </div>
+                <button 
+                  type="button"
+                  @click="selectedCustomer = null"
+                  class="text-gray-400 hover:text-red-600 p-1 rounded-full hover:bg-red-50 transition-colors"
+                >
+                  <i class="ti ti-x text-sm"></i>
+                </button>
+              </div>
+            </div>
+            <div v-else class="bg-gray-50 rounded-lg p-3 text-center text-gray-500 text-sm">
+              No customer attached
+            </div>
+          </div>
+
           <div class="space-y-4">
             <span class="block text-sm font-medium text-gray-700 mb-2">Payment Method</span>
             <div class="grid grid-cols-2 gap-3">
@@ -374,6 +409,163 @@
       </div>
     </div>
 
+    <!-- Customer Search Modal -->
+    <div v-if="showCustomerSearchModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+          <h3 class="text-xl font-bold text-gray-900">Select Customer</h3>
+          <button @click="showCustomerSearchModal = false" class="text-gray-400 hover:text-gray-600 p-1 rounded-full hover:bg-gray-200 transition-colors">
+            <i class="ti ti-x text-xl"></i>
+          </button>
+        </div>
+
+        <div class="p-6">
+          <!-- Search Input -->
+          <div class="relative mb-4">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <i class="ti ti-search text-gray-400"></i>
+            </div>
+            <input 
+              v-model="customerSearchQuery"
+              type="text"
+              class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              placeholder="Search by name, email, phone, or customer number..."
+              @input="searchCustomers"
+            >
+          </div>
+
+          <!-- Create New Customer Button -->
+          <button 
+            type="button"
+            @click="showCreateCustomerModal = true"
+            class="w-full mb-4 bg-primary-50 text-primary-700 border border-primary-200 hover:bg-primary-100 py-2 rounded-lg text-sm font-medium transition-colors flex justify-center items-center gap-2"
+          >
+            <i class="ti ti-user-plus"></i>
+            Create New Customer
+          </button>
+
+          <!-- Customer List -->
+          <div class="max-h-80 overflow-y-auto">
+            <div v-if="searchingCustomers" class="flex justify-center py-8">
+              <i class="ti ti-loader animate-spin text-2xl text-primary-500"></i>
+            </div>
+            <div v-else-if="searchedCustomers.length === 0" class="text-center py-8 text-gray-500">
+              <i class="ti ti-user-off text-4xl mb-2 text-gray-300"></i>
+              <p>No customers found</p>
+            </div>
+            <div v-else class="space-y-2">
+              <div
+                v-for="customer in searchedCustomers"
+                :key="customer.id"
+                @click="selectCustomer(customer)"
+                class="p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
+              >
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="font-medium text-gray-900">{{ customer.firstName }} {{ customer.lastName }}</p>
+                    <p v-if="customer.customerNumber" class="text-sm text-gray-500">No: {{ customer.customerNumber }}</p>
+                    <p v-if="customer.email" class="text-sm text-gray-500">{{ customer.email }}</p>
+                    <p v-if="customer.phone" class="text-sm text-gray-500">{{ customer.phone }}</p>
+                    <p v-if="customer.tinNumber" class="text-sm text-gray-500">TIN: {{ customer.tinNumber }}</p>
+                  </div>
+                  <i class="ti ti-chevron-right text-gray-400"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Customer Modal -->
+    <div v-if="showCreateCustomerModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+          <h3 class="text-xl font-bold text-gray-900">Create New Customer</h3>
+          <button @click="showCreateCustomerModal = false" class="text-gray-400 hover:text-gray-600 p-1 rounded-full hover:bg-gray-200 transition-colors">
+            <i class="ti ti-x text-xl"></i>
+          </button>
+        </div>
+
+        <form @submit.prevent="createCustomer" class="p-6">
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label for="firstName" class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                <input
+                  id="firstName"
+                  v-model="newCustomer.firstName"
+                  type="text"
+                  required
+                  class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                >
+              </div>
+              <div>
+                <label for="lastName" class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                <input
+                  id="lastName"
+                  v-model="newCustomer.lastName"
+                  type="text"
+                  required
+                  class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                >
+              </div>
+            </div>
+            <div>
+              <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <input
+                id="email"
+                v-model="newCustomer.email"
+                type="email"
+                required
+                class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              >
+            </div>
+            <div>
+              <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+              <input
+                id="phone"
+                v-model="newCustomer.phone"
+                type="tel"
+                class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              >
+            </div>
+            <div>
+              <label for="tinNumber" class="block text-sm font-medium text-gray-700 mb-1">TIN Number</label>
+              <input
+                id="tinNumber"
+                v-model="newCustomer.tinNumber"
+                type="text"
+                class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              >
+            </div>
+          </div>
+
+          <div v-if="createCustomerError" class="mt-4 text-red-600 text-sm font-medium bg-red-50 py-2 rounded-lg">
+            {{ createCustomerError }}
+          </div>
+
+          <div class="mt-6 flex justify-end gap-3">
+            <button
+              type="button"
+              @click="showCreateCustomerModal = false"
+              class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              :disabled="creatingCustomer"
+              class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-60 flex items-center gap-2"
+            >
+              <i v-if="creatingCustomer" class="ti ti-loader-2 animate-spin"></i>
+              {{ creatingCustomer ? 'Creating...' : 'Create' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- Floating View Cart Button (Mobile/Tablet) -->
     <button
       v-if="cart.length > 0"
@@ -433,6 +625,7 @@ import { productsService } from '@/services/products'
 import type { Product, Category, ProductImage } from '@/types/product'
 import ProductLightbox from '@/components/ProductLightbox.vue'
 import { ordersService, type Order } from '@/services/orders'
+import { usersService } from '@/services/users'
 import { useBarcodeScanner } from '@/composables/useBarcodeScanner'
 import { generateReceiptNumber } from '@/utils/formatting'
 import { useCurrency } from '@/composables/useCurrency'
@@ -469,12 +662,26 @@ const checkoutError = ref('')
 const enabledPaymentMethods = ref<PaymentMethod[]>([])
 const bankDetails = ref<any>(undefined)
 
+// Customer State
+const showCustomerSearchModal = ref(false)
+const showCreateCustomerModal = ref(false)
+const selectedCustomer = ref<any>(null)
+const customerSearchQuery = ref('')
+const searchedCustomers = ref<any[]>([])
+const searchingCustomers = ref(false)
+const newCustomer = ref({
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  tinNumber: ''
+})
+const creatingCustomer = ref(false)
+const createCustomerError = ref('')
+
 // Pagination State
 const currentPage = ref(1)
 const itemsPerPage = ref(25)
-
-// Mobile Cart Button State
-const showFloatingCart = ref(false)
 
 // Success State
 const showSuccessModal = ref(false)
@@ -707,7 +914,7 @@ const addToCart = (product: Product) => {
   
   // Refocus search for barcode scanner continuity (desktop only)
   // On mobile/tablet, this causes unwanted focus/highlighting
-  if (window.matchMedia('(min-width: 1024px)').matches) {
+  if (globalThis.matchMedia('(min-width: 1024px)').matches) {
     searchInput.value?.focus()
   }
 }
@@ -763,7 +970,7 @@ const openCheckoutModal = () => {
 }
 
 const scrollToCart = () => {
-  const cartElement = document.querySelector('.lg\\:w-96')
+  const cartElement = document.querySelector(String.raw`.lg\:w-96`)
   if (cartElement) {
     cartElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
@@ -784,6 +991,60 @@ const confirmTransaction = () => {
 
 const cancelTransaction = () => {
   showConfirmationDialog.value = false
+}
+
+// Customer methods
+const searchCustomers = async () => {
+  if (!customerSearchQuery.value.trim()) {
+    searchedCustomers.value = []
+    return
+  }
+
+  searchingCustomers.value = true
+  try {
+    const result = await usersService.searchShoppers({
+      query: customerSearchQuery.value,
+      limit: 20
+    })
+    searchedCustomers.value = result.data
+  } catch (error) {
+    console.error('Failed to search customers:', error)
+    searchedCustomers.value = []
+  } finally {
+    searchingCustomers.value = false
+  }
+}
+
+const selectCustomer = (customer: any) => {
+  selectedCustomer.value = customer
+  showCustomerSearchModal.value = false
+  customerSearchQuery.value = ''
+  searchedCustomers.value = []
+}
+
+const createCustomer = async () => {
+  creatingCustomer.value = true
+  createCustomerError.value = ''
+  
+  try {
+    const customer = await usersService.createShopperByAdmin(newCustomer.value)
+    selectedCustomer.value = customer
+    showCreateCustomerModal.value = false
+    showCustomerSearchModal.value = false
+    // Reset form
+    newCustomer.value = {
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      tinNumber: ''
+    }
+  } catch (error: any) {
+    console.error('Failed to create customer:', error)
+    createCustomerError.value = error.response?.data?.message || 'Failed to create customer'
+  } finally {
+    creatingCustomer.value = false
+  }
 }
 
 const processOrder = async () => {
@@ -810,6 +1071,14 @@ const processOrder = async () => {
 
     const payload = {
       items: orderItems,
+      customerId: selectedCustomer.value?.id,
+      customerEmail: selectedCustomer.value?.email,
+      customerName: selectedCustomer.value ? `${selectedCustomer.value.firstName} ${selectedCustomer.value.lastName}` : undefined,
+      customerFirstName: selectedCustomer.value?.firstName,
+      customerLastName: selectedCustomer.value?.lastName,
+      customerPhone: selectedCustomer.value?.phone,
+      customerTin: selectedCustomer.value?.tinNumber,
+      paymentMethod: paymentMethod.value,
       idempotencyKey: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
     }
 
@@ -841,6 +1110,7 @@ const startNewOrder = () => {
   amountTendered.value = ''
   completedOrder.value = null
   queuedOrder.value = false
+  selectedCustomer.value = null
   searchInput.value?.focus()
   // Re-enable scanner for new order
   enableScanner()
@@ -886,7 +1156,65 @@ const printReceipt = () => {
   const config = paperSizes[paperSize] || paperSizes['80mm']
   const popupWidth = paperSize === 'A4' || paperSize === 'Letter' ? 800 : 420
 
-  const popup = window.open('', '_blank', `width=${popupWidth},height=700`)
+  // Extract paper type to avoid nested ternary
+  const isA4 = paperSize === 'A4'
+  const isLetter = paperSize === 'Letter'
+  const pageType = isA4 ? 'A4' : isLetter ? 'letter' : `${config.width} auto`
+  
+  // Extract font sizes to avoid nested ternaries
+  const isLargePaper = paperSize === 'A4' || paperSize === 'Letter'
+  const headerFontSize = isLargePaper ? '18px' : '16px'
+  const addressFontSize = isLargePaper ? '11px' : '10px'
+  const receiptNumberFontSize = isLargePaper ? '12px' : '11px'
+  const metaFontSize = isLargePaper ? '11px' : '10px'
+  const subtotalFontSize = isLargePaper ? '13px' : '12px'
+  const totalFontSize = isLargePaper ? '16px' : '14px'
+  const footerFontSize = isLargePaper ? '11px' : '10px'
+  const smallInfoFontSize = isLargePaper ? '11px' : '10px'
+
+  // Customer details section
+  const hasCustomerEmail = completedOrder.value.customerEmail
+  const hasCustomerPhone = completedOrder.value.customerPhone
+  const hasCustomerTin = completedOrder.value.customerTin
+  
+  const customerSection = completedOrder.value.customerName ? `
+    <div class="customer" style="margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #000;">
+      <div style="font-weight: bold; margin-bottom: 4px;">Customer:</div>
+      <div>${completedOrder.value.customerName}</div>
+      ${hasCustomerEmail ? `<div style="font-size: ${smallInfoFontSize}; color: #333;">${completedOrder.value.customerEmail}</div>` : ''}
+      ${hasCustomerPhone ? `<div style="font-size: ${smallInfoFontSize}; color: #333;">${completedOrder.value.customerPhone}</div>` : ''}
+      ${hasCustomerTin ? `<div style="font-size: ${smallInfoFontSize}; color: #333;">TIN: ${completedOrder.value.customerTin}</div>` : ''}
+    </div>
+  ` : ''
+
+  // Bank transfer details section
+  const isBankTransfer = completedOrder.value.paymentMethod === 'BANK_TRANSFER'
+  const bankDetailsInfo = bankDetails.value
+  const hasAccountName = bankDetailsInfo?.accountName
+  const hasAccountNumber = bankDetailsInfo?.accountNumber
+  const hasBankName = bankDetailsInfo?.bankName
+  const hasSwiftCode = bankDetailsInfo?.swiftCode
+  const hasRoutingNumber = bankDetailsInfo?.routingNumber
+  
+  const bankTransferSection = isBankTransfer && bankDetailsInfo ? `
+    <div class="bank-transfer" style="margin-top: 10px; padding: 8px; background: #f5f5f5; border: 1px solid #ddd;">
+      <div style="font-weight: bold; margin-bottom: 4px;">Bank Transfer Details:</div>
+      ${hasAccountName ? `<div>Account Name: ${bankDetailsInfo.accountName}</div>` : ''}
+      ${hasAccountNumber ? `<div>Account Number: ${bankDetailsInfo.accountNumber}</div>` : ''}
+      ${hasBankName ? `<div>Bank: ${bankDetailsInfo.bankName}</div>` : ''}
+      ${hasSwiftCode ? `<div>SWIFT: ${bankDetailsInfo.swiftCode}</div>` : ''}
+      ${hasRoutingNumber ? `<div>Routing: ${bankDetailsInfo.routingNumber}</div>` : ''}
+    </div>
+  ` : ''
+
+  // Salesperson details
+  const salespersonSection = completedOrder.value.fulfilledByName ? `
+    <div style="font-size: ${smallInfoFontSize}; color: #333;">
+      Served by: ${completedOrder.value.fulfilledByName}
+    </div>
+  ` : ''
+
+  const popup = globalThis.open('', '_blank', `width=${popupWidth},height=700`)
   if (!popup) return
 
   popup.document.write(`
@@ -896,14 +1224,14 @@ const printReceipt = () => {
         <style>
           @media print {
             @page { 
-              size: ${paperSize === 'A4' ? 'A4' : paperSize === 'Letter' ? 'letter' : `${config.width} auto`};
-              margin: ${paperSize === 'A4' || paperSize === 'Letter' ? '10mm' : '2mm'};
+              size: ${pageType};
+              margin: ${isLargePaper ? '10mm' : '2mm'};
             }
             body { margin: 0; }
           }
           body { 
             font-family: 'Courier New', monospace; 
-            margin: ${paperSize === 'A4' || paperSize === 'Letter' ? '20px' : '8px'}; 
+            margin: ${isLargePaper ? '20px' : '8px'}; 
             color: #000; 
             width: ${config.width};
             max-width: ${config.width};
@@ -916,10 +1244,10 @@ const printReceipt = () => {
           .header { text-align: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #000; }
           .logo { margin: 0 auto 8px; }
           .logo img { max-height: ${config.logoSize}; width: auto; }
-          .business-name { margin: 4px 0; font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '18px' : '16px'}; font-weight: bold; }
-          .business-address { margin: 2px 0; font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '11px' : '10px'}; color: #333; }
-          .receipt-number { margin: 6px 0 0; font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '12px' : '11px'}; font-weight: bold; }
-          .meta { font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '11px' : '10px'}; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #000; }
+          .business-name { margin: 4px 0; font-size: ${headerFontSize}; font-weight: bold; }
+          .business-address { margin: 2px 0; font-size: ${addressFontSize}; color: #333; }
+          .receipt-number { margin: 6px 0 0; font-size: ${receiptNumberFontSize}; font-weight: bold; }
+          .meta { font-size: ${metaFontSize}; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #000; }
           .meta div { margin: 2px 0; }
           table { width: 100%; border-collapse: collapse; font-size: ${config.fontSize}; margin-bottom: 8px; }
           th, td { padding: 4px 2px; text-align: left; }
@@ -927,11 +1255,11 @@ const printReceipt = () => {
           td { border-bottom: 1px dashed #ccc; }
           .totals { margin-top: 10px; font-size: ${config.fontSize}; border-top: 1px solid #000; padding-top: 8px; }
           .row { display: flex; justify-content: space-between; margin: 4px 0; }
-          .row.subtotal, .row.tax { font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '13px' : '12px'}; }
-          .row.total { font-weight: bold; font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '16px' : '14px'}; border-top: 2px solid #000; padding-top: 6px; margin-top: 6px; }
+          .row.subtotal, .row.tax { font-size: ${subtotalFontSize}; }
+          .row.total { font-weight: bold; font-size: ${totalFontSize}; border-top: 2px solid #000; padding-top: 6px; margin-top: 6px; }
           .row.payment-info { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #000; }
           .row.change { color: #000; font-weight: 600; }
-          .footer { margin-top: 16px; text-align: center; font-size: ${paperSize === 'A4' || paperSize === 'Letter' ? '11px' : '10px'}; padding-top: 10px; border-top: 2px solid #000; }
+          .footer { margin-top: 16px; text-align: center; font-size: ${footerFontSize}; padding-top: 10px; border-top: 2px solid #000; }
           .text-right { text-align: right; }
           .text-center { text-align: center; }
         </style>
@@ -947,8 +1275,10 @@ const printReceipt = () => {
           <div class="meta">
             <div>Order: ${completedOrder.value.id.slice(0, 8).toUpperCase()}</div>
             <div>Date: ${printedAt}</div>
-            <div>Payment: ${paymentMethod.value}</div>
+            <div>Payment: ${paymentService.getPaymentMethodName(completedOrder.value.paymentMethod as any)}</div>
+            ${salespersonSection}
           </div>
+          ${customerSection}
           <table>
             <thead>
               <tr>
@@ -964,10 +1294,11 @@ const printReceipt = () => {
             <div class="row subtotal"><span>Subtotal</span><span>${formatCurrency(completedOrder.value.subtotal)}</span></div>
             ${completedOrder.value.tax > 0 ? `<div class="row tax"><span>VAT/Tax</span><span>${formatCurrency(completedOrder.value.tax)}</span></div>` : ''}
             <div class="row total"><span>TOTAL</span><span>${formatCurrency(completedOrder.value.totalAmount)}</span></div>
-            ${paymentMethod.value === PaymentMethod.CASH && changeDue.value > 0 ? `
+            ${paymentMethod.value === 'CASH' && changeDue.value > 0 ? `
             <div class="row payment-info"><span>Amount Tendered</span><span>${formatCurrency(Number(amountTendered.value))}</span></div>
             <div class="row change"><span>Change</span><span>${formatCurrency(changeDue.value)}</span></div>` : ''}
           </div>
+          ${bankTransferSection}
           <div class="footer">${receiptFooter}</div>
         </div>
       </body>
@@ -1011,6 +1342,17 @@ onMounted(async () => {
     console.error('Failed to load payment methods:', error)
     // Fallback to cash only
     enabledPaymentMethods.value = [PaymentMethod.CASH]
+  }
+
+  // Check for preselected customer from sessionStorage
+  const preselectedCustomer = sessionStorage.getItem('posSelectedCustomer')
+  if (preselectedCustomer) {
+    try {
+      selectedCustomer.value = JSON.parse(preselectedCustomer)
+      sessionStorage.removeItem('posSelectedCustomer') // Clean up
+    } catch (error) {
+      console.error('Failed to parse preselected customer:', error)
+    }
   }
 })
 </script>
