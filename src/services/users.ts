@@ -65,7 +65,7 @@ export class UsersService {
     phone?: string;
     tinNumber?: string;
   }): Promise<AuthUser> {
-    return apiService.post("/users/shoppers/by-admin", data);
+    return apiService.post("/users/shoppers", data);
   }
 
   async searchShoppers(query: {
