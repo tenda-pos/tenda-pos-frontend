@@ -650,7 +650,47 @@ interface CartItem {
   unitPrice: number
   selectedBulkPrice?: { quantity: number; price: number }
 }
-const cart = ref<CartItem[]>([])
+
+const POS_CART_STORAGE_KEY = 'pos_cart'
+const POS_CART_EXPIRY_KEY = 'pos_cart_expiry'
+const POS_CART_EXPIRY_TIME = 24 * 60 * 60 * 1000 // 24 hours in milliseconds
+
+// Load cart from localStorage
+const loadPOSCart = (): CartItem[] => {
+  try {
+    const expiryTime = localStorage.getItem(POS_CART_EXPIRY_KEY)
+    
+    if (expiryTime && Date.now() > parseInt(expiryTime)) {
+      // Cart expired, clear it
+      localStorage.removeItem(POS_CART_STORAGE_KEY)
+      localStorage.removeItem(POS_CART_EXPIRY_KEY)
+      return []
+    }
+
+    const savedCart = localStorage.getItem(POS_CART_STORAGE_KEY)
+    if (savedCart) {
+      return JSON.parse(savedCart)
+    }
+  } catch (error) {
+    console.error('Error loading POS cart from localStorage:', error)
+  }
+  return []
+}
+
+// Save cart to localStorage
+const savePOSCart = (cartData: CartItem[]) => {
+  try {
+    localStorage.setItem(POS_CART_STORAGE_KEY, JSON.stringify(cartData))
+    
+    // Set expiry time
+    const expiryTime = Date.now() + POS_CART_EXPIRY_TIME
+    localStorage.setItem(POS_CART_EXPIRY_KEY, expiryTime.toString())
+  } catch (error) {
+    console.error('Error saving POS cart to localStorage:', error)
+  }
+}
+
+const cart = ref<CartItem[]>(loadPOSCart())
 
 // Checkout State
 const showCheckoutModal = ref(false)
@@ -955,6 +995,8 @@ const clearCart = () => {
   if (cart.value.length === 0) return
   if (confirm('Are you sure you want to clear the cart?')) {
     cart.value = []
+    localStorage.removeItem(POS_CART_STORAGE_KEY)
+    localStorage.removeItem(POS_CART_EXPIRY_KEY)
   }
 }
 
@@ -1106,6 +1148,8 @@ const processOrder = async () => {
 
 const startNewOrder = () => {
   cart.value = []
+  localStorage.removeItem(POS_CART_STORAGE_KEY)
+  localStorage.removeItem(POS_CART_EXPIRY_KEY)
   showSuccessModal.value = false
   amountTendered.value = ''
   completedOrder.value = null
@@ -1316,6 +1360,11 @@ watch(paymentMethod, (newMethod) => {
     amountTendered.value = total.value
   }
 })
+
+// Save cart to localStorage whenever it changes
+watch(cart, (newCart) => {
+  savePOSCart(newCart)
+}, { deep: true })
 
 // Reset pagination when filters change
 watch([searchQuery, categoryFilter], () => {

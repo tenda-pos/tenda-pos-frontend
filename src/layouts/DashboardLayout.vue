@@ -93,9 +93,9 @@
               <i
                 class="ti mr-1"
                 :class="{
-                  'ti-shield-check': authStore.isAdmin,
-                  'ti-cash': authStore.isCashier,
-                  'ti-shopping-cart': authStore.isShopper,
+                  'ti ti-shield-check': authStore.isAdmin,
+                  'ti ti-cash': authStore.isCashier,
+                  'ti ti-shopping-cart': authStore.isShopper,
                 }"
               ></i>
               {{ roleDisplay }}

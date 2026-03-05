@@ -88,8 +88,9 @@
         
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Bank Name *</label>
+            <label for="bank-name" class="block text-sm font-medium text-gray-700 mb-1">Bank Name *</label>
             <input
+              id="bank-name"
               v-model="bankDetails.bankName"
               type="text"
               required
@@ -99,8 +100,9 @@
           </div>
           
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Account Name *</label>
+            <label for="account-name" class="block text-sm font-medium text-gray-700 mb-1">Account Name *</label>
             <input
+              id="account-name"
               v-model="bankDetails.accountName"
               type="text"
               required
@@ -110,8 +112,9 @@
           </div>
           
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Account Number *</label>
+            <label for="account-number" class="block text-sm font-medium text-gray-700 mb-1">Account Number *</label>
             <input
+              id="account-number"
               v-model="bankDetails.accountNumber"
               type="text"
               required
@@ -122,8 +125,9 @@
           
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">SWIFT Code (Optional)</label>
+              <label for="swift-code" class="block text-sm font-medium text-gray-700 mb-1">SWIFT Code (Optional)</label>
               <input
+                id="swift-code"
                 v-model="bankDetails.swiftCode"
                 type="text"
                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -132,8 +136,9 @@
             </div>
             
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Routing Number (Optional)</label>
+              <label for="routing-number" class="block text-sm font-medium text-gray-700 mb-1">Routing Number (Optional)</label>
               <input
+                id="routing-number"
                 v-model="bankDetails.routingNumber"
                 type="text"
                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -143,8 +148,9 @@
           </div>
           
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Additional Information (Optional)</label>
+            <label for="additional-info" class="block text-sm font-medium text-gray-700 mb-1">Additional Information (Optional)</label>
             <textarea
+              id="additional-info"
               v-model="bankDetails.additionalInfo"
               rows="3"
               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -229,7 +235,14 @@ const loadSettings = async () => {
     settings.value = await paymentService.getSettings()
     enabledMethods.value = [...settings.value.enabledMethods]
     if (settings.value.bankDetails) {
-      bankDetails.value = { ...settings.value.bankDetails }
+      bankDetails.value = {
+        bankName: settings.value.bankDetails.bankName || '',
+        accountName: settings.value.bankDetails.accountName || '',
+        accountNumber: settings.value.bankDetails.accountNumber || '',
+        swiftCode: settings.value.bankDetails.swiftCode || '',
+        routingNumber: settings.value.bankDetails.routingNumber || '',
+        additionalInfo: settings.value.bankDetails.additionalInfo || ''
+      }
     }
   } catch (err) {
     console.error('Failed to load payment settings:', err)

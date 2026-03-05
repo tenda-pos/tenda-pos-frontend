@@ -78,10 +78,10 @@ class PaymentService {
   // Helper method to get icon for payment method
   getPaymentMethodIcon(method: PaymentMethod): string {
     const icons = {
-      [PaymentMethod.CASH]: 'ti-cash',
-      [PaymentMethod.BANK_TRANSFER]: 'ti-building-bank',
-    }
-    return icons[method] || 'ti-circle'
+      [PaymentMethod.CASH]: "ti ti-cash",
+      [PaymentMethod.BANK_TRANSFER]: "ti ti-building-bank",
+    };
+    return icons[method] || "ti ti-circle";
   }
 }
 

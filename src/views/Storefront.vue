@@ -35,13 +35,21 @@
             </div>
           </div>
 
-          <!-- Login Button -->
-          <button
-            @click="navigateToLogin"
-            class="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-          >
-            Login
-          </button>
+          <!-- Auth Buttons -->
+          <div class="flex items-center gap-3">
+            <button
+              @click="navigateToSignup"
+              class="px-4 py-2 text-sm font-medium text-primary-600 bg-white border border-primary-600 rounded-lg hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            >
+              Sign Up
+            </button>
+            <button
+              @click="navigateToLogin"
+              class="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            >
+              Login
+            </button>
+          </div>
         </div>
       </div>
     </header>
@@ -378,6 +386,10 @@ const handleCheckoutSuccess = (orderId: string) => {
 
 const navigateToLogin = () => {
   router.push('/login')
+}
+
+const navigateToSignup = () => {
+  router.push('/register-shopper')
 }
 
 // Watchers
