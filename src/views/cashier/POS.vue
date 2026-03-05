@@ -1220,11 +1220,13 @@ const printReceipt = () => {
   const hasCustomerEmail = completedOrder.value.customerEmail
   const hasCustomerPhone = completedOrder.value.customerPhone
   const hasCustomerTin = completedOrder.value.customerTin
+  const hasCustomerNumber = completedOrder.value.customerNumber
   
   const customerSection = completedOrder.value.customerName ? `
     <div class="customer" style="margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #000;">
       <div style="font-weight: bold; margin-bottom: 4px;">Customer:</div>
       <div>${completedOrder.value.customerName}</div>
+      ${hasCustomerNumber ? `<div style="font-size: ${smallInfoFontSize}; color: #333;">Customer #: ${completedOrder.value.customerNumber}</div>` : ''}
       ${hasCustomerEmail ? `<div style="font-size: ${smallInfoFontSize}; color: #333;">${completedOrder.value.customerEmail}</div>` : ''}
       ${hasCustomerPhone ? `<div style="font-size: ${smallInfoFontSize}; color: #333;">${completedOrder.value.customerPhone}</div>` : ''}
       ${hasCustomerTin ? `<div style="font-size: ${smallInfoFontSize}; color: #333;">TIN: ${completedOrder.value.customerTin}</div>` : ''}
