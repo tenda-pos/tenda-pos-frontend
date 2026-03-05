@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.0.2](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.0.1...v1.0.2) (2026-03-05)
+
+
+### Bug Fixes
+
+* **version:** revert version to 1.0.1 ([b871cd8](https://github.com/Tenda-POS/tenda-pos-frontend/commit/b871cd875569f191e2a71ba4c8a51f13ce82fd41))
+
+
+### Code Refactoring
+
+* **auth:** adjust post-setup and login redirection logic ([dd50b42](https://github.com/Tenda-POS/tenda-pos-frontend/commit/dd50b42883fe3de6ef9f3ba585c372d1c3126f0d))
+
 ### [1.0.1](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.0.0...v1.0.1) (2026-03-05)
 
 ## [5.1.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v5.0.1...v5.1.0) (2026-03-02)
