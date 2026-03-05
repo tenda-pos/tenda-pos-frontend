@@ -608,6 +608,161 @@
       <span>View Cart ({{ cart.length }})</span>
     </button>
 
+    <!-- Price Edit Modal -->
+    <div v-if="showPriceEditModal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-xl p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Edit Price</h2>
+        <div v-if="priceEditItemIndex !== null" class="space-y-4">
+          <div>
+            <p class="text-sm text-gray-600 mb-2">
+              Product: <span class="font-medium">{{ cart[priceEditItemIndex].product.name }}</span>
+            </p>
+            <p class="text-sm text-gray-600 mb-4">
+              Original Price: <span class="font-medium">{{ formatCurrency(cart[priceEditItemIndex].product.price) }}</span>
+            </p>
+          </div>
+          <div>
+            <label for="customPrice" class="block text-sm font-medium text-gray-700 mb-1">
+              New Price <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="customPrice"
+              v-model.number="customPriceInput"
+              type="number"
+              step="0.01"
+              min="0.01"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="Enter new price"
+            />
+          </div>
+          <div class="bg-yellow-50 border border-yellow-200 rounded-md p-3">
+            <p class="text-xs text-yellow-800">
+              <i class="ti ti-alert-triangle mr-1"></i>
+              This price change only affects this checkout session
+            </p>
+          </div>
+          <div class="flex gap-3 justify-end">
+            <button
+              type="button"
+              @click="showPriceEditModal = false"
+              class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              @click="saveCustomPrice"
+              :disabled="!customPriceInput || Number(customPriceInput) <= 0"
+              class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Save Price
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discount Modal -->
+    <div v-if="showDiscountModal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-xl p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Apply Discount</h2>
+        <div class="space-y-4">
+          <!-- Discount Type Toggle -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Discount Type</label>
+            <div class="flex gap-2">
+              <button
+                @click="discountType = 'percentage'"
+                :class="[
+                  'flex-1 px-4 py-2 rounded-md text-sm font-medium transition-colors',
+                  discountType === 'percentage'
+                    ? 'bg-primary-600 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ]"
+              >
+                Percentage
+              </button>
+              <button
+                @click="discountType = 'fixed'"
+                :class="[
+                  'flex-1 px-4 py-2 rounded-md text-sm font-medium transition-colors',
+                  discountType === 'fixed'
+                    ? 'bg-primary-600 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ]"
+              >
+                Fixed Amount
+              </button>
+            </div>
+          </div>
+
+          <!-- Discount Value Input -->
+          <div>
+            <label for="discountValue" class="block text-sm font-medium text-gray-700 mb-1">
+              {{ discountType === 'percentage' ? 'Percentage (%)' : 'Amount' }} <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="discountValue"
+              v-model.number="discountValue"
+              type="number"
+              step="0.01"
+              :min="0.01"
+              :max="discountType === 'percentage' ? 100 : subtotal"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              :placeholder="discountType === 'percentage' ? 'Enter percentage (0-100)' : 'Enter amount'"
+            />
+          </div>
+
+          <!-- Preview -->
+          <div v-if="discountValue && Number(discountValue) > 0" class="bg-blue-50 border border-blue-200 rounded-md p-3">
+            <p class="text-sm text-blue-900 font-medium mb-1">Preview:</p>
+            <div class="text-xs text-blue-800 space-y-1">
+              <div class="flex justify-between">
+                <span>Subtotal:</span>
+                <span>{{ formatCurrency(subtotal) }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Discount:</span>
+                <span>-{{ formatCurrency(
+                  discountType === 'percentage' 
+                    ? (subtotal * Number(discountValue)) / 100 
+                    : Number(discountValue)
+                ) }}</span>
+              </div>
+              <div class="flex justify-between font-bold border-t border-blue-300 pt-1">
+                <span>Final Total:</span>
+                <span>{{ formatCurrency(
+                  Math.max(0, subtotal - (
+                    discountType === 'percentage' 
+                      ? (subtotal * Number(discountValue)) / 100 
+                      : Number(discountValue)
+                  ))
+                ) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-3 justify-end">
+            <button
+              type="button"
+              @click="showDiscountModal = false"
+              class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              @click="applyDiscount"
+              :disabled="!discountValue || Number(discountValue) <= 0"
+              class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Apply Discount
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Success Receipt Modal -->
     <div v-if="showSuccessModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden text-center transform scale-100 transition-transform">
@@ -1459,6 +1614,7 @@ const printReceipt = () => {
           </table>
           <div class="totals">
             <div class="row subtotal"><span>Subtotal</span><span>${formatCurrency(completedOrder.value.subtotal)}</span></div>
+            ${appliedDiscount.value ? `<div class="row discount" style="color: #059669;"><span>Discount (${appliedDiscount.value.type === 'percentage' ? `${appliedDiscount.value.value}%` : 'Fixed'})</span><span>-${formatCurrency(discountAmount.value)}</span></div>` : ''}
             ${completedOrder.value.tax > 0 ? `<div class="row tax"><span>VAT/Tax</span><span>${formatCurrency(completedOrder.value.tax)}</span></div>` : ''}
             <div class="row total"><span>TOTAL</span><span>${formatCurrency(completedOrder.value.totalAmount)}</span></div>
             ${paymentMethod.value === 'CASH' && changeDue.value > 0 ? `
