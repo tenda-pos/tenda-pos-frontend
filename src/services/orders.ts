@@ -29,6 +29,7 @@ export interface Order {
   customerLastName?: string;
   customerPhone?: string;
   customerTin?: string;
+  customerNumber?: string;
   fulfilledById?: string;
   fulfilledByName?: string;
   items: OrderItem[];

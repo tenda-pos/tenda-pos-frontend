@@ -668,8 +668,8 @@
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Apply Discount</h2>
         <div class="space-y-4">
           <!-- Discount Type Toggle -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Discount Type</label>
+          <fieldset>
+            <legend class="block text-sm font-medium text-gray-700 mb-2">Discount Type</legend>
             <div class="flex gap-2">
               <button
                 @click="discountType = 'percentage'"
@@ -694,7 +694,7 @@
                 Fixed Amount
               </button>
             </div>
-          </div>
+          </fieldset>
 
           <!-- Discount Value Input -->
           <div>
@@ -848,7 +848,7 @@ const loadPOSCart = (): CartItem[] => {
   try {
     const expiryTime = localStorage.getItem(POS_CART_EXPIRY_KEY)
     
-    if (expiryTime && Date.now() > parseInt(expiryTime)) {
+    if (expiryTime && Date.now() > Number.parseInt(expiryTime)) {
       // Cart expired, clear it
       localStorage.removeItem(POS_CART_STORAGE_KEY)
       localStorage.removeItem(POS_CART_EXPIRY_KEY)
@@ -1218,12 +1218,6 @@ const saveCustomPrice = () => {
   showPriceEditModal.value = false
   priceEditItemIndex.value = null
   customPriceInput.value = ''
-}
-
-const resetToOriginalPrice = (index: number) => {
-  const item = cart.value[index]
-  delete item.customPrice
-  applyCartItemPricing(item)
 }
 
 // Discount Functions

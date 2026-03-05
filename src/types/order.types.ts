@@ -50,6 +50,11 @@ export const OrderSchema = z.object({
   customerId: z.string().optional(),
   customerEmail: z.string().email().optional(),
   customerName: z.string().optional(),
+  customerFirstName: z.string().optional(),
+  customerLastName: z.string().optional(),
+  customerPhone: z.string().optional(),
+  customerTin: z.string().optional(),
+  customerNumber: z.string().optional(),
   items: z.array(OrderItemSchema),
   subtotal: z.number().min(0),
   tax: z.number().min(0),
@@ -63,11 +68,13 @@ export const OrderSchema = z.object({
   deviceId: z.string(),
   idempotencyKey: z.string(),
   syncedAt: z.date().optional(),
-  syncStatus: z.enum(['PENDING', 'SYNCED', 'FAILED']).default('PENDING'),
-  reconciliationStatus: z.enum(['PENDING', 'RECONCILED', 'DISCREPANCY']).default('PENDING'),
+  syncStatus: z.enum(["PENDING", "SYNCED", "FAILED"]).default("PENDING"),
+  reconciliationStatus: z
+    .enum(["PENDING", "RECONCILED", "DISCREPANCY"])
+    .default("PENDING"),
   createdAt: z.date(),
   updatedAt: z.date(),
-})
+});
 
 export type Order = z.infer<typeof OrderSchema>;
 
