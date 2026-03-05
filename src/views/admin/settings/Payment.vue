@@ -204,13 +204,13 @@ const availablePaymentMethods = [
     value: PaymentMethod.CASH,
     name: 'Cash',
     description: 'Physical cash payments',
-    icon: 'ti-cash',
+    icon: 'ti ti-coin',
   },
   {
     value: PaymentMethod.BANK_TRANSFER,
     name: 'Bank Transfer',
     description: 'Direct bank transfers',
-    icon: 'ti-building-bank',
+    icon: 'ti ti-building-bank',
   },
 ]
 
