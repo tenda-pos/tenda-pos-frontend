@@ -142,3 +142,26 @@
 - Enables efficient thumbnail usage in admin list and POS grids
 - Keeps product payload extensible versus a single `image` string field
 **Status**: Implemented in code; local DB migration application still required in some environments
+
+## 2026-03-06 - AWS S3 Storage Migration
+
+### Decision 17: AWS S3 Private Bucket for Image Storage
+**Decision**: Migrate all image storage from local filesystem to AWS S3 private bucket with presigned URLs
+**Rationale**:
+- **Security**: Eliminates mixed content warnings (HTTP images on HTTPS pages)
+- **Scalability**: Cloud storage scales automatically without filesystem constraints
+- **Reliability**: S3 provides 99.999999999% durability with built-in redundancy
+- **Access Control**: Private bucket with time-limited presigned URLs (1 hour expiry)
+- **Performance**: Optional CloudFront CDN for global edge caching
+- **Portability**: No dependency on local server filesystem or network URLs
+**Trade-offs**:
+- Additional AWS costs (storage + requests + data transfer)
+- Presigned URL complexity (expiry, refresh mechanism)
+- Migration effort for existing images
+- Dependency on AWS infrastructure
+**Implementation Strategy**:
+- Backend: AWS SDK v3 with S3Client and presigned URL generation
+- Frontend: Auto-refresh mechanism for expiring URLs
+- Migration: Automated script with dry-run and rollback capability
+- Security: IAM user with minimal permissions (PutObject, GetObject, DeleteObject)
+**Status**: Planning complete (25 tasks defined), awaiting approval to implement

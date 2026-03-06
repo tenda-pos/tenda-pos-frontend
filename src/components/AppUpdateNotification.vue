@@ -54,6 +54,7 @@
 import { ref, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
+import { LogoutReason } from '@/types/logout.types'
 
 interface Props {
   showNotification: boolean
@@ -78,32 +79,54 @@ const handleLogoutAndRefresh = async () => {
   try {
     isLoggingOut.value = true
     
-    // Log out the user
-    await authStore.logout()
+    console.log('[AppUpdate] Starting app update process...')
     
-    // Clear any cached data
+    // Step 1: Explicitly clear localStorage and sessionStorage
+    console.log('[AppUpdate] Clearing all storage')
+    localStorage.clear()
+    sessionStorage.clear()
+    
+    // Step 2: Log out the user with APP_UPDATE reason
+    console.log('[AppUpdate] Logging out user')
+    await authStore.logout(LogoutReason.APP_UPDATE)
+    
+    // Step 3: Clear all service worker caches
     if ('caches' in globalThis) {
+      console.log('[AppUpdate] Clearing service worker caches')
       const cacheNames = await caches.keys()
       await Promise.all(cacheNames.map(name => caches.delete(name)))
+      console.log('[AppUpdate] Service worker caches cleared:', cacheNames.length)
     }
     
-    // Unregister service workers
+    // Step 4: Unregister all service workers
     if ('serviceWorker' in navigator) {
+      console.log('[AppUpdate] Unregistering service workers')
       const registrations = await navigator.serviceWorker.getRegistrations()
       await Promise.all(registrations.map(registration => registration.unregister()))
+      console.log('[AppUpdate] Service workers unregistered:', registrations.length)
     }
     
-    // Redirect to login and force reload
+    // Step 5: Force service worker to update immediately
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+      console.log('[AppUpdate] Forcing service worker update')
+      navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' })
+    }
+    
+    // Step 6: Redirect to login
     await router.push('/login')
     
-    // Force a hard reload to get the new version
+    // Step 7: Force hard reload with cache bypass
+    console.log('[AppUpdate] Forcing hard reload with cache bypass')
     setTimeout(() => {
-      globalThis.location.reload()
-    }, 500)
+      // Use location.replace with cache-busting timestamp to force fresh load
+      const timestamp = Date.now()
+      globalThis.location.replace(`/login?_t=${timestamp}`)
+    }, 300)
   } catch (error) {
-    console.error('Error during logout and refresh:', error)
-    // Force reload anyway
-    globalThis.location.reload()
+    console.error('[AppUpdate] Error during update process:', error)
+    // Force reload anyway to ensure user gets the new version
+    const timestamp = Date.now()
+    globalThis.location.replace(`/login?_t=${timestamp}`)
   }
 }
 
