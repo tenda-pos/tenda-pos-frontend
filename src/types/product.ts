@@ -29,51 +29,53 @@ export interface BulkPrice {
 }
 
 export interface Product {
-  id: string
-  name: string
-  description?: string
-  sku: string
-  barcode?: string
-  price: number
-  costPrice?: number
-  markupType?: 'percentage' | 'fixed'
-  markupValue?: number
-  categoryId?: string
-  category?: Category
-  categoryIds?: string[]
-  categories?: Category[]
-  images?: ProductImage[]
-  bulkPrices?: BulkPrice[]
-  isActive: boolean
-  trackStock: boolean
-  stockQuantity: number
-  lowStockThreshold: number
-  vatPercentage?: number
-  vatExempt?: boolean
-  vatRateType?: 'STANDARD' | 'REDUCED' | 'ZERO_RATED'
-  createdAt: string
-  updatedAt: string
+  id: string;
+  name: string;
+  description?: string;
+  sku: string;
+  barcode?: string;
+  price: number;
+  costPrice?: number;
+  markupType?: "percentage" | "fixed";
+  markupValue?: number;
+  categoryId?: string;
+  category?: Category;
+  categoryIds?: string[];
+  categories?: Category[];
+  images?: ProductImage[];
+  bulkPrices?: BulkPrice[];
+  isActive: boolean;
+  trackStock: boolean;
+  stockQuantity: number;
+  lowStockThreshold: number;
+  vatPercentage?: number;
+  vatExempt?: boolean;
+  vatRateType?: "STANDARD" | "REDUCED" | "ZERO_RATED";
+  quantityType?: "UNIT" | "BOX";
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CreateProductDto {
-  name: string
-  description?: string
-  sku?: string
-  barcode?: string
-  price: number
-  costPrice?: number
-  markupType?: 'percentage' | 'fixed'
-  markupValue?: number
-  categoryId?: string | null
-  isActive?: boolean
-  trackStock?: boolean
-  stockQuantity?: number
-  lowStockThreshold?: number
-  vatPercentage?: number
-  vatExempt?: boolean
-  vatRateType?: 'STANDARD' | 'REDUCED' | 'ZERO_RATED'
-  images?: ProductImage[]
-  bulkPrices?: BulkPrice[]
+  name: string;
+  description?: string;
+  sku?: string;
+  barcode?: string;
+  price: number;
+  costPrice?: number;
+  markupType?: "percentage" | "fixed";
+  markupValue?: number;
+  categoryId?: string | null;
+  isActive?: boolean;
+  trackStock?: boolean;
+  stockQuantity?: number;
+  lowStockThreshold?: number;
+  vatPercentage?: number;
+  vatExempt?: boolean;
+  vatRateType?: "STANDARD" | "REDUCED" | "ZERO_RATED";
+  quantityType?: "UNIT" | "BOX";
+  images?: ProductImage[];
+  bulkPrices?: BulkPrice[];
 }
 
 export interface UpdateProductDto extends Partial<CreateProductDto> {}
