@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.2.2](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.2.1...v2.2.2) (2026-03-06)
+
+
+### Code Refactoring
+
+* **network:** initialize network status listeners lazily ([a1e969c](https://github.com/Tenda-POS/tenda-pos-frontend/commit/a1e969cb921547b9d7ec6d00af6b238ea74a5a1c))
+
 ### [2.2.1](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.2.0...v2.2.1) (2026-03-06)
 
 ## [2.2.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.1.0...v2.2.0) (2026-03-06)
