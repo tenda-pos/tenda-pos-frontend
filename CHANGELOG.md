@@ -13,6 +13,22 @@ All notable changes to this project will be documented in this file. See [standa
 
 * **version:** bump version to 2.0.0 ([491da76](https://github.com/Tenda-POS/tenda-pos-frontend/commit/491da7658ce4231b0a807d5ec3c210ed41b96429))
 
+
+### Bug Fixes
+
+* **version:** revert version to 2.0.1 ([6f7eec8](https://github.com/Tenda-POS/tenda-pos-frontend/commit/6f7eec8a4a4dbd190fb5ca81552d4f9c891269cc))
+
+## [3.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.0.0...v3.0.0) (2026-03-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* **version:** Application version is now 2.0.0.
+
+### Features
+
+* **version:** bump version to 2.0.0 ([491da76](https://github.com/Tenda-POS/tenda-pos-frontend/commit/491da7658ce4231b0a807d5ec3c210ed41b96429))
+
 ## [2.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.1.3...v2.0.0) (2026-03-06)
 
 
