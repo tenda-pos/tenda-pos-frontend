@@ -1,0 +1,367 @@
+import { ref, computed, watch } from "vue";
+import apiService from "@/services/api";
+import { openDB, type IDBPDatabase } from "idb";
+import { useNetworkStatus } from "./useNetworkStatus";
+
+interface SyncMetadata {
+  key: string;
+  timestamp: number;
+  status: "success" | "error" | "in_progress";
+  error?: string;
+}
+
+interface SyncOptions {
+  force?: boolean;
+  onProgress?: (progress: number) => void;
+}
+
+const DB_NAME = "tendapos-offline";
+const DB_VERSION = 1;
+
+const isSyncing = ref(false);
+const lastSyncTime = ref<number | null>(null);
+const syncError = ref<string | null>(null);
+const syncProgress = ref(0);
+
+let db: IDBPDatabase | null = null;
+
+async function getDB(): Promise<IDBPDatabase> {
+  if (db) return db;
+
+  db = await openDB(DB_NAME, DB_VERSION, {
+    upgrade(database: IDBPDatabase) {
+      // Products store
+      if (!database.objectStoreNames.contains("products")) {
+        const productsStore = database.createObjectStore("products", {
+          keyPath: "id",
+        });
+        productsStore.createIndex("updatedAt", "updatedAt");
+        productsStore.createIndex("syncedAt", "syncedAt");
+      }
+
+      // Categories store
+      if (!database.objectStoreNames.contains("categories")) {
+        const categoriesStore = database.createObjectStore("categories", {
+          keyPath: "id",
+        });
+        categoriesStore.createIndex("updatedAt", "updatedAt");
+        categoriesStore.createIndex("syncedAt", "syncedAt");
+      }
+
+      // Settings store
+      if (!database.objectStoreNames.contains("settings")) {
+        const settingsStore = database.createObjectStore("settings", {
+          keyPath: "key",
+        });
+        settingsStore.createIndex("updatedAt", "updatedAt");
+        settingsStore.createIndex("syncedAt", "syncedAt");
+      }
+
+      // Orders queue store
+      if (!database.objectStoreNames.contains("orders-queue")) {
+        const ordersStore = database.createObjectStore("orders-queue", {
+          keyPath: "id",
+          autoIncrement: true,
+        });
+        ordersStore.createIndex("createdAt", "createdAt");
+        ordersStore.createIndex("syncAttempts", "syncAttempts");
+      }
+
+      // Sync metadata store
+      if (!database.objectStoreNames.contains("sync-metadata")) {
+        database.createObjectStore("sync-metadata", { keyPath: "key" });
+      }
+    },
+  });
+
+  return db;
+}
+
+async function saveSyncMetadata(
+  key: string,
+  status: "success" | "error" | "in_progress",
+  error?: string,
+) {
+  const database = await getDB();
+  const metadata: SyncMetadata = {
+    key,
+    timestamp: Date.now(),
+    status,
+    error,
+  };
+  await database.put("sync-metadata", metadata);
+}
+
+async function getSyncMetadata(key: string): Promise<SyncMetadata | undefined> {
+  const database = await getDB();
+  return database.get("sync-metadata", key);
+}
+
+export function useSyncManager() {
+  const { isOnline, wasOffline, resetWasOffline } = useNetworkStatus();
+
+  // Auto-sync on network reconnection
+  watch(isOnline, (online) => {
+    if (online && wasOffline.value && !isSyncing.value) {
+      console.log("[Sync] Network reconnected, triggering auto-sync");
+      syncAll({ force: true })
+        .then(() => {
+          console.log("[Sync] Auto-sync completed successfully");
+          resetWasOffline();
+        })
+        .catch((err) => {
+          console.error("[Sync] Auto-sync failed:", err);
+        });
+    }
+  });
+
+  const syncProducts = async (options: SyncOptions = {}) => {
+    try {
+      await saveSyncMetadata("products", "in_progress");
+
+      const response = await apiService.get<any>("/products", {
+        params: { limit: 10000 },
+      });
+
+      const database = await getDB();
+      const tx = database.transaction("products", "readwrite");
+      const store = tx.objectStore("products");
+
+      const products = Array.isArray(response.data) ? response.data : response;
+      const syncedAt = Date.now();
+
+      for (let i = 0; i < products.length; i++) {
+        await store.put({
+          ...products[i],
+          syncedAt,
+        });
+
+        if (options.onProgress) {
+          options.onProgress(((i + 1) / products.length) * 100);
+        }
+      }
+
+      await tx.done;
+      await saveSyncMetadata("products", "success");
+
+      return products.length;
+    } catch (error: any) {
+      await saveSyncMetadata("products", "error", error.message);
+      throw error;
+    }
+  };
+
+  const syncCategories = async (options: SyncOptions = {}) => {
+    try {
+      await saveSyncMetadata("categories", "in_progress");
+
+      const response = await apiService.get<any>("/categories");
+
+      const database = await getDB();
+      const tx = database.transaction("categories", "readwrite");
+      const store = tx.objectStore("categories");
+
+      const categories = Array.isArray(response) ? response : [response];
+      const syncedAt = Date.now();
+
+      for (let i = 0; i < categories.length; i++) {
+        await store.put({
+          ...categories[i],
+          syncedAt,
+        });
+
+        if (options.onProgress) {
+          options.onProgress(((i + 1) / categories.length) * 100);
+        }
+      }
+
+      await tx.done;
+      await saveSyncMetadata("categories", "success");
+
+      return categories.length;
+    } catch (error: any) {
+      await saveSyncMetadata("categories", "error", error.message);
+      throw error;
+    }
+  };
+
+  const syncSettings = async (options: SyncOptions = {}) => {
+    try {
+      await saveSyncMetadata("settings", "in_progress");
+
+      const [businessSettings, currencySettings, paymentSettings] =
+        await Promise.all([
+          apiService.get<any>("/settings/business"),
+          apiService.get<any>("/currency/settings"),
+          apiService.get<any>("/payment/settings"),
+        ]);
+
+      const database = await getDB();
+      const tx = database.transaction("settings", "readwrite");
+      const store = tx.objectStore("settings");
+
+      const syncedAt = Date.now();
+      const settings = [
+        {
+          key: "business",
+          data: businessSettings,
+          syncedAt,
+          updatedAt: Date.now(),
+        },
+        {
+          key: "currency",
+          data: currencySettings,
+          syncedAt,
+          updatedAt: Date.now(),
+        },
+        {
+          key: "payment",
+          data: paymentSettings,
+          syncedAt,
+          updatedAt: Date.now(),
+        },
+      ];
+
+      for (let i = 0; i < settings.length; i++) {
+        await store.put(settings[i]);
+
+        if (options.onProgress) {
+          options.onProgress(((i + 1) / settings.length) * 100);
+        }
+      }
+
+      await tx.done;
+      await saveSyncMetadata("settings", "success");
+
+      return settings.length;
+    } catch (error: any) {
+      await saveSyncMetadata("settings", "error", error.message);
+      throw error;
+    }
+  };
+
+  const syncAll = async (options: SyncOptions = {}) => {
+    if (isSyncing.value && !options.force) {
+      throw new Error("Sync already in progress");
+    }
+
+    isSyncing.value = true;
+    syncError.value = null;
+    syncProgress.value = 0;
+
+    try {
+      const tasks = [
+        { name: "products", fn: syncProducts },
+        { name: "categories", fn: syncCategories },
+        { name: "settings", fn: syncSettings },
+      ];
+
+      for (let i = 0; i < tasks.length; i++) {
+        const task = tasks[i];
+        await task.fn({
+          onProgress: (progress) => {
+            const baseProgress = (i / tasks.length) * 100;
+            const taskProgress = progress / tasks.length;
+            syncProgress.value = baseProgress + taskProgress;
+
+            if (options.onProgress) {
+              options.onProgress(syncProgress.value);
+            }
+          },
+        });
+      }
+
+      lastSyncTime.value = Date.now();
+      syncProgress.value = 100;
+
+      return {
+        success: true,
+        timestamp: lastSyncTime.value,
+      };
+    } catch (error: any) {
+      syncError.value = error.message;
+      throw error;
+    } finally {
+      isSyncing.value = false;
+    }
+  };
+
+  const getLastSyncTime = async (key: string): Promise<number | null> => {
+    const metadata = await getSyncMetadata(key);
+    return metadata?.status === "success" ? metadata.timestamp : null;
+  };
+
+  const syncOfflineOrders = async () => {
+    try {
+      const database = await getDB();
+      const orders = await database.getAll("orders-queue");
+
+      if (orders.length === 0) {
+        return 0;
+      }
+
+      let successCount = 0;
+      const failedOrders = [];
+
+      for (const order of orders) {
+        try {
+          await apiService.post("/orders", order.orderData);
+          await database.delete("orders-queue", order.id);
+          successCount++;
+        } catch (error: any) {
+          order.syncAttempts = (order.syncAttempts || 0) + 1;
+          order.lastSyncAttempt = Date.now();
+
+          if (order.syncAttempts >= 3) {
+            failedOrders.push(order);
+          } else {
+            await database.put("orders-queue", order);
+          }
+        }
+      }
+
+      return successCount;
+    } catch (error: any) {
+      console.error("Failed to sync offline orders:", error);
+      throw error;
+    }
+  };
+
+  const clearOfflineData = async () => {
+    const database = await getDB();
+    const tx = database.transaction(
+      ["products", "categories", "settings", "sync-metadata", "orders-queue"],
+      "readwrite",
+    );
+
+    await Promise.all([
+      tx.objectStore("products").clear(),
+      tx.objectStore("categories").clear(),
+      tx.objectStore("settings").clear(),
+      tx.objectStore("sync-metadata").clear(),
+      tx.objectStore("orders-queue").clear(),
+    ]);
+
+    await tx.done;
+    lastSyncTime.value = null;
+  };
+
+  return {
+    // State
+    isSyncing: computed(() => isSyncing.value),
+    lastSyncTime: computed(() => lastSyncTime.value),
+    syncError: computed(() => syncError.value),
+    syncProgress: computed(() => syncProgress.value),
+    isOnline,
+
+    // Methods
+    syncProducts,
+    syncCategories,
+    syncSettings,
+    syncOfflineOrders,
+    syncAll,
+    getLastSyncTime,
+    clearOfflineData,
+    getDB,
+  };
+}
