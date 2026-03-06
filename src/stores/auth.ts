@@ -7,8 +7,10 @@ import type {
   LoginWithPinCredentials,
 } from '@/types/auth.types'
 import type { CreateUserDto } from '@/types/user.types'
+import { LogoutReason } from "@/types/logout.types";
 import { authService } from '@/services/auth'
 import { tokenStorage } from '@/services/storage'
+import { clearCache, clearSessionCookies } from "@/utils/cache";
 import router from '@/router'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -19,6 +21,7 @@ export const useAuthStore = defineStore('auth', () => {
   const isLoading = ref(false)
   const error = ref<string | null>(null)
   const mfaTempToken = ref<string | null>(null)
+  const lastLogoutReason = ref<LogoutReason | null>(null);
 
   // Getters
   const isAuthenticated = computed(() => !!accessToken.value && !!user.value)
@@ -133,17 +136,17 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  const logout = async () => {
+  const logout = async (reason: LogoutReason = LogoutReason.USER_INITIATED) => {
     try {
-      await authService.logout()
+      await authService.logout();
     } catch (err) {
       // Log logout error but don't prevent user from being logged out locally
-      console.warn('Logout API call failed:', err)
+      console.warn("Logout API call failed:", err);
     } finally {
-      clearAuth()
-      router.push('/login')
+      clearAuth(reason);
+      router.push("/login");
     }
-  }
+  };
 
   const refreshTokenAction = async () => {
     if (!refreshToken.value) {
@@ -155,7 +158,7 @@ export const useAuthStore = defineStore('auth', () => {
       accessToken.value = response.accessToken
       tokenStorage.setTokens(response.accessToken, refreshToken.value)
     } catch (err) {
-      clearAuth()
+      clearAuth(LogoutReason.SESSION_EXPIRED);
       throw err
     }
   }
@@ -222,14 +225,24 @@ export const useAuthStore = defineStore('auth', () => {
     await router.push(redirectPath)
   }
 
-  const clearAuth = () => {
-    user.value = null
-    accessToken.value = null
-    refreshToken.value = null
-    mfaTempToken.value = null
-    error.value = null
-    tokenStorage.clearTokens()
-  }
+  const clearAuth = (reason: LogoutReason = LogoutReason.USER_INITIATED) => {
+    // Track logout reason
+    lastLogoutReason.value = reason;
+
+    // Clear auth state
+    user.value = null;
+    accessToken.value = null;
+    refreshToken.value = null;
+    mfaTempToken.value = null;
+    error.value = null;
+    tokenStorage.clearTokens();
+
+    // Clear cache based on logout reason
+    clearCache(reason);
+
+    // Clear session cookies
+    clearSessionCookies();
+  };
 
   const getDashboardPathForRole = (role: AuthUser['role']): string => {
     switch (role) {
@@ -252,6 +265,7 @@ export const useAuthStore = defineStore('auth', () => {
     isLoading: readonly(isLoading),
     error: readonly(error),
     mfaTempToken: readonly(mfaTempToken),
+    lastLogoutReason: readonly(lastLogoutReason),
 
     // Getters
     isAuthenticated,
@@ -274,5 +288,5 @@ export const useAuthStore = defineStore('auth', () => {
     enablePin,
     disablePin,
     changePin,
-  }
+  };
 })

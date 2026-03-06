@@ -248,7 +248,7 @@
             </h3>
             <div class="mt-2 text-sm text-green-700">
               <p>Your admin account has been created successfully!</p>
-              <p class="mt-2 font-medium">You will be redirected to the login page.</p>
+              <p class="mt-2 font-medium">You will be redirected to the storefront.</p>
             </div>
           </div>
         </div>
@@ -283,10 +283,10 @@
 
       <div v-if="isComplete" class="mt-6">
         <router-link
-          to="/login"
+          to="/"
           class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 text-center"
         >
-          Go to Login
+          Go to Storefront
         </router-link>
       </div>
 
@@ -342,9 +342,9 @@ const checkSetupStatus = async () => {
     
     if (response.isSetupComplete) {
       isComplete.value = true;
-      // Redirect to login after a short delay
+      // Redirect to storefront after a short delay
       setTimeout(() => {
-        router.push('/login');
+        router.push('/');
       }, 2000);
     }
   } catch (err: any) {
@@ -389,9 +389,9 @@ const createAdmin = async () => {
       await businessSettingsStore.fetchBusinessSettings();
       
       isComplete.value = true;
-      // Redirect to login after a short delay
+      // Redirect to storefront after a short delay
       setTimeout(() => {
-        router.push('/login');
+        router.push('/');
       }, 3000);
     }
   } catch (err: any) {

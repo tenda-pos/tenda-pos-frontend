@@ -2,6 +2,54 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.1.3](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.1.2...v1.1.3) (2026-03-05)
+
+### [1.1.2](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.1.1...v1.1.2) (2026-03-05)
+
+### [1.1.1](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.1.0...v1.1.1) (2026-03-05)
+
+## [1.1.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.0.4...v1.1.0) (2026-03-05)
+
+
+### Features
+
+* **cashier:** display customer number on receipt ([4385bae](https://github.com/Tenda-POS/tenda-pos-frontend/commit/4385bae43b1f241f5af49478dad3b62c0b5cd358))
+
+### [1.0.4](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.0.3...v1.0.4) (2026-03-05)
+
+### [1.0.3](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.0.2...v1.0.3) (2026-03-05)
+
+
+### Code Refactoring
+
+* **users:** update shopper creation endpoint ([b6486c6](https://github.com/Tenda-POS/tenda-pos-frontend/commit/b6486c6744dbb019e40ad90b122ca010b2612c1b))
+
+### [1.0.2](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.0.1...v1.0.2) (2026-03-05)
+
+
+### Bug Fixes
+
+* **version:** revert version to 1.0.1 ([b871cd8](https://github.com/Tenda-POS/tenda-pos-frontend/commit/b871cd875569f191e2a71ba4c8a51f13ce82fd41))
+
+
+### Code Refactoring
+
+* **auth:** adjust post-setup and login redirection logic ([dd50b42](https://github.com/Tenda-POS/tenda-pos-frontend/commit/dd50b42883fe3de6ef9f3ba585c372d1c3126f0d))
+
+### [1.0.1](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.0.0...v1.0.1) (2026-03-05)
+
+## [5.1.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v5.0.1...v5.1.0) (2026-03-02)
+
+
+### Features
+
+* **app:** implement automatic version checking and update notification ([8e9ef10](https://github.com/Tenda-POS/tenda-pos-frontend/commit/8e9ef1092824bac1365ba1d91c78ffec2090c76b))
+
+
+### Bug Fixes
+
+* **ui:** consolidate and refine login error handling logic ([075c7aa](https://github.com/Tenda-POS/tenda-pos-frontend/commit/075c7aa8545da0986d329294173b5828cc48b926))
+
 ### [5.0.1](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v5.0.0...v5.0.1) (2026-03-02)
 
 ## [5.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v4.0.0...v5.0.0) (2026-03-02)

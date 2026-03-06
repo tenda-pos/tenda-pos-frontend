@@ -21,21 +21,27 @@
           <thead class="bg-gray-50">
             <tr>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Contact</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Created</th>
+              <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100">
             <tr v-if="loading">
-              <td colspan="3" class="px-6 py-8 text-center text-sm text-gray-500">Loading customers...</td>
+              <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500">Loading customers...</td>
             </tr>
             <tr v-else-if="customers.length === 0">
-              <td colspan="3" class="px-6 py-8 text-center text-sm text-gray-500">No customers found.</td>
+              <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500">No customers found.</td>
             </tr>
             <tr v-for="customer in customers" :key="customer.id" class="hover:bg-gray-50">
               <td class="px-6 py-4">
-                <p class="text-sm font-medium text-gray-900">{{ customer.username }}</p>
+                <p class="text-sm font-medium text-gray-900">{{ customer.firstName }} {{ customer.lastName }}</p>
+                <p v-if="customer.customerNumber" class="text-sm text-gray-500">No: {{ customer.customerNumber }}</p>
+              </td>
+              <td class="px-6 py-4">
                 <p class="text-sm text-gray-500">{{ customer.email }}</p>
+                <p v-if="customer.phone" class="text-sm text-gray-500">{{ customer.phone }}</p>
               </td>
               <td class="px-6 py-4">
                 <span
@@ -46,6 +52,14 @@
                 </span>
               </td>
               <td class="px-6 py-4 text-sm text-gray-500">{{ formatDate(customer.createdAt) }}</td>
+              <td class="px-6 py-4 text-right">
+                <button
+                  @click="startNewOrder(customer)"
+                  class="text-primary-600 hover:text-primary-900 text-sm font-medium"
+                >
+                  New order
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -80,10 +94,12 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { usersService } from '@/services/users'
 import type { AuthUser } from '@/types/auth.types'
 
+const router = useRouter()
 const loading = ref(true)
 const submitting = ref(false)
 const showCreateModal = ref(false)
@@ -131,6 +147,12 @@ const formatDate = (value?: string): string => {
     month: 'short',
     day: 'numeric',
   })
+}
+
+const startNewOrder = (customer: AuthUser): void => {
+  // Store customer in sessionStorage for POS to pick up
+  sessionStorage.setItem('posSelectedCustomer', JSON.stringify(customer))
+  router.push('/cashier/pos')
 }
 
 onMounted(async () => {

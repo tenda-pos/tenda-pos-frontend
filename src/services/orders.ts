@@ -2,7 +2,7 @@ import { apiService } from './api'
 import { offlineOrdersStore } from './offline-orders'
 
 export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'REFUNDED'
-export type PaymentMethod = 'CASH'
+export type PaymentMethod = "CASH" | "BANK_TRANSFER";
 
 export interface OrderItem {
   id: string
@@ -21,22 +21,29 @@ export interface CreateOrderResult {
 }
 
 export interface Order {
-  id: string
-  customerId?: string
-  customerEmail?: string
-  customerName?: string
-  items: OrderItem[]
-  subtotal: number
-  tax: number
-  totalAmount: number
-  paymentMethod: PaymentMethod
-  status: OrderStatus
-  ipAddress?: string
-  userAgent?: string
-  deviceId?: string
-  idempotencyKey?: string
-  createdAt: string
-  updatedAt: string
+  id: string;
+  customerId?: string;
+  customerEmail?: string;
+  customerName?: string;
+  customerFirstName?: string;
+  customerLastName?: string;
+  customerPhone?: string;
+  customerTin?: string;
+  customerNumber?: string;
+  fulfilledById?: string;
+  fulfilledByName?: string;
+  items: OrderItem[];
+  subtotal: number;
+  tax: number;
+  totalAmount: number;
+  paymentMethod: PaymentMethod;
+  status: OrderStatus;
+  ipAddress?: string;
+  userAgent?: string;
+  deviceId?: string;
+  idempotencyKey?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface OrderQuery {

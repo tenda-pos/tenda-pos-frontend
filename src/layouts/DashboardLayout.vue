@@ -93,9 +93,9 @@
               <i
                 class="ti mr-1"
                 :class="{
-                  'ti-shield-check': authStore.isAdmin,
-                  'ti-cash': authStore.isCashier,
-                  'ti-shopping-cart': authStore.isShopper,
+                  'ti ti-shield-check': authStore.isAdmin,
+                  'ti ti-cash': authStore.isCashier,
+                  'ti ti-shopping-cart': authStore.isShopper,
                 }"
               ></i>
               {{ roleDisplay }}
@@ -145,7 +145,7 @@
                   </div>
                   <div class="py-1">
                     <router-link
-                      to="/settings/profile"
+                      to="/profile"
                       @click="profileDropdownOpen = false"
                       class="group flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary-600"
                     >
