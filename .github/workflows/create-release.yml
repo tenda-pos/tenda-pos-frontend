@@ -1,0 +1,145 @@
+name: Create GitHub Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract version from tag
+        id: version
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/v}
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Version: $VERSION"
+
+      - name: Extract changelog for this version
+        id: changelog
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          
+          # Extract changelog section for this version from CHANGELOG.md
+          if [ -f "CHANGELOG.md" ]; then
+            # Get content between this version header and the next version header
+            CHANGELOG=$(awk -v ver="$VERSION" '
+              /^## \['"$VERSION"'\]/ { found=1; next }
+              found && /^## \[/ { exit }
+              found && NF { print }
+            ' CHANGELOG.md)
+            
+            if [ -z "$CHANGELOG" ]; then
+              CHANGELOG="See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/CHANGELOG.md) for details."
+            fi
+          else
+            CHANGELOG="No changelog available."
+          fi
+          
+          # Save to file for multiline handling
+          echo "$CHANGELOG" > /tmp/changelog.txt
+          
+          # Set output
+          {
+            echo 'changelog<<EOF'
+            cat /tmp/changelog.txt
+            echo EOF
+          } >> $GITHUB_OUTPUT
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build application
+        run: pnpm run build
+
+      - name: Create build archive
+        run: |
+          cd dist
+          tar -czf ../tenda-pos-frontend-v${{ steps.version.outputs.version }}.tar.gz .
+          cd ..
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Frontend v${{ steps.version.outputs.version }}
+          body: |
+            ## 🚀 Tenda POS Frontend v${{ steps.version.outputs.version }}
+            
+            ### What's Changed
+            
+            ${{ steps.changelog.outputs.changelog }}
+            
+            ---
+            
+            ### Installation
+            
+            **Option 1: Download build artifact**
+            
+            Download `tenda-pos-frontend-v${{ steps.version.outputs.version }}.tar.gz` from the assets below and extract to your web server.
+            
+            **Option 2: Build from source**
+            
+            ```bash
+            # Clone the repository
+            git clone https://github.com/${{ github.repository }}.git
+            cd tenda-pos-frontend
+            git checkout ${{ github.ref_name }}
+            
+            # Install dependencies
+            pnpm install
+            
+            # Build for production
+            pnpm run build
+            
+            # Deploy the dist/ folder to your web server
+            ```
+            
+            ### Configuration
+            
+            Make sure to configure your backend API URL:
+            
+            ```bash
+            # In your .env or deployment environment
+            VITE_API_URL=https://your-api-domain.com/api/v1
+            ```
+            
+            ---
+            
+            **Full Changelog**: https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/CHANGELOG.md
+          files: |
+            tenda-pos-frontend-v${{ steps.version.outputs.version }}.tar.gz
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Release summary
+        run: |
+          echo "✅ Release created successfully!" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Version:** v${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Tag:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "🔗 [View Release](https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }})" >> $GITHUB_STEP_SUMMARY

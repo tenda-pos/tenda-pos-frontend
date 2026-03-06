@@ -18,9 +18,11 @@ const versionFilePath = path.join(
   "../src/constants/version.ts",
 );
 const buildDate = new Date().toISOString().split("T")[0];
+const buildTimestamp = new Date().toISOString();
 
 const versionFileContent = `export const APP_VERSION = '${currentVersion}'
 export const BUILD_DATE = '${buildDate}'
+export const BUILD_TIMESTAMP = '${buildTimestamp}'
 `;
 
 fs.writeFileSync(versionFilePath, versionFileContent);
