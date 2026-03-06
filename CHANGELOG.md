@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [3.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.0.0...v3.0.0) (2026-03-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* **version:** Application version is now 2.0.0.
+
+### Features
+
+* **version:** bump version to 2.0.0 ([491da76](https://github.com/Tenda-POS/tenda-pos-frontend/commit/491da7658ce4231b0a807d5ec3c210ed41b96429))
+
 ## [2.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.1.3...v2.0.0) (2026-03-06)
 
 
