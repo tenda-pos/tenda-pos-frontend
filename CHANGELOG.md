@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.1.3...v2.0.0) (2026-03-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* **storage:** Image storage mechanism is changing from local filesystem paths to S3 keys. Database schema updates and frontend URL resolution logic are required for continued functionality.
+
+docs(memory): document S3 migration planning and context updates
+refactor(auth): enhance logout to handle APP_UPDATE cache clearing
+chore(deps): update vite config for PWA skipWaiting/clientsClaim settings
+
+### Features
+
+* **auth:** add user registration route and service endpoint ([48aa714](https://github.com/Tenda-POS/tenda-pos-frontend/commit/48aa714cacb942ec9c4102e3161f2eea00765596))
+* **auth:** enhance logout mechanism and track reason ([39ba68b](https://github.com/Tenda-POS/tenda-pos-frontend/commit/39ba68b1b46a2beae07a628577d79a07d11dbb7a))
+* **auth:** implement granular cache clearing on logout ([5465cb7](https://github.com/Tenda-POS/tenda-pos-frontend/commit/5465cb70d62e7fcbd01c31753d36db62c1256c7a))
+* **offline:** implement core offline synchronization logic ([9c1df80](https://github.com/Tenda-POS/tenda-pos-frontend/commit/9c1df80ad1ee3545f3a9437975a31be36513c8e2))
+* **pos:** introduce customer selection/creation modal ([4e7ef28](https://github.com/Tenda-POS/tenda-pos-frontend/commit/4e7ef28dc3309fc122da40fb4ebf1031b3993fa3))
+* **profile:** implement marketer application flow ([351f61e](https://github.com/Tenda-POS/tenda-pos-frontend/commit/351f61e8d064300835af14debc2cee48064f5c90))
+* **storage:** initiate AWS S3 private bucket migration planning ([3cfcc80](https://github.com/Tenda-POS/tenda-pos-frontend/commit/3cfcc804be64d86cf20f818264e8fe9cc24f15f4))
+* **sync:** implement offline mode UI and periodic background sync ([040192c](https://github.com/Tenda-POS/tenda-pos-frontend/commit/040192c26149d55b94cc1b077e030c3c81b5bd28))
+* **types:** add quantityType to Product and CreateProductDto ([3d52361](https://github.com/Tenda-POS/tenda-pos-frontend/commit/3d52361b94cd504285d7dbdf4e3aa3314381d73c))
+* **ui:** display marketer program status on profile ([b4d4960](https://github.com/Tenda-POS/tenda-pos-frontend/commit/b4d49606a1f59fcd35e1b17503fcdf55f1752875))
+* **ui:** migrate CustomerSelectionModal to use native <dialog> element ([add5c09](https://github.com/Tenda-POS/tenda-pos-frontend/commit/add5c095a9c32cc8345aad9255c1b02c9462f5d6))
+
+
+### Code Refactoring
+
+* **cashier:** restructure receipt printing logic for clarity ([e1c7ec9](https://github.com/Tenda-POS/tenda-pos-frontend/commit/e1c7ec918a8ef1923abca8583e090bae5ee4d7c7))
+
 ### [1.1.3](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.1.2...v1.1.3) (2026-03-05)
 
 ### [1.1.2](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v1.1.1...v1.1.2) (2026-03-05)
