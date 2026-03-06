@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.0.1](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.0.0...v2.0.1) (2026-03-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* **version:** Application version is now 2.0.0.
+
+### Features
+
+* **reports:** add inventory reports view and routing ([5a7355e](https://github.com/Tenda-POS/tenda-pos-frontend/commit/5a7355ed2a5685e127aa4cd773d0b1205724fecd))
+* **version:** bump application version to 2.0.0 ([d551d10](https://github.com/Tenda-POS/tenda-pos-frontend/commit/d551d106f5368f7bb01cb9fa9ec458386ed5d39a))
+
+
+### Documentation
+
+* **sprints:** update sprint plan README structure and status ([b963ffb](https://github.com/Tenda-POS/tenda-pos-frontend/commit/b963ffbe15d35669cd4abe08bf6d5373521caa05))
+
 ## [2.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v3.0.0...v2.0.0) (2026-03-06)
 
 
