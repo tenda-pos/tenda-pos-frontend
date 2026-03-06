@@ -51,9 +51,17 @@ class ApiService {
   }
 
   private setupInterceptors() {
-    // Request interceptor to add auth token
+    // Request interceptor to add auth token and check network status
     this.api.interceptors.request.use(
       (config: InternalAxiosRequestConfig) => {
+        // Check if offline for non-GET requests
+        if (!navigator.onLine && config.method !== 'get') {
+          const error: any = new Error('Network unavailable. Request will be queued.')
+          error.isOfflineError = true
+          error.config = config
+          throw error
+        }
+
         // Don't add auth header for setup endpoints
         if (config.url?.includes("/setup")) {
           return config;

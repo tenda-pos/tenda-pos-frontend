@@ -11,33 +11,37 @@ import { LogoutReason } from "@/types/logout.types";
 import { authService } from '@/services/auth'
 import { tokenStorage } from '@/services/storage'
 import { clearCache, clearSessionCookies } from "@/utils/cache";
+import { useSyncManager } from "@/composables/useSyncManager";
 import router from '@/router'
 
 export const useAuthStore = defineStore('auth', () => {
+  // Initialize sync manager
+  const { syncAll, clearOfflineData } = useSyncManager();
+
   // State
-  const user = ref<AuthUser | null>(null)
-  const accessToken = ref<string | null>(null)
-  const refreshToken = ref<string | null>(null)
-  const isLoading = ref(false)
-  const error = ref<string | null>(null)
-  const mfaTempToken = ref<string | null>(null)
+  const user = ref<AuthUser | null>(null);
+  const accessToken = ref<string | null>(null);
+  const refreshToken = ref<string | null>(null);
+  const isLoading = ref(false);
+  const error = ref<string | null>(null);
+  const mfaTempToken = ref<string | null>(null);
   const lastLogoutReason = ref<LogoutReason | null>(null);
 
   // Getters
-  const isAuthenticated = computed(() => !!accessToken.value && !!user.value)
-  const isAdmin = computed(() => user.value?.role === 'ADMIN')
-  const isCashier = computed(() => user.value?.role === 'CASHIER')
-  const isShopper = computed(() => user.value?.role === 'SHOPPER')
-  const hasPin = computed(() => (user.value as any)?.pinEnabled ?? false)
-  const hasMfa = computed(() => user.value?.mfaEnabled ?? false)
+  const isAuthenticated = computed(() => !!accessToken.value && !!user.value);
+  const isAdmin = computed(() => user.value?.role === "ADMIN");
+  const isCashier = computed(() => user.value?.role === "CASHIER");
+  const isShopper = computed(() => user.value?.role === "SHOPPER");
+  const hasPin = computed(() => (user.value as any)?.pinEnabled ?? false);
+  const hasMfa = computed(() => user.value?.mfaEnabled ?? false);
 
   // Actions
   const initialize = async () => {
-    const storedToken = tokenStorage.getAccessToken()
-    const storedRefreshToken = tokenStorage.getRefreshToken()
+    const storedToken = tokenStorage.getAccessToken();
+    const storedRefreshToken = tokenStorage.getRefreshToken();
 
     if (storedToken && !tokenStorage.isTokenExpired(storedToken)) {
-      accessToken.value = storedToken
+      accessToken.value = storedToken;
       refreshToken.value = storedRefreshToken;
 
       try {
@@ -50,91 +54,95 @@ export const useAuthStore = defineStore('auth', () => {
         // Don't re-throw - initialization failure is expected for expired tokens
       }
     }
-  }
+  };
 
   const login = async (credentials: LoginCredentials) => {
     try {
-      isLoading.value = true
-      error.value = null
+      isLoading.value = true;
+      error.value = null;
 
-      const response = await authService.login(credentials)
+      const response = await authService.login(credentials);
 
       if (response.requiresMfa) {
         // Store temporary token for MFA verification
-        mfaTempToken.value = response.tempToken ?? null
-        throw new Error('MFA_REQUIRED')
+        mfaTempToken.value = response.tempToken ?? null;
+        throw new Error("MFA_REQUIRED");
       }
 
-      await handleAuthResponse(response)
-      return response
+      await handleAuthResponse(response);
+      return response;
     } catch (err: any) {
       // Extract error message from Axios error or use fallback
-      const errorMessage = err.response?.data?.message || err.message || 'Login failed'
-      error.value = errorMessage
-      throw err
+      const errorMessage =
+        err.response?.data?.message || err.message || "Login failed";
+      error.value = errorMessage;
+      throw err;
     } finally {
-      isLoading.value = false
+      isLoading.value = false;
     }
-  }
+  };
 
   const loginWithPin = async (credentials: LoginWithPinCredentials) => {
     try {
-      isLoading.value = true
-      error.value = null
+      isLoading.value = true;
+      error.value = null;
 
-      const response = await authService.loginWithPin(credentials)
-      await handleAuthResponse(response)
-      return response
+      const response = await authService.loginWithPin(credentials);
+      await handleAuthResponse(response);
+      return response;
     } catch (err: any) {
       // Extract error message from Axios error or use fallback
-      const errorMessage = err.response?.data?.message || err.message || 'PIN login failed'
-      error.value = errorMessage
-      throw err
+      const errorMessage =
+        err.response?.data?.message || err.message || "PIN login failed";
+      error.value = errorMessage;
+      throw err;
     } finally {
-      isLoading.value = false
+      isLoading.value = false;
     }
-  }
+  };
 
   const verifyMfa = async (token: string) => {
     try {
-      isLoading.value = true
-      error.value = null
+      isLoading.value = true;
+      error.value = null;
 
-      const response = await authService.verifyMfaToken(token)
-      mfaTempToken.value = null
+      const response = await authService.verifyMfaToken(token);
+      mfaTempToken.value = null;
       if (response.valid) {
         // If this is a login MFA verification, we need to get the auth response
         // For now, just return the valid status
-        return response
+        return response;
       }
-      return response
+      return response;
     } catch (err: any) {
       // Extract error message from Axios error or use fallback
-      const errorMessage = err.response?.data?.message || err.message || 'MFA verification failed'
-      error.value = errorMessage
-      throw err
+      const errorMessage =
+        err.response?.data?.message || err.message || "MFA verification failed";
+      error.value = errorMessage;
+      throw err;
     } finally {
-      isLoading.value = false
+      isLoading.value = false;
     }
-  }
+  };
 
   const register = async (userData: CreateUserDto) => {
     try {
-      isLoading.value = true
-      error.value = null
+      isLoading.value = true;
+      error.value = null;
 
-      const response = await authService.register(userData)
-      await handleAuthResponse(response)
-      return response
+      const response = await authService.register(userData);
+      await handleAuthResponse(response);
+      return response;
     } catch (err: any) {
       // Extract error message from Axios error or use fallback
-      const errorMessage = err.response?.data?.message || err.message || 'Registration failed'
-      error.value = errorMessage
-      throw err
+      const errorMessage =
+        err.response?.data?.message || err.message || "Registration failed";
+      error.value = errorMessage;
+      throw err;
     } finally {
-      isLoading.value = false
+      isLoading.value = false;
     }
-  }
+  };
 
   const logout = async (reason: LogoutReason = LogoutReason.USER_INITIATED) => {
     try {
@@ -150,80 +158,85 @@ export const useAuthStore = defineStore('auth', () => {
 
   const refreshTokenAction = async () => {
     if (!refreshToken.value) {
-      throw new Error('No refresh token available')
+      throw new Error("No refresh token available");
     }
 
     try {
-      const response = await authService.refreshToken()
-      accessToken.value = response.accessToken
-      tokenStorage.setTokens(response.accessToken, refreshToken.value)
+      const response = await authService.refreshToken();
+      accessToken.value = response.accessToken;
+      tokenStorage.setTokens(response.accessToken, refreshToken.value);
     } catch (err) {
       clearAuth(LogoutReason.SESSION_EXPIRED);
-      throw err
+      throw err;
     }
-  }
+  };
 
   const clearError = () => {
-    error.value = null
-  }
+    error.value = null;
+  };
 
   const fetchUser = async () => {
-    if (!accessToken.value) return
+    if (!accessToken.value) return;
     try {
-      user.value = await authService.getCurrentUser()
+      user.value = await authService.getCurrentUser();
     } catch (err) {
-      console.error('Failed to fetch user:', err)
+      console.error("Failed to fetch user:", err);
     }
-  }
+  };
 
   const enablePin = async (pin: string) => {
     try {
-      await authService.enablePin({ pin })
+      await authService.enablePin({ pin });
       // Update user object to reflect PIN is enabled
       if (user.value) {
-        user.value.pinEnabled = true
+        user.value.pinEnabled = true;
       }
     } catch (err) {
-      console.error('Failed to enable PIN:', err)
-      throw err
+      console.error("Failed to enable PIN:", err);
+      throw err;
     }
-  }
+  };
 
   const disablePin = async (password: string) => {
     try {
-      await authService.disablePin(password)
+      await authService.disablePin(password);
       // Update user object to reflect PIN is disabled
       if (user.value) {
-        user.value.pinEnabled = false
+        user.value.pinEnabled = false;
       }
     } catch (err) {
-      console.error('Failed to disable PIN:', err)
-      throw err
+      console.error("Failed to disable PIN:", err);
+      throw err;
     }
-  }
+  };
 
   const changePin = async (currentPin: string, newPin: string) => {
     try {
-      await authService.changePin({ currentPin, newPin })
+      await authService.changePin({ currentPin, newPin });
       // No need to update user object as PIN remains enabled
     } catch (err) {
-      console.error('Failed to change PIN:', err)
-      throw err
+      console.error("Failed to change PIN:", err);
+      throw err;
     }
-  }
+  };
 
   // Private helper methods
   const handleAuthResponse = async (response: AuthResponse) => {
     user.value = response.user;
-    accessToken.value = response.accessToken
+    accessToken.value = response.accessToken;
     refreshToken.value = response.refreshToken;
 
     tokenStorage.setTokens(response.accessToken, response.refreshToken);
 
+    // Trigger offline data sync in background
+    syncAll().catch((err) => {
+      console.warn("Background sync failed:", err);
+    });
+
     // Redirect based on role
-    const redirectPath = getDashboardPathForRole(response.user.role)
-    await router.push(redirectPath)
-  }
+    const redirectPath = getDashboardPathForRole(response.user.role);
+    await router.push(redirectPath);
+  };
 
   const clearAuth = (reason: LogoutReason = LogoutReason.USER_INITIATED) => {
     // Track logout reason
@@ -242,20 +255,25 @@ export const useAuthStore = defineStore('auth', () => {
 
     // Clear session cookies
     clearSessionCookies();
+
+    // Clear offline data on logout
+    clearOfflineData().catch((err) => {
+      console.warn("Failed to clear offline data:", err);
+    });
   };
 
-  const getDashboardPathForRole = (role: AuthUser['role']): string => {
+  const getDashboardPathForRole = (role: AuthUser["role"]): string => {
     switch (role) {
-      case 'ADMIN':
-        return '/admin/dashboard'
-      case 'CASHIER':
-        return '/cashier/dashboard'
-      case 'SHOPPER':
-        return '/shopper/dashboard'
+      case "ADMIN":
+        return "/admin/dashboard";
+      case "CASHIER":
+        return "/cashier/dashboard";
+      case "SHOPPER":
+        return "/shopper/dashboard";
       default:
-        return '/dashboard'
+        return "/dashboard";
     }
-  }
+  };
 
   return {
     // State

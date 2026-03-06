@@ -1,5 +1,21 @@
 # Tenda POS Changelog
 
+## [Unreleased] - 2026-03-06
+
+### Planning - AWS S3 Storage Migration
+- **Architecture Decision**: Migrate image storage to AWS S3 private bucket
+- **Motivation**: Eliminate mixed content warnings in production (HTTP images on HTTPS pages)
+- **Strategy**: Backend-mediated uploads with presigned URLs for secure access
+- **Tasks Defined**: TASK-200 to TASK-224 (25 tasks across 5 phases)
+- **Implementation Phases**:
+  1. Backend S3 Integration (TASK-200 to TASK-208)
+  2. Database Migration (TASK-209 to TASK-210)
+  3. Frontend Updates (TASK-211 to TASK-214)
+  4. Security & Operations (TASK-215 to TASK-219)
+  5. Testing & Deployment (TASK-220 to TASK-224)
+- **Status**: Planning complete, awaiting approval to implement
+- **Documentation**: See `sessions/2026-03-06-s3-storage-migration.md`
+
 ## [2.4.2] - 2026-03-01
 
 ### Added - UI/UX Enhancements

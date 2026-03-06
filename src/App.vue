@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, onUnmounted } from 'vue'
 import { RouterView } from 'vue-router'
 import PWAUpdatePrompt from '@/components/PWAUpdatePrompt.vue'
 import AppUpdateNotification from '@/components/AppUpdateNotification.vue'
 import FullPageLoader from '@/components/FullPageLoader.vue'
+import OfflineModeIndicator from '@/components/OfflineModeIndicator.vue'
 import { useFullPageLoader } from '@/composables/useFullPageLoader'
 import { useVersionCheck } from '@/composables/useVersionCheck'
+import { useSyncManager } from '@/composables/useSyncManager'
 import { useBusinessSettingsStore } from '@/stores/businessSettings'
 import { useAuthStore } from '@/stores/auth'
 
 const { isLoading, loadingMessage } = useFullPageLoader()
 const businessSettingsStore = useBusinessSettingsStore()
 const authStore = useAuthStore()
+const { startPeriodicSync, stopPeriodicSync } = useSyncManager()
 
 // Version checking
 const { updateAvailable, serverVersion, clientVersion } = useVersionCheck()
@@ -37,7 +40,17 @@ onMounted(() => {
   // Check for updates when authenticated
   if (authStore.isAuthenticated) {
     checkForUpdates()
+    // Start periodic sync for authenticated users
+    startPeriodicSync()
   }
+  
+  // Set up update check interval
+  const interval = setInterval(unwatchUpdate, 5000)
+  return () => clearInterval(interval)
+})
+
+onUnmounted(() => {
+  stopPeriodicSync()
 })
 
 // Watch for update availability
@@ -47,12 +60,6 @@ const unwatchUpdate = () => {
   }
 }
 
-// Set up watcher
-onMounted(() => {
-  const interval = setInterval(unwatchUpdate, 5000)
-  return () => clearInterval(interval)
-})
-
 const dismissUpdateNotification = () => {
   if (allowDismissUpdate.value) {
     showUpdateNotification.value = false
@@ -61,6 +68,7 @@ const dismissUpdateNotification = () => {
 </script>
 
 <template>
+  <OfflineModeIndicator />
   <RouterView />
   <PWAUpdatePrompt />
   <AppUpdateNotification

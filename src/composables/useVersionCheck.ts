@@ -1,29 +1,49 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { apiService } from "@/services/api";
-import { APP_VERSION } from "@/constants/version";
+import { APP_VERSION, BUILD_TIMESTAMP } from "@/constants/version";
 
 interface VersionResponse {
   version: string;
   name: string;
   description: string;
+  deployedAt: string;
+  buildHash: string;
 }
 
 export function useVersionCheck() {
   const updateAvailable = ref(false);
   const serverVersion = ref<string | null>(null);
   const clientVersion = ref(APP_VERSION);
+  const serverDeployedAt = ref<string | null>(null);
+  const clientBuildTime = ref(BUILD_TIMESTAMP);
   let checkInterval: ReturnType<typeof setInterval> | null = null;
 
   const checkVersion = async () => {
     try {
       const response = await apiService.get<VersionResponse>("/version");
       serverVersion.value = response.version;
+      serverDeployedAt.value = response.deployedAt;
 
-      // Compare versions - if server version is different from client, update is available
-      if (serverVersion.value && serverVersion.value !== clientVersion.value) {
-        updateAvailable.value = true;
-        return true;
+      // Compare deployment timestamps - if backend was deployed AFTER frontend build, update is available
+      if (serverDeployedAt.value && clientBuildTime.value) {
+        const serverTime = new Date(serverDeployedAt.value).getTime();
+        const clientTime = new Date(clientBuildTime.value).getTime();
+
+        // Grace period: 5 minutes to account for deployment timing differences
+        const GRACE_PERIOD_MS = 5 * 60 * 1000; // 5 minutes
+        const timeDiff = serverTime - clientTime;
+
+        // Only show update if backend is significantly newer (beyond grace period)
+        if (timeDiff > GRACE_PERIOD_MS) {
+          updateAvailable.value = true;
+          console.log(
+            `Update available: Backend deployed at ${serverDeployedAt.value}, Frontend built at ${clientBuildTime.value}`,
+          );
+          return true;
+        }
       }
+
+      updateAvailable.value = false;
       return false;
     } catch (error) {
       console.error("Failed to check version:", error);

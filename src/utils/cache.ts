@@ -29,23 +29,29 @@ export function clearCache(reason: LogoutReason): void {
   switch (reason) {
     case LogoutReason.USER_INITIATED:
       // User explicitly logged out - clear everything
-      clearAllCache()
-      break
-      
+      clearAllCache();
+      break;
+
     case LogoutReason.SESSION_EXPIRED:
       // Session expired - preserve cart and preferences
-      clearCacheExcept(PRESERVE_ON_SESSION_EXPIRY)
-      break
-      
+      clearCacheExcept(PRESERVE_ON_SESSION_EXPIRY);
+      break;
+
     case LogoutReason.FORCED:
     case LogoutReason.TOKEN_INVALID:
       // Security-related logout - clear everything
-      clearAllCache()
-      break
-      
+      clearAllCache();
+      break;
+
+    case LogoutReason.APP_UPDATE:
+      // App version changed - clear everything to prevent stale data issues
+      clearAllCache();
+      console.log("[Cache] All cache cleared due to app update");
+      break;
+
     default:
       // Unknown reason - clear everything to be safe
-      clearAllCache()
+      clearAllCache();
   }
 }
 

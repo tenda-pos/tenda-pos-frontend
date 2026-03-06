@@ -59,6 +59,13 @@
 
 ## Current Focus
 
+- **AWS S3 Private Bucket Migration** 🔄 IN PLANNING
+  - 📋 Planning complete (see sessions/2026-03-06-s3-storage-migration.md)
+  - 🎯 Goal: Eliminate mixed content warnings by migrating images to S3
+  - 🔐 Strategy: Private bucket with presigned URLs
+  - 📦 Tasks: TASK-200 to TASK-224 (25 tasks total)
+  - ⏳ Status: Awaiting approval to proceed with implementation
+  
 - **Phase 3.5: Storefront & Marketer System** ✅ COMPLETED
   - ✅ Public storefront page (POS UI clone for shoppers)
   - ✅ Guest checkout with delivery options
@@ -72,8 +79,6 @@
   - ✅ Bank details configuration and display
   - ✅ Performance optimizations (TASK-074)
   - ✅ Security audit and fixes (TASK-075)
-- Apply and verify product image schema migration in local/staging DBs
-- POS settings expansion (deferred)
 
 ## Blockers
 
