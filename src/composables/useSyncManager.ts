@@ -100,6 +100,12 @@ async function getSyncMetadata(key: string): Promise<SyncMetadata | undefined> {
 export function useSyncManager() {
   const { isOnline, wasOffline, resetWasOffline } = useNetworkStatus();
 
+  // Periodic sync interval (default 5 minutes)
+  const syncInterval = ref(
+    Number(import.meta.env.VITE_SYNC_INTERVAL) || 300000,
+  );
+  let syncIntervalId: number | null = null;
+
   // Auto-sync on network reconnection
   watch(isOnline, (online) => {
     if (online && wasOffline.value && !isSyncing.value) {
@@ -114,6 +120,28 @@ export function useSyncManager() {
         });
     }
   });
+
+  // Start periodic background sync
+  const startPeriodicSync = () => {
+    if (syncIntervalId) return;
+
+    syncIntervalId = globalThis.setInterval(() => {
+      if (isOnline.value && !isSyncing.value) {
+        console.log("[Sync] Running periodic background sync");
+        syncAll().catch((err) => {
+          console.error("[Sync] Periodic sync failed:", err);
+        });
+      }
+    }, syncInterval.value) as unknown as number;
+  };
+
+  // Stop periodic background sync
+  const stopPeriodicSync = () => {
+    if (syncIntervalId) {
+      globalThis.clearInterval(syncIntervalId);
+      syncIntervalId = null;
+    }
+  };
 
   const syncProducts = async (options: SyncOptions = {}) => {
     try {
@@ -131,10 +159,20 @@ export function useSyncManager() {
       const syncedAt = Date.now();
 
       for (let i = 0; i < products.length; i++) {
-        await store.put({
-          ...products[i],
-          syncedAt,
-        });
+        const serverProduct = products[i];
+        const localProduct = await store.get(serverProduct.id);
+
+        // Conflict resolution: Server wins if newer or no local version
+        if (
+          !localProduct ||
+          !localProduct.updatedAt ||
+          new Date(serverProduct.updatedAt) >= new Date(localProduct.updatedAt)
+        ) {
+          await store.put({
+            ...serverProduct,
+            syncedAt,
+          });
+        }
 
         if (options.onProgress) {
           options.onProgress(((i + 1) / products.length) * 100);
@@ -352,6 +390,7 @@ export function useSyncManager() {
     lastSyncTime: computed(() => lastSyncTime.value),
     syncError: computed(() => syncError.value),
     syncProgress: computed(() => syncProgress.value),
+    syncInterval: computed(() => syncInterval.value),
     isOnline,
 
     // Methods
@@ -362,6 +401,8 @@ export function useSyncManager() {
     syncAll,
     getLastSyncTime,
     clearOfflineData,
+    startPeriodicSync,
+    stopPeriodicSync,
     getDB,
   };
 }
