@@ -1,11 +1,11 @@
 <template>
-  <div v-if="show" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-      <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" @click="closeModal"></div>
-
-      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-
-      <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+  <dialog
+    ref="dialogRef"
+    class="rounded-lg shadow-xl backdrop:bg-gray-500 backdrop:bg-opacity-75 p-0 max-w-lg w-full"
+    aria-labelledby="modal-title"
+    @click.self="closeModal"
+  >
+    <div class="bg-white rounded-lg overflow-hidden">
         <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-medium text-gray-900" id="modal-title">
@@ -91,8 +91,9 @@
           <form v-else @submit.prevent="createCustomer" class="space-y-4">
             <div class="grid grid-cols-2 gap-4">
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">First Name *</label>
+                <label for="firstName" class="block text-sm font-medium text-gray-700 mb-1">First Name *</label>
                 <input
+                  id="firstName"
                   v-model="newCustomer.firstName"
                   type="text"
                   required
@@ -100,8 +101,9 @@
                 />
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Last Name *</label>
+                <label for="lastName" class="block text-sm font-medium text-gray-700 mb-1">Last Name *</label>
                 <input
+                  id="lastName"
                   v-model="newCustomer.lastName"
                   type="text"
                   required
@@ -111,8 +113,9 @@
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+              <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
               <input
+                id="email"
                 v-model="newCustomer.email"
                 type="email"
                 required
@@ -121,8 +124,9 @@
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+              <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
               <input
+                id="phone"
                 v-model="newCustomer.phone"
                 type="tel"
                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -130,8 +134,9 @@
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">TIN (Tax ID)</label>
+              <label for="tin" class="block text-sm font-medium text-gray-700 mb-1">TIN (Tax ID)</label>
               <input
+                id="tin"
                 v-model="newCustomer.tin"
                 type="text"
                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
@@ -161,9 +166,8 @@
             </div>
           </form>
         </div>
-      </div>
     </div>
-  </div>
+  </dialog>
 </template>
 
 <script setup lang="ts">
@@ -190,6 +194,7 @@ const emit = defineEmits<{
   select: [customer: Customer]
 }>()
 
+const dialogRef = ref<HTMLDialogElement | null>(null)
 const mode = ref<'search' | 'create'>('search')
 const searchQuery = ref('')
 const searchResults = ref<Customer[]>([])
@@ -217,7 +222,7 @@ const debouncedSearch = () => {
 
     searching.value = true
     try {
-      const response = await apiService.get('/users/search', {
+      const response = await apiService.get<Customer[]>('/users/search', {
         params: {
           q: searchQuery.value,
           role: 'SHOPPER',
@@ -244,7 +249,7 @@ const createCustomer = async () => {
   creating.value = true
 
   try {
-    const response = await apiService.post('/users/create-customer', newCustomer.value)
+    const response = await apiService.post<Customer>('/users/create-customer', newCustomer.value)
     emit('select', response)
     closeModal()
     resetForm()
@@ -256,6 +261,7 @@ const createCustomer = async () => {
 }
 
 const closeModal = () => {
+  dialogRef.value?.close()
   emit('close')
   resetForm()
 }
@@ -275,7 +281,10 @@ const resetForm = () => {
 }
 
 watch(() => props.show, (newVal) => {
-  if (!newVal) {
+  if (newVal) {
+    dialogRef.value?.showModal()
+  } else {
+    dialogRef.value?.close()
     resetForm()
   }
 })
