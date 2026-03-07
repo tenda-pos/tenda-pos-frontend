@@ -5,7 +5,7 @@
 ## Active Work
 - **Focus**: UI/UX enhancements complete - Password reset, session management, dark mode (March 1, 2026)
 - **Status**: Production-ready system with full VAT implementation and enhanced UX
-- **Version**: 2.4.2
+- **Version**: Backend v2.8.0, Frontend v2.6.0 (managed via standard-version)
 - **Next**: Production deployment, performance testing, or additional optional features
 
 ## Current Status

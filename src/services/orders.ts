@@ -15,9 +15,9 @@ export interface OrderItem {
 }
 
 export interface CreateOrderResult {
-  queued: boolean
-  order?: Order
-  queueId?: string
+  queued: boolean;
+  order?: Order;
+  queueId?: number;
 }
 
 export interface Order {
@@ -143,7 +143,7 @@ export class OrdersService {
 
     for (const record of queued) {
       try {
-        await this.createOrder(record.payload)
+        await this.createOrder(record.orderData);
         await offlineOrdersStore.remove(record.id)
         synced++
       } catch (error) {
