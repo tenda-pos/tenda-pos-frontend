@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.6.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.5.0...v2.6.0) (2026-03-07)
+
+
+### Features
+
+* **orders:** enhance stats calculation and date handling in Orders view ([5069a43](https://github.com/Tenda-POS/tenda-pos-frontend/commit/5069a434a1765abb312e4e31aa5f3233795655b6))
+* **storefront:** initialize cart on layout mount ([750593d](https://github.com/Tenda-POS/tenda-pos-frontend/commit/750593db2ef19705fe4a8137c596c6e30be3ce72))
+
+
+### Code Refactoring
+
+* **assets:** Improve image loading resilience and placeholder handling ([0c7a798](https://github.com/Tenda-POS/tenda-pos-frontend/commit/0c7a7983cb941f3ee0d6243db7098a5dcd27fe15))
+* **storefront:** centralize logo routing logic and remove guest checkout modal ([bb80670](https://github.com/Tenda-POS/tenda-pos-frontend/commit/bb8067007beb391cedfb78497607f3b1e6f263c0))
+* **ui:** Consolidate and reorganize storefront layout components ([69d4678](https://github.com/Tenda-POS/tenda-pos-frontend/commit/69d46786a46753a034e2516a61514d4c4c446220))
+
 ## [2.5.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.4.0...v2.5.0) (2026-03-07)
 
 
