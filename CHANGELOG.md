@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.3.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.2.3...v2.3.0) (2026-03-07)
+
+
+### Features
+
+* **settings:** implement business placeholder upload endpoint ([7c95063](https://github.com/Tenda-POS/tenda-pos-frontend/commit/7c950634f55a1951956fee53071a60a87a0cd149))
+* **settings:** implement configurable default product placeholder image ([892609c](https://github.com/Tenda-POS/tenda-pos-frontend/commit/892609ce9be0b8d35bf307a098068ea1237a7a32))
+
+
+### Bug Fixes
+
+* **ui:** correct product lightbox image clipping and filtering ([161f98b](https://github.com/Tenda-POS/tenda-pos-frontend/commit/161f98bfda59f377fce0343374cfa3198f6e6ecc))
+
+
+### Code Refactoring
+
+* **pwa:** remove deprecated update notification logic and implement hard refresh on update ([abed007](https://github.com/Tenda-POS/tenda-pos-frontend/commit/abed00703971486f762e6a06f812e874e1c7c714))
+* **settings:** normalize image URLs in settings views ([6fc5ce0](https://github.com/Tenda-POS/tenda-pos-frontend/commit/6fc5ce04a58332bde5cea35ff447693c150a836e))
+* **sync:** improve queued order retry logging and IDB update logic ([906b333](https://github.com/Tenda-POS/tenda-pos-frontend/commit/906b333dba96b3785f6b0857e8b7786d40390379))
+* **sync:** simplify optional progress callback handling ([4ca5d65](https://github.com/Tenda-POS/tenda-pos-frontend/commit/4ca5d655a9ad28327a7ab21b54e10dc2691d740e))
+* **ui:** decouple offline indicator visibility from network status ([9569d3a](https://github.com/Tenda-POS/tenda-pos-frontend/commit/9569d3aaf42bae99aba92456e7c95c2c4d9aa8d2))
+* **ui:** remove unnecessary hover opacity transition on price edit button ([ba40139](https://github.com/Tenda-POS/tenda-pos-frontend/commit/ba40139f6abe50370cdc8d0eb360aca28a2939ec))
+* **version:** switch version check logic from timestamp to semantic versioning ([0252c6b](https://github.com/Tenda-POS/tenda-pos-frontend/commit/0252c6b5f6e164cb8cf0b186fc09ff73c32c1a2e))
+
 ### [2.2.3](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.2.2...v2.2.3) (2026-03-07)
 
 
