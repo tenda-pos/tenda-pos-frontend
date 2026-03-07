@@ -18,3 +18,10 @@
   - [x] On click: clear cookies, local/session storage, caches, service workers, logout, hard reload
   - [x] Remove root-level blocking update modal wiring from `App.vue`
   - [x] Validate frontend build
+
+## Sprint: POS UI Polish
+
+- [x] Fix product lightbox image cutoff in POS
+  - [x] Replace overflow-based container with centered viewport container
+  - [x] Use `object-contain` with bounded dimensions to avoid clipping
+  - [x] Validate frontend build

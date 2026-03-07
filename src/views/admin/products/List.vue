@@ -613,7 +613,8 @@ const fetchProducts = async () => {
     loading.value = true
     const query: any = {
       page: currentPage.value,
-      limit: limit.value
+      limit: limit.value,
+      isActive: true,
     }
     
     if (searchQuery.value) query.search = searchQuery.value
