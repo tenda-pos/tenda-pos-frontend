@@ -238,10 +238,24 @@ const placeholderPreview = ref<string | null>(null)
 const uploadingPlaceholder = ref(false)
 const placeholderInput = ref<HTMLInputElement | null>(null)
 
+const normalizeImageUrl = (url: string | null | undefined): string | null => {
+  if (!url) return null
+
+  try {
+    const parsed = new URL(url)
+    parsed.search = ''
+    parsed.hash = ''
+    return parsed.toString()
+  } catch {
+    return url
+  }
+}
+
 const loadSettings = async () => {
   try {
     const response = await apiService.get<typeof form.value>('/settings/business')
     Object.assign(form.value, response)
+    form.value.defaultProductPlaceholderUrl = normalizeImageUrl(form.value.defaultProductPlaceholderUrl)
     placeholderPreview.value = form.value.defaultProductPlaceholderUrl
   } catch (error: any) {
     errorMessage.value = error.response?.data?.message || 'Failed to load settings'
@@ -263,8 +277,9 @@ const handlePlaceholderSelect = async (event: Event) => {
   try {
     uploadingPlaceholder.value = true
     const result = await settingsService.uploadSingleImage(file)
-    form.value.defaultProductPlaceholderUrl = result.url
-    placeholderPreview.value = result.url
+    const normalizedUrl = normalizeImageUrl(result.url)
+    form.value.defaultProductPlaceholderUrl = normalizedUrl
+    placeholderPreview.value = normalizedUrl
   } catch (error: any) {
     errorMessage.value = error.response?.data?.message || error?.message || 'Failed to upload placeholder image'
     placeholderPreview.value = form.value.defaultProductPlaceholderUrl

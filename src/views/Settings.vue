@@ -668,6 +668,19 @@ const unsavedChanges = ref<Record<string, boolean>>({})
 const saving = ref(false)
 const showSuccess = ref(false)
 
+const normalizeImageUrl = (url: string | null | undefined): string | null => {
+  if (!url) return null
+
+  try {
+    const parsed = new URL(url)
+    parsed.search = ''
+    parsed.hash = ''
+    return parsed.toString()
+  } catch {
+    return url
+  }
+}
+
 // Currency state
 const currencySettings = ref<CurrencySettings>({ activeCurrency: 'USD' })
 const activeCurrency = ref<Currency | null>(null)
@@ -846,9 +859,8 @@ const discardTabChanges = (tabKey: string) => {
     businessForm.value = {
       name: businessSettings.value.name,
       address: businessSettings.value.address || '',
-      logoUrl: businessSettings.value.logoUrl ?? null,
-      defaultProductPlaceholderUrl:
-        businessSettings.value.defaultProductPlaceholderUrl ?? null,
+      logoUrl: normalizeImageUrl(businessSettings.value.logoUrl),
+      defaultProductPlaceholderUrl: normalizeImageUrl(businessSettings.value.defaultProductPlaceholderUrl),
       phone: businessSettings.value.phone || '',
       email: businessSettings.value.email || '',
       taxId: businessSettings.value.taxId || '',
@@ -887,9 +899,8 @@ const loadBusinessSettings = async () => {
     businessForm.value = {
       name: businessSettings.value.name,
       address: businessSettings.value.address || '',
-      logoUrl: businessSettings.value.logoUrl ?? null,
-      defaultProductPlaceholderUrl:
-        businessSettings.value.defaultProductPlaceholderUrl ?? null,
+      logoUrl: normalizeImageUrl(businessSettings.value.logoUrl),
+      defaultProductPlaceholderUrl: normalizeImageUrl(businessSettings.value.defaultProductPlaceholderUrl),
       phone: businessSettings.value.phone || '',
       email: businessSettings.value.email || '',
       taxId: businessSettings.value.taxId || '',
@@ -925,9 +936,10 @@ const handleLogoSelect = async (event: Event) => {
   try {
     uploadingLogo.value = true
     const result = await settingsService.uploadBusinessLogo(file)
-    businessForm.value.logoUrl = result.url
+    const normalizedLogoUrl = normalizeImageUrl(result.url)
+    businessForm.value.logoUrl = normalizedLogoUrl
     // Update preview to show the uploaded URL
-    logoPreview.value = result.url
+    logoPreview.value = normalizedLogoUrl
     markTabAsDirty('business')
   } catch (error: any) {
     alert(error?.response?.data?.message || 'Failed to upload logo')
@@ -952,8 +964,9 @@ const handlePlaceholderSelect = async (event: Event) => {
   try {
     uploadingPlaceholder.value = true
     const result = await settingsService.uploadSingleImage(file)
-    businessForm.value.defaultProductPlaceholderUrl = result.url
-    placeholderPreview.value = result.url
+    const normalizedPlaceholderUrl = normalizeImageUrl(result.url)
+    businessForm.value.defaultProductPlaceholderUrl = normalizedPlaceholderUrl
+    placeholderPreview.value = normalizedPlaceholderUrl
     markTabAsDirty('business')
   } catch (error: any) {
     alert(error?.response?.data?.message || error?.message || 'Failed to upload placeholder image')
