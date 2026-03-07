@@ -111,12 +111,12 @@
 
 | Task ID  | Description                                                 | Priority | Status         |
 | -------- | ----------------------------------------------------------- | -------- | -------------- |
-| TASK-175 | Add user filter to sales report                             | Medium   | 🔴 Not Started |
-| TASK-176 | User search/selector in sales report                        | Medium   | 🔴 Not Started |
-| TASK-177 | Backend endpoint: Sales by user ID                          | Medium   | 🔴 Not Started |
-| TASK-178 | Display user-specific KPIs                                  | Medium   | 🔴 Not Started |
-| TASK-179 | User performance metrics (orders, revenue, avg order value) | Medium   | 🔴 Not Started |
-| TASK-180 | Export user report to CSV/PDF                               | Medium   | 🔴 Not Started |
+| TASK-175 | Add user filter to sales report                             | Medium   | ✅ Completed |
+| TASK-176 | User search/selector in sales report                        | Medium   | ✅ Completed |
+| TASK-177 | Backend endpoint: Sales by user ID                          | Medium   | ✅ Completed |
+| TASK-178 | Display user-specific KPIs                                  | Medium   | ✅ Completed |
+| TASK-179 | User performance metrics (orders, revenue, avg order value) | Medium   | ✅ Completed |
+| TASK-180 | Export user report to CSV/PDF                               | Medium   | ✅ Completed |
 | TASK-182 | POS mobile improvements (partial)                           | Medium   | ✅ Completed |
 | TASK-181 | Audit all pages for mobile responsiveness                   | Medium   | 🔴 Not Started |
 | TASK-183 | Fix product list for mobile (card view)                     | Medium   | 🔴 Not Started |
@@ -159,12 +159,12 @@
 
 | Task ID | Description | Priority | Status |
 | --- | --- | --- | --- |
-| TASK-210 | Add theme customization settings (button color, menu highlight color) | High | 🔴 Not Started |
-| TASK-211 | Add light/dark mode selection in settings with persisted preference | High | 🔴 Not Started |
-| TASK-212 | Add receipt design selector in settings (3 templates) | High | 🔴 Not Started |
-| TASK-213 | Implement receipt number prefix input in settings | High | 🔴 Not Started |
-| TASK-214 | Update receipt label from "Served by" to "Salesperson" across templates | Medium | 🔴 Not Started |
-| TASK-215 | Create and wire 3 receipt design templates for printing/display | High | 🔴 Not Started |
+| TASK-210 | Add theme customization settings (button color, menu highlight color) | High | ✅ Completed |
+| TASK-211 | Add light/dark mode selection in settings with persisted preference | High | ✅ Completed |
+| TASK-212 | Add receipt design selector in settings (3 templates) | High | ✅ Completed |
+| TASK-213 | Implement receipt number prefix input in settings | High | ✅ Completed |
+| TASK-214 | Update receipt label from "Served by" to "Salesperson" across templates | Medium | ✅ Completed |
+| TASK-215 | Create and wire 3 receipt design templates for printing/display | High | ✅ Completed |
 
 ---
 
@@ -179,11 +179,11 @@
 | Sprint 5  |           6 |         6 |           0 |           0 |
 | Sprint 6  |          11 |         11 |           0 |           0 |
 | Sprint 7  |           9 |         9 |           0 |           0 |
-| Sprint 8  |          14 |         1 |           0 |          13 |
+| Sprint 8  |          14 |        14 |           0 |           0 |
 | Sprint 9  |           6 |         6 |           0 |           0 |
 | Sprint 10 |           4 |         4 |           0 |           0 |
-| Sprint 11 |           6 |         0 |           0 |           6 |
-| **Total** |      **69** |    **52** |       **0** |      **17** |
+| Sprint 11 |           6 |         6 |           0 |           0 |
+| **Total** |      **69** |    **64** |       **0** |       **5** |
 
 ---
 

@@ -103,82 +103,91 @@ export interface PaginatedOrders {
 
 export class OrdersService {
   async getOrders(params?: OrderQuery): Promise<PaginatedOrders> {
-    return apiService.get('/orders', { params })
+    return apiService.get("/orders", { params });
   }
 
   async getOrder(id: string): Promise<Order> {
-    return apiService.get(`/orders/${id}`)
+    return apiService.get(`/orders/${id}`);
   }
 
   async createOrder(data: CreateOrderDto): Promise<Order> {
-    return apiService.post('/orders', data)
+    return apiService.post("/orders", data);
   }
 
-  async createOrderWithOfflineFallback(data: CreateOrderDto): Promise<CreateOrderResult> {
-    const shouldQueue = !navigator.onLine
+  async createOrderWithOfflineFallback(
+    data: CreateOrderDto,
+  ): Promise<CreateOrderResult> {
+    const shouldQueue = !navigator.onLine;
 
     if (shouldQueue) {
-      const record = await offlineOrdersStore.enqueue(data)
-      return { queued: true, queueId: record.id }
+      const record = await offlineOrdersStore.enqueue(data);
+      return { queued: true, queueId: record.id };
     }
 
     try {
-      const order = await this.createOrder(data)
-      return { queued: false, order }
+      const order = await this.createOrder(data);
+      return { queued: false, order };
     } catch (error) {
-      const record = await offlineOrdersStore.enqueue(data)
-      console.warn('Order queued for sync due to network/server issue', error)
-      return { queued: true, queueId: record.id }
+      const record = await offlineOrdersStore.enqueue(data);
+      console.warn("Order queued for sync due to network/server issue", error);
+      return { queued: true, queueId: record.id };
     }
   }
 
   async syncQueuedOrders(): Promise<{ synced: number; failed: number }> {
     if (!navigator.onLine) {
-      return { synced: 0, failed: 0 }
+      return { synced: 0, failed: 0 };
     }
 
-    const queued = await offlineOrdersStore.list()
-    let synced = 0
-    let failed = 0
+    const queued = await offlineOrdersStore.list();
+    let synced = 0;
+    let failed = 0;
 
     for (const record of queued) {
       try {
         await this.createOrder(record.orderData);
-        await offlineOrdersStore.remove(record.id)
-        synced++
+        await offlineOrdersStore.remove(record.id);
+        synced++;
       } catch (error) {
-        failed++
+        failed++;
         await offlineOrdersStore.markFailure(
           record.id,
-          error instanceof Error ? error.message : 'Failed to sync queued order',
-        )
+          error instanceof Error
+            ? error.message
+            : "Failed to sync queued order",
+        );
       }
     }
 
-    return { synced, failed }
+    return { synced, failed };
   }
 
   async confirmOrder(id: string): Promise<Order> {
-    return apiService.post(`/orders/${id}/confirm`)
+    return apiService.post(`/orders/${id}/confirm`);
   }
 
   async completeOrder(id: string): Promise<Order> {
-    return apiService.post(`/orders/${id}/complete`)
+    return apiService.post(`/orders/${id}/complete`);
   }
 
   async cancelOrder(id: string): Promise<Order> {
-    return apiService.post(`/orders/${id}/cancel`)
+    return apiService.post(`/orders/${id}/cancel`);
   }
 
   async refundOrder(id: string, reason?: string): Promise<Order> {
-    return apiService.post(`/orders/${id}/refund`, { reason })
+    return apiService.post(`/orders/${id}/refund`, { reason });
   }
 
-  async getOrderStats(dateFrom?: string, dateTo?: string): Promise<OrderStats> {
-    const params: Record<string, string> = {}
-    if (dateFrom) params.dateFrom = dateFrom
-    if (dateTo) params.dateTo = dateTo
-    return apiService.get('/orders/stats', { params })
+  async getOrderStats(
+    dateFrom?: string,
+    dateTo?: string,
+    userId?: string,
+  ): Promise<OrderStats> {
+    const params: Record<string, string> = {};
+    if (dateFrom) params.dateFrom = dateFrom;
+    if (dateTo) params.dateTo = dateTo;
+    if (userId) params.userId = userId;
+    return apiService.get("/orders/stats", { params });
   }
 }
 

@@ -12,6 +12,13 @@ export interface BusinessSettings {
   vatPercentage: number;
   receiptPaperSize?: string;
   markupCalculationMode?: string;
+  // Theme settings
+  themeMode?: "light" | "dark" | "system";
+  primaryColor?: string;
+  accentColor?: string;
+  // Receipt settings
+  receiptDesign?: "modern" | "classic" | "minimal";
+  receiptNumberPrefix?: string;
 }
 
 export interface UpdateBusinessSettingsDto {
@@ -26,6 +33,13 @@ export interface UpdateBusinessSettingsDto {
   vatPercentage?: number;
   receiptPaperSize?: string;
   markupCalculationMode?: string;
+  // Theme settings
+  themeMode?: "light" | "dark" | "system";
+  primaryColor?: string;
+  accentColor?: string;
+  // Receipt settings
+  receiptDesign?: "modern" | "classic" | "minimal";
+  receiptNumberPrefix?: string;
 }
 
 export class SettingsService {
