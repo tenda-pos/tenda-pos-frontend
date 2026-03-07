@@ -29,7 +29,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <OfflineModeIndicator />
+  <OfflineModeIndicator :show-status-dot="false" :show-status-banner="true" />
   <RouterView />
   <PWAUpdatePrompt />
   <FullPageLoader v-if="isLoading" :message="loadingMessage" />

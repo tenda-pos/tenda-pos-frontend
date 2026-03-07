@@ -164,8 +164,7 @@ export function useSyncManager() {
 
         // Conflict resolution: Server wins if newer or no local version
         if (
-          !localProduct ||
-          !localProduct.updatedAt ||
+          !localProduct?.updatedAt ||
           new Date(serverProduct.updatedAt) >= new Date(localProduct.updatedAt)
         ) {
           await store.put({
@@ -174,9 +173,7 @@ export function useSyncManager() {
           });
         }
 
-        if (options.onProgress) {
-          options.onProgress(((i + 1) / products.length) * 100);
-        }
+        options.onProgress?.(((i + 1) / products.length) * 100);
       }
 
       await tx.done;
@@ -208,9 +205,7 @@ export function useSyncManager() {
           syncedAt,
         });
 
-        if (options.onProgress) {
-          options.onProgress(((i + 1) / categories.length) * 100);
-        }
+        options.onProgress?.(((i + 1) / categories.length) * 100);
       }
 
       await tx.done;
@@ -263,9 +258,7 @@ export function useSyncManager() {
       for (let i = 0; i < settings.length; i++) {
         await store.put(settings[i]);
 
-        if (options.onProgress) {
-          options.onProgress(((i + 1) / settings.length) * 100);
-        }
+        options.onProgress?.(((i + 1) / settings.length) * 100);
       }
 
       await tx.done;
@@ -302,9 +295,7 @@ export function useSyncManager() {
             const taskProgress = progress / tasks.length;
             syncProgress.value = baseProgress + taskProgress;
 
-            if (options.onProgress) {
-              options.onProgress(syncProgress.value);
-            }
+            options.onProgress?.(syncProgress.value);
           },
         });
       }
@@ -339,7 +330,6 @@ export function useSyncManager() {
       }
 
       let successCount = 0;
-      const failedOrders = [];
 
       for (const order of orders) {
         try {
@@ -350,8 +340,17 @@ export function useSyncManager() {
           order.syncAttempts = (order.syncAttempts || 0) + 1;
           order.lastSyncAttempt = Date.now();
 
+          console.warn("[Sync] Failed to sync queued order", {
+            orderId: order.id,
+            syncAttempts: order.syncAttempts,
+            message: error?.message,
+          });
+
           if (order.syncAttempts >= 3) {
-            failedOrders.push(order);
+            console.error("[Sync] Queued order reached max retry attempts", {
+              orderId: order.id,
+              syncAttempts: order.syncAttempts,
+            });
           } else {
             await database.put("orders-queue", order);
           }
