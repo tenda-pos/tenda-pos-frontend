@@ -155,6 +155,19 @@
 
 ---
 
+## Sprint 11: Settings & Receipt Customization
+
+| Task ID | Description | Priority | Status |
+| --- | --- | --- | --- |
+| TASK-210 | Add theme customization settings (button color, menu highlight color) | High | 🔴 Not Started |
+| TASK-211 | Add light/dark mode selection in settings with persisted preference | High | 🔴 Not Started |
+| TASK-212 | Add receipt design selector in settings (3 templates) | High | 🔴 Not Started |
+| TASK-213 | Implement receipt number prefix input in settings | High | 🔴 Not Started |
+| TASK-214 | Update receipt label from "Served by" to "Salesperson" across templates | Medium | 🔴 Not Started |
+| TASK-215 | Create and wire 3 receipt design templates for printing/display | High | 🔴 Not Started |
+
+---
+
 ## Progress Tracking
 
 | Sprint    | Total Tasks | Completed | In Progress | Not Started |
@@ -169,7 +182,8 @@
 | Sprint 8  |          14 |         0 |           1 |          13 |
 | Sprint 9  |           6 |         3 |           0 |           3 |
 | Sprint 10 |           4 |         4 |           0 |           0 |
-| **Total** |      **63** |    **26** |      **10** |      **27** |
+| Sprint 11 |           6 |         0 |           0 |           6 |
+| **Total** |      **69** |    **26** |      **10** |      **33** |
 
 ---
 
