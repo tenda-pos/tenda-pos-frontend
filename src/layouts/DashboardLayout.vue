@@ -46,6 +46,24 @@
             ></i>
             <span v-show="isSidebarExpanded">{{ item.name }}</span>
           </router-link>
+
+          <button
+            v-if="showUpdateBadge"
+            type="button"
+            @click="handleApplyUpdate"
+            :disabled="isApplyingUpdate"
+            class="w-full mt-4 flex items-center px-3 py-2.5 rounded-md text-sm font-medium transition-colors bg-amber-50 text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+            :title="!isSidebarExpanded ? 'Update available' : ''"
+          >
+            <i
+              :class="[
+                'ti ti-refresh-alert',
+                isSidebarExpanded ? 'mr-3 text-lg' : 'text-lg',
+                isApplyingUpdate ? 'animate-spin' : '',
+              ]"
+            ></i>
+            <span v-show="isSidebarExpanded">{{ isApplyingUpdate ? 'Updating...' : 'Update available' }}</span>
+          </button>
         </nav>
       </aside>
 
@@ -101,12 +119,17 @@
               {{ roleDisplay }}
             </span>
 
-            <!-- Notifications (Placeholder) -->
             <button
-              class="p-2 text-gray-400 hover:text-gray-500 rounded-full hover:bg-gray-100 transition-colors"
+              v-if="showUpdateBadge"
+              type="button"
+              @click="handleApplyUpdate"
+              :disabled="isApplyingUpdate"
+              class="relative p-2 text-amber-600 hover:text-amber-700 rounded-full hover:bg-amber-50 transition-colors disabled:opacity-50"
+              title="Apply app update"
             >
-              <span class="sr-only">View notifications</span>
-              <i class="ti ti-bell text-xl"></i>
+              <span class="sr-only">Apply app update</span>
+              <i :class="['ti ti-refresh-alert text-xl', isApplyingUpdate ? 'animate-spin' : '']"></i>
+              <span class="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center w-4 h-4 text-[10px] font-bold rounded-full bg-red-500 text-white">1</span>
             </button>
 
             <!-- Profile Dropdown -->
@@ -255,9 +278,12 @@ import { useAuthStore } from '@/stores/auth'
 import { useBusinessSettingsStore } from '@/stores/businessSettings'
 import { APP_VERSION, BUILD_DATE } from '@/constants/version'
 import AppLogo from '@/components/AppLogo.vue'
+import { useVersionCheck } from '@/composables/useVersionCheck'
+import { LogoutReason } from '@/types/logout.types'
 
 const authStore = useAuthStore()
 const settingsStore = useBusinessSettingsStore()
+const { updateAvailable } = useVersionCheck()
 
 // Click outside directive
 const vClickOutside: Directive = {
@@ -281,6 +307,7 @@ const mobileMenuOpen = ref(false)
 const isSidebarCollapsed = ref(false)
 const isSidebarHoverExpanded = ref(false)
 const profileDropdownOpen = ref(false)
+const isApplyingUpdate = ref(false)
 
 const SIDEBAR_STATE_KEY = 'tenda-pos-sidebar-collapsed'
 
@@ -313,6 +340,8 @@ onMounted(() => {
     isSidebarCollapsed.value = true
   }
 })
+
+const showUpdateBadge = computed(() => updateAvailable.value && authStore.isAuthenticated)
 
 watch(isSidebarCollapsed, (value) => {
   localStorage.setItem(SIDEBAR_STATE_KEY, value ? 'true' : 'false')
@@ -369,6 +398,47 @@ const handleLogout = async () => {
   profileDropdownOpen.value = false
   await authStore.logout()
   // Router push is handled in the store
+}
+
+const clearCookies = () => {
+  const cookies = document.cookie ? document.cookie.split(';') : []
+  for (const cookie of cookies) {
+    const eqPos = cookie.indexOf('=')
+    const name = (eqPos > -1 ? cookie.slice(0, eqPos) : cookie).trim()
+    document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`
+  }
+}
+
+const handleApplyUpdate = async () => {
+  if (isApplyingUpdate.value) return
+
+  try {
+    isApplyingUpdate.value = true
+    profileDropdownOpen.value = false
+
+    clearCookies()
+    localStorage.clear()
+    sessionStorage.clear()
+
+    if ('caches' in globalThis) {
+      const cacheNames = await caches.keys()
+      await Promise.all(cacheNames.map(name => caches.delete(name)))
+    }
+
+    if ('serviceWorker' in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations()
+      await Promise.all(registrations.map(registration => registration.unregister()))
+    }
+
+    await authStore.logout(LogoutReason.APP_UPDATE)
+
+    const timestamp = Date.now()
+    globalThis.location.replace(`/login?_t=${timestamp}`)
+  } catch (error) {
+    console.error('[AppUpdate] Failed to apply update cleanly:', error)
+    const timestamp = Date.now()
+    globalThis.location.replace(`/login?_t=${timestamp}`)
+  }
 }
 
 // Close dropdown on ESC key
