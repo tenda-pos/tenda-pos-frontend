@@ -963,7 +963,7 @@ const handlePlaceholderSelect = async (event: Event) => {
 
   try {
     uploadingPlaceholder.value = true
-    const result = await settingsService.uploadSingleImage(file)
+    const result = await settingsService.uploadBusinessPlaceholder(file)
     const normalizedPlaceholderUrl = normalizeImageUrl(result.url)
     businessForm.value.defaultProductPlaceholderUrl = normalizedPlaceholderUrl
     placeholderPreview.value = normalizedPlaceholderUrl

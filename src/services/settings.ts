@@ -72,6 +72,14 @@ export class SettingsService {
       thumbnailUrl: firstImage.thumbnailUrl,
     };
   }
+
+  async uploadBusinessPlaceholder(file: File): Promise<{ url: string }> {
+    const formData = new FormData();
+    formData.append("file", file);
+    return apiService.post("/settings/business/upload-placeholder", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  }
 }
 
 export const settingsService = new SettingsService()
