@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.5.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.4.0...v2.5.0) (2026-03-07)
+
+
+### Features
+
+* **memory:** introduce Sprint 11 planning for settings customization ([e098cd2](https://github.com/Tenda-POS/tenda-pos-frontend/commit/e098cd27be828a9b0af6b987265da91d5ea7f717))
+* **reports:** complete sales report enhancement and metrics ([7b572e5](https://github.com/Tenda-POS/tenda-pos-frontend/commit/7b572e55e16bd61207e693783f6c08ed20271261))
+* **reports:** enhance sales statistics with profitability metrics ([cebbaf4](https://github.com/Tenda-POS/tenda-pos-frontend/commit/cebbaf49ceb6b40162fdd1cafe80a110dcc8b4ba))
+
+
+### Documentation
+
+* **memory:** record planning session for settings and receipt features ([ceb0aee](https://github.com/Tenda-POS/tenda-pos-frontend/commit/ceb0aee9ea754ae2fb91040fc27c33b2d5f7b511))
+
 ## [2.4.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.3.0...v2.4.0) (2026-03-07)
 
 
