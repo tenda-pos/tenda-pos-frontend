@@ -88,10 +88,12 @@ class ApiService {
 
         // Don't attempt refresh for public endpoints or setup endpoints
         const isPublicEndpoint =
-          originalRequest.url?.includes('/setup') ||
-          originalRequest.url?.includes('/currency/settings') ||
-          originalRequest.url?.includes('/auth/login') ||
-          originalRequest.url?.includes('/auth/register')
+          originalRequest.url?.includes("/setup") ||
+          originalRequest.url?.includes("/currency/settings") ||
+          originalRequest.url?.includes("/payment/settings") ||
+          originalRequest.url?.includes("/payment/methods/enabled") ||
+          originalRequest.url?.includes("/auth/login") ||
+          originalRequest.url?.includes("/auth/register");
 
         if (error.response?.status === 401 && !originalRequest._retry && !isPublicEndpoint) {
           originalRequest._retry = true

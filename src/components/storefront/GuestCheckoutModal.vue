@@ -561,11 +561,13 @@ const handleCheckout = async () => {
 
 onMounted(async () => {
   try {
-    const methods = await paymentService.getEnabledPaymentMethods()
+    const methods = await paymentService.getEnabledStorefrontPaymentMethods()
     enabledPaymentMethods.value = methods.map((m) => m.toString())
-    bankDetails.value = await paymentService.getBankDetails()
-  } catch (error) {
-    console.error('Failed to load payment settings:', error)
+    bankDetails.value = await paymentService.getStorefrontBankDetails()
+  } catch {
+    // Silently fail - payment settings are optional for guest checkout
+    // Default payment methods will be used
+    console.warn('Payment settings not available, using defaults')
   }
 })
 </script>
