@@ -144,6 +144,17 @@
 
 ---
 
+## Sprint 10: Sales Reports Enhancement (Priority)
+
+| Task ID | Description | Priority | Status |
+| --- | --- | --- | --- |
+| TASK-200 | Add profit/loss card to sales reports dashboard | High | 🔴 Not Started |
+| TASK-201 | Add products sold card with markup and profit details | High | 🔴 Not Started |
+| TASK-202 | Add granular sales metrics for informed decisions | High | 🔴 Not Started |
+| TASK-203 | Implement advanced sales reports with filters | High | 🔴 Not Started |
+
+---
+
 ## Progress Tracking
 
 | Sprint    | Total Tasks | Completed | In Progress | Not Started |
@@ -157,7 +168,8 @@
 | Sprint 7  |           9 |         0 |           3 |           6 |
 | Sprint 8  |          14 |         0 |           1 |          13 |
 | Sprint 9  |           6 |         3 |           0 |           3 |
-| **Total** |      **59** |    **22** |      **10** |      **27** |
+| Sprint 10 |           4 |         0 |           0 |           4 |
+| **Total** |      **63** |    **22** |      **10** |      **31** |
 
 ---
 
