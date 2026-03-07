@@ -5,19 +5,24 @@ This directory contains all project documentation, decisions, and tracking infor
 ## Structure
 
 ### Root Files
-- **context.md** - Current project status and focus
-- **decisions.md** - Architectural and technical decisions
-- **patterns.md** - Code patterns and conventions
-- **design.md** - UI/UX design system
-- **tech-stack.md** - Complete technology stack documentation
-- **changelog.md** - Version history and changes
+- **context.md** - Active state: current tasks, blockers, focus
+- **tasks.md** - Consolidated developer task list (status dashboard)
+- **plan.md** - Execution plan mapped to `tasks.md`
+- **decisions.md** - Append-only architectural and non-obvious decisions
+- **patterns.md** - Code idioms, abstractions, naming and testing patterns
+- **design.md** - UI/UX system overview
+- **tech-stack.md** - Languages, frameworks, tools, and versions
+- **changelog.md** - Semantic version history and changes
 
 ### docs/ Directory
-- **implementation-roadmap.md** - Detailed implementation phases
-- **tasks.md** - Current sprint and backlog tasks
+- **tasks/** - Detailed task lists, roadmaps, work breakdowns
+- **specs/** - Feature specs, sprint plans, implementation specs
+- **designs/** - UX flows, component inventories, design rationale
+- **decisions/** - Long-form decision records linked from `decisions.md`
+- **misc/** - Supporting documents pending curation
 
 ### sessions/ Directory
-- **YYYY-MM-DD.md** - Daily development session logs
+- **YYYY-MM-DD.md** - Development session logs
 
 ## Purpose
 
@@ -35,13 +40,15 @@ The memory bank serves as the single source of truth for:
 2. **Document Decisions**: Add all technical decisions to decisions.md
 3. **Track Changes**: Update changelog.md for significant changes
 4. **Log Sessions**: Create daily session logs in sessions/ directory
-5. **Update Tasks**: Keep tasks.md current with sprint progress
+5. **Update Tasks**: Keep `tasks.md` and `plan.md` aligned with active execution
 
 ## Quick Links
 
 - [Current Status](./context.md)
-- [Implementation Roadmap](./docs/implementation-roadmap.md)
-- [Current Tasks](./docs/tasks.md)
+- [Current Tasks Dashboard](./tasks.md)
+- [Current Execution Plan](./plan.md)
+- [Detailed Task List](./docs/tasks/task_list.md)
+- [Sprint Specs](./docs/specs/sprints/)
 - [Tech Stack](./tech-stack.md)
 - [Design System](./design.md)
 

@@ -1,0 +1,29 @@
+# Tenda POS Frontend - Implementation Plan
+
+**Last Updated:** 2026-03-07
+
+## Plan Linked to `tasks.md`
+
+1. Validate pending verification items (TASK-104, TASK-105, TASK-108, TASK-113)
+   - Confirm behavior in POS, receipt rendering, and logout/session paths
+   - Convert each to ✅ or keep 🟡 with explicit blocker
+
+2. Complete Sprint 2 remaining work
+   - Finish signup/marketer flow gaps (TASK-080..086)
+   - Add/verify tests for modified flows
+
+3. Complete Sprint 3 foundational offline layer
+   - Implement missing IndexedDB and conflict-resolution pieces (TASK-116, TASK-118, TASK-120..125)
+   - Validate reconnect and interval behavior end-to-end
+
+4. Execute Sprint 4 inventory/receipt backlog
+   - Deliver schema, UI, and receipt tasks (TASK-143..171)
+
+5. Execute Sprint 5 reports/mobile backlog
+   - Deliver reporting + responsive hardening (TASK-175..190)
+
+## Working Rules
+
+- Update `tasks.md` status immediately when scope state changes.
+- Keep detailed task evidence in `docs/tasks/task_list.md`.
+- Record non-obvious decisions in `decisions.md` and optionally long-form in `docs/decisions/`.
