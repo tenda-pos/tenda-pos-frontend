@@ -4,7 +4,7 @@
       <h1 class="text-2xl font-bold text-gray-900 mb-6">Checkout</h1>
 
       <!-- Empty Cart Redirect -->
-      <div v-if="cartStore.isEmpty" class="text-center py-16">
+      <div v-if="cartItems.length === 0" class="text-center py-16">
         <i class="ti ti-shopping-cart text-6xl text-gray-300 mb-4"></i>
         <h3 class="text-lg font-medium text-gray-900 mb-2">Your cart is empty</h3>
         <router-link
@@ -151,7 +151,7 @@
 
             <!-- Items -->
             <div class="space-y-3 mb-4 max-h-48 overflow-y-auto">
-              <div v-for="item in cartStore.items" :key="item.productId" class="flex justify-between text-sm">
+              <div v-for="item in cartItems" :key="item.productId" class="flex justify-between text-sm">
                 <span class="text-gray-600 truncate mr-2">{{ item.productName || 'Product' }} x{{ item.quantity }}</span>
                 <span class="font-medium flex-shrink-0">{{ formatCurrency(item.quantity * item.unitPrice) }}</span>
               </div>
@@ -160,7 +160,7 @@
             <div class="border-t border-gray-200 pt-4 space-y-3">
               <div class="flex justify-between text-sm">
                 <span class="text-gray-600">Subtotal</span>
-                <span class="font-medium">{{ formatCurrency(cartStore.subtotal) }}</span>
+                <span class="font-medium">{{ formatCurrency(cartTotal) }}</span>
               </div>
               <div class="flex justify-between text-sm">
                 <span class="text-gray-600">Shipping</span>
@@ -171,7 +171,7 @@
             <div class="border-t border-gray-200 pt-4 mt-4 mb-6">
               <div class="flex justify-between">
                 <span class="text-lg font-bold text-gray-900">Total</span>
-                <span class="text-lg font-bold text-primary-600">{{ formatCurrency(cartStore.subtotal) }}</span>
+                <span class="text-lg font-bold text-primary-600">{{ formatCurrency(cartTotal) }}</span>
               </div>
             </div>
 
@@ -201,13 +201,13 @@
 import { ref, computed, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import StorefrontLayout from '@/layouts/StorefrontLayout.vue'
-import { useCartStore } from '@/stores/cart'
+import { useStorefrontCart } from '@/composables/useStorefrontCart'
 import { useCurrency } from '@/composables/useCurrency'
 import { useToast } from '@/composables/useToast'
-import { ordersService } from '@/services/orders'
+import apiService from '@/services/apiService'
 
 const router = useRouter()
-const cartStore = useCartStore()
+const { cartItems, cartTotal, clearCart, getCartForCheckout } = useStorefrontCart()
 const { formatCurrency } = useCurrency()
 const toast = useToast()
 
@@ -239,31 +239,31 @@ const submitOrder = async () => {
   try {
     submitting.value = true
 
-    const order = await ordersService.createOrderWithOfflineFallback({
-      customerName: `${form.firstName} ${form.lastName}`.trim(),
-      customerEmail: form.email,
-      customerPhone: form.phone || undefined,
-      shippingAddress: form.deliveryType !== 'PICKUP' ? {
-        address: form.address,
-        city: form.city,
-        state: form.state || undefined,
-        postalCode: form.postalCode,
-      } : undefined,
-      deliveryType: form.deliveryType,
-      notes: form.notes || undefined,
-      items: cartStore.items.map(item => ({
-        productId: item.productId,
-        quantity: item.quantity,
-        unitPrice: item.unitPrice
-      })),
-      idempotencyKey: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-    })
+    const checkoutPayload = {
+      firstName: form.firstName,
+      lastName: form.lastName,
+      email: form.email,
+      phone: form.phone,
+      deliveryType: form.deliveryType === 'PICKUP' ? 'PICKUP' : 'DELIVERY',
+      deliveryAddress: form.deliveryType !== 'PICKUP' ? form.address : undefined,
+      deliveryCity: form.deliveryType !== 'PICKUP' ? form.city : undefined,
+      paymentMethod: 'CASH',
+      items: getCartForCheckout(),
+    }
 
-    // Clear cart after successful order
-    await cartStore.clearCart()
+    const order = await apiService.post<{ orderId: string }>(
+      '/storefront/checkout',
+      checkoutPayload,
+    )
+
+    // Clear storefront cart after successful order
+    clearCart()
 
     // Navigate to success page
-    router.push({ name: 'storefront-order-success', params: { orderId: order.order.id } })
+    router.push({
+      name: 'storefront-order-success',
+      params: { orderId: order.orderId },
+    })
   } catch (error) {
     console.error('Failed to place order:', error)
     toast.error('Failed to place order. Please try again.')

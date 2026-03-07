@@ -5,9 +5,9 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16 gap-3">
           <!-- Logo -->
-          <div class="flex items-center min-w-0">
+          <router-link :to="logoTarget" class="flex items-center min-w-0">
             <AppLogo class="h-8" />
-          </div>
+          </router-link>
 
           <!-- Search Bar (desktop only) -->
           <div class="hidden lg:flex flex-1 max-w-2xl mx-8">
@@ -301,13 +301,6 @@
       </div>
     </div>
 
-    <!-- Checkout Modal -->
-    <GuestCheckoutModal
-      :is-open="showCheckoutModal"
-      @close="showCheckoutModal = false"
-      @success="handleCheckoutSuccess"
-    />
-
     <!-- Floating View Cart Button (Mobile/Tablet) -->
     <button
       class="lg:hidden fixed bottom-5 right-5 bg-primary-600 text-white h-14 w-14 rounded-full shadow-lg hover:bg-primary-700 transition-all z-[80] flex items-center justify-center"
@@ -330,11 +323,21 @@
 import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppLogo from '@/components/AppLogo.vue'
-import GuestCheckoutModal from '@/components/storefront/GuestCheckoutModal.vue'
 import { useStorefrontCart } from '@/composables/useStorefrontCart'
+import { useAuthStore } from '@/stores/auth'
 import apiService from '@/services/apiService'
 
 const router = useRouter()
+const authStore = useAuthStore()
+const logoTarget = ref('/store')
+
+watch(
+  () => authStore.isAuthenticated,
+  (isAuthenticated) => {
+    logoTarget.value = isAuthenticated ? '/dashboard' : '/store'
+  },
+  { immediate: true },
+)
 
 // State
 const loading = ref(false)
@@ -344,7 +347,6 @@ const searchQuery = ref('')
 const selectedCategory = ref<string | null>(null)
 const currentPage = ref(1)
 const totalPages = ref(1)
-const showCheckoutModal = ref(false)
 const cartSectionRef = ref<HTMLElement | null>(null)
 
 // Cart
@@ -422,12 +424,7 @@ const addToCart = (product: any) => {
 }
 
 const proceedToCheckout = () => {
-  showCheckoutModal.value = true
-}
-
-const handleCheckoutSuccess = (orderId: string) => {
-  console.log('Order placed successfully:', orderId)
-  showCheckoutModal.value = false
+  router.push('/store/checkout')
 }
 
 const navigateToLogin = () => {

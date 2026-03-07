@@ -5,7 +5,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16 gap-3">
           <!-- Logo & Store Name -->
-          <router-link to="/store" class="flex items-center gap-2 min-w-0">
+          <router-link :to="logoTarget" class="flex items-center gap-2 min-w-0">
             <AppLogo :height="34" class="max-w-[120px] sm:max-w-[160px] object-contain" />
             <span class="hidden sm:inline text-xl font-bold text-gray-900 truncate">{{ storeName }}</span>
           </router-link>
@@ -166,6 +166,7 @@ const storePhone = ref('+1 (555) 123-4567')
 
 const isAuthenticated = computed(() => authStore.isAuthenticated)
 const cartItemCount = computed(() => cartStore.itemCount)
+const logoTarget = computed(() => (isAuthenticated.value ? '/dashboard' : '/store'))
 
 const handleSearch = () => {
   if (searchQuery.value.trim()) {
