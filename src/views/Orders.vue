@@ -254,6 +254,13 @@ const stats = ref<OrderStats>({
   totalOrders: 0,
   totalRevenue: 0,
   averageOrderValue: 0,
+  completedOrders: 0,
+  totalCost: 0,
+  totalProfit: 0,
+  profitMargin: 0,
+  profitLossStatus: 'BREAK_EVEN',
+  cancellationRate: 0,
+  refundRate: 0,
   ordersByStatus: { PENDING: 0, CONFIRMED: 0, COMPLETED: 0, CANCELLED: 0, REFUNDED: 0 },
   topProducts: []
 })
@@ -275,6 +282,13 @@ const showDetailModal = ref(false)
 const selectedOrder = ref<Order | null>(null)
 const showRefundModal = ref(false)
 const refundReason = ref('')
+
+const toLocalDateInputValue = (date: Date): string => {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
 
 // Fetch orders
 const fetchOrders = async () => {
@@ -306,9 +320,8 @@ const fetchOrders = async () => {
 const fetchStats = async () => {
   if (!isAdmin.value) return
   try {
-    const today = new Date()
-    const dateFromStr = today.toISOString().split('T')[0]
-    stats.value = await ordersService.getOrderStats(dateFromStr)
+    const today = toLocalDateInputValue(new Date())
+    stats.value = await ordersService.getOrderStats(today, today)
   } catch (error) {
     console.error('Failed to fetch order stats:', error)
   }
