@@ -44,9 +44,16 @@ export const DEFAULT_PLACEHOLDER = `data:image/svg+xml;base64,${btoa(`
 /**
  * Get placeholder image for a product
  */
-export function getProductPlaceholder(productName?: string): string {
-  if (productName) {
-    return generatePlaceholderSvg(productName, 200)
+export function getProductPlaceholder(
+  productName?: string,
+  customPlaceholderUrl?: string | null,
+): string {
+  if (customPlaceholderUrl?.trim()) {
+    return customPlaceholderUrl;
   }
-  return DEFAULT_PLACEHOLDER
+
+  if (productName) {
+    return generatePlaceholderSvg(productName, 200);
+  }
+  return DEFAULT_PLACEHOLDER;
 }

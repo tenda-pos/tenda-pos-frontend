@@ -94,6 +94,57 @@
                   placeholder="Thank you for your business!"
                 ></textarea>
               </div>
+
+              <div class="sm:col-span-2">
+                <label for="default-placeholder-upload" class="block text-sm font-medium text-gray-700 mb-2">
+                  Default Product Placeholder Image
+                </label>
+                <div class="flex items-start gap-4">
+                  <div class="flex-shrink-0">
+                    <div class="w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center overflow-hidden bg-gray-50">
+                      <img
+                        v-if="placeholderPreview || form.defaultProductPlaceholderUrl"
+                        :src="placeholderPreview || form.defaultProductPlaceholderUrl || ''"
+                        alt="Default Product Placeholder"
+                        class="w-full h-full object-contain"
+                      />
+                      <i v-else class="ti ti-photo text-4xl text-gray-400"></i>
+                    </div>
+                  </div>
+                  <div class="flex-1">
+                    <input
+                      id="default-placeholder-upload"
+                      ref="placeholderInput"
+                      type="file"
+                      accept="image/*"
+                      class="hidden"
+                      @change="handlePlaceholderSelect"
+                    />
+                    <div class="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        @click="placeholderInput?.click()"
+                        :disabled="uploadingPlaceholder"
+                        class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
+                      >
+                        <i v-if="uploadingPlaceholder" class="ti ti-loader animate-spin mr-2"></i>
+                        {{ uploadingPlaceholder ? 'Uploading...' : 'Choose Image' }}
+                      </button>
+                      <button
+                        v-if="form.defaultProductPlaceholderUrl"
+                        type="button"
+                        @click="clearPlaceholderImage"
+                        class="px-4 py-2 border border-red-300 rounded-md text-sm font-medium text-red-600 bg-white hover:bg-red-50"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    <p class="mt-2 text-sm text-gray-500">
+                      Optional: This image is used when a product has no uploaded photos.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -167,6 +218,7 @@
 import { ref, onMounted } from 'vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import apiService from '@/services/apiService'
+import { settingsService } from '@/services/settings'
 
 const form = ref({
   name: '',
@@ -175,20 +227,56 @@ const form = ref({
   email: '',
   taxId: '',
   receiptFooter: '',
+  defaultProductPlaceholderUrl: null as string | null,
   vatPercentage: 0,
 })
 
 const loading = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
+const placeholderPreview = ref<string | null>(null)
+const uploadingPlaceholder = ref(false)
+const placeholderInput = ref<HTMLInputElement | null>(null)
 
 const loadSettings = async () => {
   try {
-    const response = await apiService.get('/settings/business')
-    Object.assign(form.value, response.data)
+    const response = await apiService.get<typeof form.value>('/settings/business')
+    Object.assign(form.value, response)
+    placeholderPreview.value = form.value.defaultProductPlaceholderUrl
   } catch (error: any) {
     errorMessage.value = error.response?.data?.message || 'Failed to load settings'
   }
+}
+
+const handlePlaceholderSelect = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  if (!input.files || !input.files[0]) return
+
+  const file = input.files[0]
+
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    placeholderPreview.value = e.target?.result as string
+  }
+  reader.readAsDataURL(file)
+
+  try {
+    uploadingPlaceholder.value = true
+    const result = await settingsService.uploadSingleImage(file)
+    form.value.defaultProductPlaceholderUrl = result.url
+    placeholderPreview.value = result.url
+  } catch (error: any) {
+    errorMessage.value = error.response?.data?.message || error?.message || 'Failed to upload placeholder image'
+    placeholderPreview.value = form.value.defaultProductPlaceholderUrl
+  } finally {
+    uploadingPlaceholder.value = false
+    input.value = ''
+  }
+}
+
+const clearPlaceholderImage = () => {
+  form.value.defaultProductPlaceholderUrl = null
+  placeholderPreview.value = null
 }
 
 const saveSettings = async () => {

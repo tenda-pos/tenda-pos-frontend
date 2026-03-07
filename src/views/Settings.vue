@@ -127,6 +127,58 @@
               </div>
             </div>
 
+            <!-- Default Product Placeholder Image -->
+            <div>
+              <label for="placeholder-upload" class="block text-sm font-medium text-gray-700 mb-2">
+                Default Product Placeholder Image
+              </label>
+              <div class="flex items-start gap-4">
+                <div class="flex-shrink-0">
+                  <div class="w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center overflow-hidden bg-gray-50">
+                    <img
+                      v-if="placeholderPreview || businessForm.defaultProductPlaceholderUrl"
+                      :src="placeholderPreview || businessForm.defaultProductPlaceholderUrl || ''"
+                      alt="Default Product Placeholder"
+                      class="w-full h-full object-contain"
+                    />
+                    <i v-else class="ti ti-photo text-4xl text-gray-400"></i>
+                  </div>
+                </div>
+                <div class="flex-1">
+                  <input
+                    id="placeholder-upload"
+                    ref="placeholderInput"
+                    type="file"
+                    accept="image/*"
+                    class="hidden"
+                    @change="handlePlaceholderSelect"
+                  />
+                  <div class="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      @click="placeholderInput?.click()"
+                      :disabled="uploadingPlaceholder"
+                      class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50"
+                    >
+                      <i v-if="uploadingPlaceholder" class="ti ti-loader animate-spin mr-2"></i>
+                      {{ uploadingPlaceholder ? 'Uploading...' : 'Choose Image' }}
+                    </button>
+                    <button
+                      v-if="businessForm.defaultProductPlaceholderUrl"
+                      type="button"
+                      @click="clearPlaceholderImage"
+                      class="px-4 py-2 border border-red-300 rounded-md text-sm font-medium text-red-600 bg-white hover:bg-red-50"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <p class="text-xs text-gray-500 mt-2">
+                    Optional. Used when products have no image. Leave empty to use generated initials.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <!-- Address -->
             <div>
               <label for="business-address" class="block text-sm font-medium text-gray-700 mb-1">Address</label>
@@ -653,6 +705,7 @@ const businessSettings = ref<BusinessSettings>({
   name: 'Tenda POS',
   address: '',
   logoUrl: null,
+  defaultProductPlaceholderUrl: null,
   phone: '',
   email: '',
   taxId: '',
@@ -665,6 +718,7 @@ const businessForm = ref({
   name: '',
   address: '',
   logoUrl: null as string | null,
+  defaultProductPlaceholderUrl: null as string | null,
   phone: '',
   email: '',
   taxId: '',
@@ -677,6 +731,9 @@ const logoFile = ref<File | null>(null)
 const logoPreview = ref<string | null>(null)
 const uploadingLogo = ref(false)
 const logoInput = ref<HTMLInputElement | null>(null)
+const placeholderPreview = ref<string | null>(null)
+const uploadingPlaceholder = ref(false)
+const placeholderInput = ref<HTMLInputElement | null>(null)
 
 // Computed properties
 const currencySymbol = computed(() => {
@@ -790,6 +847,8 @@ const discardTabChanges = (tabKey: string) => {
       name: businessSettings.value.name,
       address: businessSettings.value.address || '',
       logoUrl: businessSettings.value.logoUrl ?? null,
+      defaultProductPlaceholderUrl:
+        businessSettings.value.defaultProductPlaceholderUrl ?? null,
       phone: businessSettings.value.phone || '',
       email: businessSettings.value.email || '',
       taxId: businessSettings.value.taxId || '',
@@ -799,6 +858,7 @@ const discardTabChanges = (tabKey: string) => {
       markupCalculationMode: businessSettings.value.markupCalculationMode || 'flexible',
     }
     logoPreview.value = businessForm.value.logoUrl
+    placeholderPreview.value = businessForm.value.defaultProductPlaceholderUrl
   }
   markTabAsClean(tabKey)
 }
@@ -828,6 +888,8 @@ const loadBusinessSettings = async () => {
       name: businessSettings.value.name,
       address: businessSettings.value.address || '',
       logoUrl: businessSettings.value.logoUrl ?? null,
+      defaultProductPlaceholderUrl:
+        businessSettings.value.defaultProductPlaceholderUrl ?? null,
       phone: businessSettings.value.phone || '',
       email: businessSettings.value.email || '',
       taxId: businessSettings.value.taxId || '',
@@ -839,6 +901,7 @@ const loadBusinessSettings = async () => {
     if (businessForm.value.logoUrl) {
       logoPreview.value = businessForm.value.logoUrl
     }
+    placeholderPreview.value = businessForm.value.defaultProductPlaceholderUrl
   } catch (error) {
     console.error('Failed to load business settings:', error)
   }
@@ -872,6 +935,39 @@ const handleLogoSelect = async (event: Event) => {
   } finally {
     uploadingLogo.value = false
   }
+}
+
+const handlePlaceholderSelect = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  if (!input.files || !input.files[0]) return
+
+  const file = input.files[0]
+
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    placeholderPreview.value = e.target?.result as string
+  }
+  reader.readAsDataURL(file)
+
+  try {
+    uploadingPlaceholder.value = true
+    const result = await settingsService.uploadSingleImage(file)
+    businessForm.value.defaultProductPlaceholderUrl = result.url
+    placeholderPreview.value = result.url
+    markTabAsDirty('business')
+  } catch (error: any) {
+    alert(error?.response?.data?.message || error?.message || 'Failed to upload placeholder image')
+    placeholderPreview.value = businessForm.value.defaultProductPlaceholderUrl
+  } finally {
+    uploadingPlaceholder.value = false
+    input.value = ''
+  }
+}
+
+const clearPlaceholderImage = () => {
+  businessForm.value.defaultProductPlaceholderUrl = null
+  placeholderPreview.value = null
+  markTabAsDirty('business')
 }
 
 const saveBusinessSettings = async () => {
