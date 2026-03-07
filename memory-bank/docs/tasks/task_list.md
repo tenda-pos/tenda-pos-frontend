@@ -111,7 +111,7 @@
 - [x] Add business settings endpoints and logo/placeholder uploads
   - Evidence: `tenda-pos-backend/src/settings/settings.controller.ts`, `.../settings.service.ts`
 
-## Cross-Sprint Alignment Updates (Checked against `memory-bank/sprints`)
+## Cross-Sprint Alignment Updates (Checked against `memory-bank/docs/specs/sprints`)
 
 ### Sprint 3: Offline Sync System
 

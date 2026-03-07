@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.4.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.3.0...v2.4.0) (2026-03-07)
+
+
+### Features
+
+* **memory:** introduce Sprint 10 tracking in tasks documentation ([84f517e](https://github.com/Tenda-POS/tenda-pos-frontend/commit/84f517e0c1d224e95f00c9197ceec4f56bfbe036))
+
+
+### Code Refactoring
+
+* **memory:** restructure documentation layout and task tracking ([86e5be8](https://github.com/Tenda-POS/tenda-pos-frontend/commit/86e5be84ba374b1e4f8f63ecb78e80d3761ecde3))
+
 ## [2.3.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.2.3...v2.3.0) (2026-03-07)
 
 

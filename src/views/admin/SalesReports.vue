@@ -43,7 +43,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div class="bg-white border border-gray-200 rounded-xl p-5">
           <p class="text-sm text-gray-500">Total Orders</p>
           <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.totalOrders }}</p>
@@ -60,9 +60,27 @@
           <p class="text-sm text-gray-500">Completed Rate</p>
           <p class="text-2xl font-bold text-gray-900 mt-1">{{ completionRate }}%</p>
         </div>
+        <div class="bg-white border border-gray-200 rounded-xl p-5">
+          <p class="text-sm text-gray-500">Profit / Loss</p>
+          <p
+            class="text-2xl font-bold mt-1"
+            :class="
+              stats.profitLossStatus === 'PROFIT'
+                ? 'text-emerald-600'
+                : stats.profitLossStatus === 'LOSS'
+                ? 'text-red-600'
+                : 'text-gray-900'
+            "
+          >
+            {{ formatCurrency(stats.totalProfit) }}
+          </p>
+          <p class="text-xs mt-1" :class="stats.profitLossStatus === 'LOSS' ? 'text-red-500' : 'text-gray-500'">
+            {{ stats.profitLossStatus.replace('_', ' ') }} • Margin: {{ stats.profitMargin.toFixed(1) }}%
+          </p>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="bg-white border border-gray-200 rounded-xl p-5">
           <h2 class="text-lg font-semibold text-gray-900 mb-4">Orders by Status</h2>
           <ul class="space-y-3">
@@ -74,7 +92,29 @@
         </div>
 
         <div class="bg-white border border-gray-200 rounded-xl p-5">
-          <h2 class="text-lg font-semibold text-gray-900 mb-4">Top Products</h2>
+          <h2 class="text-lg font-semibold text-gray-900 mb-4">Operational Metrics</h2>
+          <ul class="space-y-3">
+            <li class="flex items-center justify-between">
+              <span class="text-sm text-gray-700">Completed Orders</span>
+              <span class="text-sm font-semibold text-gray-900">{{ stats.completedOrders }}</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span class="text-sm text-gray-700">Total Cost</span>
+              <span class="text-sm font-semibold text-gray-900">{{ formatCurrency(stats.totalCost) }}</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span class="text-sm text-gray-700">Cancellation Rate</span>
+              <span class="text-sm font-semibold text-gray-900">{{ stats.cancellationRate.toFixed(1) }}%</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span class="text-sm text-gray-700">Refund Rate</span>
+              <span class="text-sm font-semibold text-gray-900">{{ stats.refundRate.toFixed(1) }}%</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-xl p-5">
+          <h2 class="text-lg font-semibold text-gray-900 mb-4">Top Products (Revenue)</h2>
           <div v-if="stats.topProducts.length === 0" class="text-sm text-gray-500">No sales data for the selected period.</div>
           <ul v-else class="space-y-3">
             <li v-for="product in stats.topProducts" :key="product.productId" class="flex items-start justify-between gap-4">
@@ -85,6 +125,44 @@
               <p class="text-sm font-semibold text-gray-900">{{ formatCurrency(product.revenue) }}</p>
             </li>
           </ul>
+        </div>
+      </div>
+
+      <div class="bg-white border border-gray-200 rounded-xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold text-gray-900">Products Sold - Profitability Breakdown</h2>
+          <p class="text-xs text-gray-500">Selected period: {{ dateFrom || 'N/A' }} to {{ dateTo || 'N/A' }}</p>
+        </div>
+
+        <div v-if="stats.topProducts.length === 0" class="text-sm text-gray-500">
+          No product sales found for the selected date range.
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead>
+              <tr class="border-b border-gray-200 text-left text-gray-500">
+                <th class="py-2 pr-4">Product</th>
+                <th class="py-2 pr-4">Qty</th>
+                <th class="py-2 pr-4">Revenue</th>
+                <th class="py-2 pr-4">Cost</th>
+                <th class="py-2 pr-4">Profit</th>
+                <th class="py-2 pr-0">Markup</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="product in stats.topProducts" :key="`profit-${product.productId}`" class="border-b border-gray-100">
+                <td class="py-2 pr-4 font-medium text-gray-900">{{ product.productName }}</td>
+                <td class="py-2 pr-4 text-gray-700">{{ product.quantitySold }}</td>
+                <td class="py-2 pr-4 text-gray-700">{{ formatCurrency(product.revenue) }}</td>
+                <td class="py-2 pr-4 text-gray-700">{{ formatCurrency(product.cost) }}</td>
+                <td class="py-2 pr-4" :class="product.profit >= 0 ? 'text-emerald-600' : 'text-red-600'">
+                  {{ formatCurrency(product.profit) }}
+                </td>
+                <td class="py-2 pr-0 text-gray-700">{{ product.markupPercentage.toFixed(1) }}%</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -107,6 +185,13 @@ const stats = ref<OrderStats>({
   totalOrders: 0,
   totalRevenue: 0,
   averageOrderValue: 0,
+  completedOrders: 0,
+  totalCost: 0,
+  totalProfit: 0,
+  profitMargin: 0,
+  profitLossStatus: 'BREAK_EVEN',
+  cancellationRate: 0,
+  refundRate: 0,
   ordersByStatus: {
     PENDING: 0,
     CONFIRMED: 0,
