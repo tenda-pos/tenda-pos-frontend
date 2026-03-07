@@ -164,7 +164,6 @@ export function useSyncManager() {
 
         // Conflict resolution: Server wins if newer or no local version
         if (
-          !localProduct ||
           !localProduct?.updatedAt ||
           new Date(serverProduct.updatedAt) >= new Date(localProduct.updatedAt)
         ) {
@@ -174,9 +173,7 @@ export function useSyncManager() {
           });
         }
 
-        if (options.onProgress) {
-          options.onProgress(((i + 1) / products.length) * 100);
-        }
+        options.onProgress?.(((i + 1) / products.length) * 100);
       }
 
       await tx.done;
@@ -208,9 +205,7 @@ export function useSyncManager() {
           syncedAt,
         });
 
-        if (options.onProgress) {
-          options.onProgress(((i + 1) / categories.length) * 100);
-        }
+        options.onProgress?.(((i + 1) / categories.length) * 100);
       }
 
       await tx.done;
@@ -263,9 +258,7 @@ export function useSyncManager() {
       for (let i = 0; i < settings.length; i++) {
         await store.put(settings[i]);
 
-        if (options.onProgress) {
-          options.onProgress(((i + 1) / settings.length) * 100);
-        }
+        options.onProgress?.(((i + 1) / settings.length) * 100);
       }
 
       await tx.done;
@@ -302,9 +295,7 @@ export function useSyncManager() {
             const taskProgress = progress / tasks.length;
             syncProgress.value = baseProgress + taskProgress;
 
-            if (options.onProgress) {
-              options.onProgress(syncProgress.value);
-            }
+            options.onProgress?.(syncProgress.value);
           },
         });
       }
