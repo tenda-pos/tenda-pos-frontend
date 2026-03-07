@@ -10,8 +10,8 @@
             <span class="hidden sm:inline text-xl font-bold text-gray-900 truncate">{{ storeName }}</span>
           </router-link>
 
-          <!-- Search Bar (hidden on mobile) -->
-          <div class="hidden md:flex flex-1 max-w-lg mx-8">
+          <!-- Search Bar (desktop only) -->
+          <div class="hidden lg:flex flex-1 max-w-lg mx-8">
             <div class="relative w-full">
               <input
                 v-model="searchQuery"
@@ -27,7 +27,7 @@
           <!-- Right Actions -->
           <div class="flex items-center gap-2 sm:gap-4 shrink-0">
             <!-- Cart Button -->
-            <router-link to="/store/cart" class="relative p-2 text-gray-600 hover:text-primary-600 transition-colors">
+            <router-link to="/store/cart" class="hidden lg:inline-flex relative p-2 text-gray-600 hover:text-primary-600 transition-colors">
               <i class="ti ti-shopping-cart text-2xl"></i>
               <span
                 v-if="cartItemCount > 0"
@@ -44,7 +44,7 @@
               </router-link>
             </template>
             <template v-else>
-              <router-link to="/signup" class="px-3 py-1.5 text-sm font-medium text-primary-600 border border-primary-500 rounded-lg hover:bg-primary-50 whitespace-nowrap">
+              <router-link to="/signup" class="hidden lg:inline-flex px-3 py-1.5 text-sm font-medium text-primary-600 border border-primary-500 rounded-lg hover:bg-primary-50 whitespace-nowrap">
                 Sign Up
               </router-link>
               <router-link to="/login" class="px-3 py-1.5 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 whitespace-nowrap">
@@ -53,31 +53,39 @@
             </template>
           </div>
         </div>
-
-        <!-- Mobile Search -->
-        <div class="md:hidden pb-3 pt-1">
-          <div class="relative">
-            <input
-              v-model="searchQuery"
-              type="text"
-              placeholder="Search products..."
-              class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-              @keyup.enter="handleSearch"
-            >
-            <i class="ti ti-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-          </div>
-        </div>
       </div>
     </header>
 
+    <!-- Mobile + Tablet Search (below header) -->
+    <section class="lg:hidden bg-white border-b border-gray-200 px-4 sm:px-6 py-3 sticky top-16 z-30">
+      <div class="max-w-7xl mx-auto">
+        <div class="relative">
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="Search products..."
+            class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            @keyup.enter="handleSearch"
+          >
+          <i class="ti ti-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+        </div>
+      </div>
+    </section>
+
     <!-- Floating View Cart Button (Mobile/Tablet) -->
     <router-link
-      v-if="cartItemCount > 0"
       to="/store/cart"
-      class="lg:hidden fixed bottom-6 right-6 bg-primary-600 text-white px-4 py-3 rounded-full shadow-lg hover:bg-primary-700 transition-all z-40 flex items-center gap-2 font-medium"
+      class="lg:hidden fixed bottom-5 right-5 bg-primary-600 text-white h-14 w-14 rounded-full shadow-lg hover:bg-primary-700 transition-all z-[80] flex items-center justify-center"
+      aria-label="View Cart"
+      title="View Cart"
     >
       <i class="ti ti-shopping-cart text-lg"></i>
-      <span>View Cart ({{ cartItemCount > 99 ? '99+' : cartItemCount }})</span>
+      <span
+        v-if="cartItemCount > 0"
+        class="absolute -top-1 -right-1 bg-white text-primary-700 text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center"
+      >
+        {{ cartItemCount > 99 ? '99+' : cartItemCount }}
+      </span>
     </router-link>
 
     <!-- Main Content -->

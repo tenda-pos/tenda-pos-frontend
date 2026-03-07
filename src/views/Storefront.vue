@@ -3,14 +3,14 @@
     <!-- Header -->
     <header class="bg-white shadow-sm sticky top-0 z-10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-16">
+        <div class="flex justify-between items-center h-16 gap-3">
           <!-- Logo -->
-          <div class="flex items-center">
+          <div class="flex items-center min-w-0">
             <AppLogo class="h-8" />
           </div>
 
-          <!-- Search Bar -->
-          <div class="flex-1 max-w-2xl mx-8">
+          <!-- Search Bar (desktop only) -->
+          <div class="hidden lg:flex flex-1 max-w-2xl mx-8">
             <div class="relative">
               <input
                 v-model="searchQuery"
@@ -36,16 +36,16 @@
           </div>
 
           <!-- Auth Buttons -->
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               @click="navigateToSignup"
-              class="px-4 py-2 text-sm font-medium text-primary-600 bg-white border border-primary-600 rounded-lg hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+              class="hidden lg:inline-flex px-4 py-2 text-sm font-medium text-primary-600 bg-white border border-primary-600 rounded-lg hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 whitespace-nowrap"
             >
               Sign Up
             </button>
             <button
               @click="navigateToLogin"
-              class="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+              class="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 whitespace-nowrap"
             >
               Login
             </button>
@@ -53,6 +53,34 @@
         </div>
       </div>
     </header>
+
+    <!-- Mobile + Tablet Search (below header) -->
+    <section class="lg:hidden bg-white border-b border-gray-200 px-4 sm:px-6 py-3 sticky top-16 z-10">
+      <div class="max-w-7xl mx-auto">
+        <div class="relative">
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="Search products..."
+            class="w-full px-4 py-2.5 pl-10 pr-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            @input="debouncedSearch"
+          />
+          <svg
+            class="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
+          </svg>
+        </div>
+      </div>
+    </section>
 
     <!-- Main Content -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -177,7 +205,7 @@
         </div>
 
         <!-- Right: Cart Sidebar (1/3 width) -->
-        <div class="lg:col-span-1">
+        <div class="lg:col-span-1" ref="cartSectionRef">
           <div class="bg-white rounded-lg shadow-sm p-4 sticky top-20">
             <h2 class="text-lg font-semibold mb-4">Shopping Cart</h2>
 
@@ -279,20 +307,34 @@
       @close="showCheckoutModal = false"
       @success="handleCheckoutSuccess"
     />
+
+    <!-- Floating View Cart Button (Mobile/Tablet) -->
+    <button
+      class="lg:hidden fixed bottom-5 right-5 bg-primary-600 text-white h-14 w-14 rounded-full shadow-lg hover:bg-primary-700 transition-all z-[80] flex items-center justify-center"
+      aria-label="View Cart"
+      title="View Cart"
+      @click="scrollToCart"
+    >
+      <i class="ti ti-shopping-cart text-lg"></i>
+      <span
+        v-if="cartItems.length > 0"
+        class="absolute -top-1 -right-1 bg-white text-primary-700 text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center"
+      >
+        {{ cartItems.length > 99 ? '99+' : cartItems.length }}
+      </span>
+    </button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch, computed } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppLogo from '@/components/AppLogo.vue'
 import GuestCheckoutModal from '@/components/storefront/GuestCheckoutModal.vue'
 import { useStorefrontCart } from '@/composables/useStorefrontCart'
-import { useBusinessSettingsStore } from '@/stores/businessSettings'
 import apiService from '@/services/apiService'
 
 const router = useRouter()
-const businessSettings = useBusinessSettingsStore()
 
 // State
 const loading = ref(false)
@@ -303,6 +345,7 @@ const selectedCategory = ref<string | null>(null)
 const currentPage = ref(1)
 const totalPages = ref(1)
 const showCheckoutModal = ref(false)
+const cartSectionRef = ref<HTMLElement | null>(null)
 
 // Cart
 const {
@@ -340,7 +383,10 @@ const fetchProducts = async () => {
       params.categoryId = selectedCategory.value
     }
 
-    const response = await apiService.get('/storefront/products', { params })
+    const response = await apiService.get<{ products: any[]; totalPages: number }>(
+      '/storefront/products',
+      { params },
+    )
     products.value = response.products
     totalPages.value = response.totalPages
   } catch (error) {
@@ -352,7 +398,7 @@ const fetchProducts = async () => {
 
 const fetchCategories = async () => {
   try {
-    const response = await apiService.get('/storefront/categories')
+    const response = await apiService.get<any[]>('/storefront/categories')
     categories.value = response
   } catch (error) {
     console.error('Error fetching categories:', error)
@@ -392,6 +438,10 @@ const navigateToLogin = () => {
 const navigateToSignup = () => {
   const returnUrl = router.currentRoute.value.fullPath
   router.push({ path: '/register-shopper', query: { redirect: returnUrl } })
+}
+
+const scrollToCart = () => {
+  cartSectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 // Watchers
