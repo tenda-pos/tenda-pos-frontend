@@ -58,16 +58,26 @@ export interface OrderQuery {
 }
 
 export interface OrderStats {
-  totalOrders: number
-  totalRevenue: number
-  averageOrderValue: number
-  ordersByStatus: Record<OrderStatus, number>
+  totalOrders: number;
+  totalRevenue: number;
+  averageOrderValue: number;
+  completedOrders: number;
+  totalCost: number;
+  totalProfit: number;
+  profitMargin: number;
+  profitLossStatus: "PROFIT" | "LOSS" | "BREAK_EVEN";
+  cancellationRate: number;
+  refundRate: number;
+  ordersByStatus: Record<OrderStatus, number>;
   topProducts: Array<{
-    productId: string
-    productName: string
-    quantitySold: number
-    revenue: number
-  }>
+    productId: string;
+    productName: string;
+    quantitySold: number;
+    revenue: number;
+    cost: number;
+    profit: number;
+    markupPercentage: number;
+  }>;
 }
 
 export interface CreateOrderDto {
