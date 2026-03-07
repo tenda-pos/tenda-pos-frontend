@@ -387,7 +387,7 @@ const exportToCSV = () => {
   link.download = `sales-report-${dateFrom.value}-to-${dateTo.value}.csv`
   document.body.appendChild(link)
   link.click()
-  document.body.removeChild(link)
+  link.remove()
   URL.revokeObjectURL(url)
 }
 
