@@ -137,7 +137,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCartStore } from '@/stores/cart'
 import { useAuthStore } from '@/stores/auth'
@@ -164,4 +164,8 @@ const handleSearch = () => {
     router.push({ name: 'storefront-home', query: { search: searchQuery.value.trim() } })
   }
 }
+
+onMounted(() => {
+  cartStore.initializeCart()
+})
 </script>
