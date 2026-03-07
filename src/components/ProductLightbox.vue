@@ -66,12 +66,11 @@ const prev = () => {
         <i class="ti ti-chevron-right text-3xl"></i>
       </button>
 
-      <div class="max-w-[90vw] max-h-[90vh] overflow-auto" @click.stop>
+      <div class="w-[92vw] h-[88vh] flex items-center justify-center p-4" @click.stop>
         <img
           :src="currentImage?.url || DEFAULT_PLACEHOLDER"
           alt="Product preview"
-          class="max-w-none max-h-none transition-transform duration-200 hover:scale-150 cursor-zoom-in"
-          style="min-width: 100%; min-height: 100%"
+          class="max-w-full max-h-full object-contain transition-transform duration-200 hover:scale-105 cursor-zoom-in"
         />
       </div>
     </div>

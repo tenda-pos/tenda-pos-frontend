@@ -191,7 +191,7 @@
                   </div>
                   <button 
                     @click="openPriceEditModal(index)" 
-                    class="lg:opacity-0 lg:group-hover:opacity-100 transition-opacity p-1.5 text-blue-500 hover:text-blue-700 hover:bg-blue-50 rounded-md"
+                    class="p-1.5 text-blue-500 hover:text-blue-700 hover:bg-blue-50 rounded-md"
                     title="Edit Price"
                   >
                     <i class="ti ti-edit text-sm"></i>

@@ -19,6 +19,7 @@ export interface BusinessSettings {
   name: string;
   address?: string;
   logoUrl?: string | null;
+  defaultProductPlaceholderUrl?: string | null;
   phone?: string;
   email?: string;
   taxId?: string;
@@ -39,6 +40,7 @@ const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
   name: "Tenda POS",
   address: "",
   logoUrl: null,
+  defaultProductPlaceholderUrl: null,
   phone: "",
   email: "",
   taxId: "",
@@ -59,6 +61,9 @@ export const useBusinessSettingsStore = defineStore('businessSettings', () => {
   )
   const businessAddress = computed(() => settings.value?.business?.address || '')
   const businessLogoUrl = computed(() => settings.value?.business?.logoUrl || null)
+  const defaultProductPlaceholderUrl = computed(
+    () => settings.value?.business?.defaultProductPlaceholderUrl || null,
+  );
   const businessPhone = computed(() => settings.value?.business?.phone || '')
   const businessEmail = computed(() => settings.value?.business?.email || '')
   const businessTaxId = computed(() => settings.value?.business?.taxId || '')
@@ -155,6 +160,7 @@ export const useBusinessSettingsStore = defineStore('businessSettings', () => {
     businessName,
     businessAddress,
     businessLogoUrl,
+    defaultProductPlaceholderUrl,
     businessPhone,
     businessEmail,
     businessTaxId,

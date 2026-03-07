@@ -1,6 +1,6 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { apiService } from "@/services/api";
-import { APP_VERSION, BUILD_TIMESTAMP } from "@/constants/version";
+import { APP_VERSION } from "@/constants/version";
 
 interface VersionResponse {
   version: string;
@@ -10,37 +10,60 @@ interface VersionResponse {
   buildHash: string;
 }
 
+interface ParsedVersion {
+  major: number;
+  minor: number;
+  patch: number;
+}
+
+const VERSION_PATTERN = /^(\d+)\.(\d+)\.(\d+)$/;
+
+function parseVersion(version: string | null): ParsedVersion | null {
+  if (!version) return null;
+  const match = VERSION_PATTERN.exec(version.trim());
+  if (!match) return null;
+
+  return {
+    major: Number(match[1]),
+    minor: Number(match[2]),
+    patch: Number(match[3]),
+  };
+}
+
+function requiresForcedUpdate(server: string | null, client: string): boolean {
+  const serverParsed = parseVersion(server);
+  const clientParsed = parseVersion(client);
+
+  if (!serverParsed || !clientParsed) {
+    return false;
+  }
+
+  // Force refresh only on breaking backend updates.
+  return serverParsed.major > clientParsed.major;
+}
+
 export function useVersionCheck() {
   const updateAvailable = ref(false);
   const serverVersion = ref<string | null>(null);
   const clientVersion = ref(APP_VERSION);
-  const serverDeployedAt = ref<string | null>(null);
-  const clientBuildTime = ref(BUILD_TIMESTAMP);
   let checkInterval: ReturnType<typeof setInterval> | null = null;
 
   const checkVersion = async () => {
     try {
+      if (import.meta.env.DEV) {
+        updateAvailable.value = false;
+        return false;
+      }
+
       const response = await apiService.get<VersionResponse>("/version");
       serverVersion.value = response.version;
-      serverDeployedAt.value = response.deployedAt;
 
-      // Compare deployment timestamps - if backend was deployed AFTER frontend build, update is available
-      if (serverDeployedAt.value && clientBuildTime.value) {
-        const serverTime = new Date(serverDeployedAt.value).getTime();
-        const clientTime = new Date(clientBuildTime.value).getTime();
-
-        // Grace period: 5 minutes to account for deployment timing differences
-        const GRACE_PERIOD_MS = 5 * 60 * 1000; // 5 minutes
-        const timeDiff = serverTime - clientTime;
-
-        // Only show update if backend is significantly newer (beyond grace period)
-        if (timeDiff > GRACE_PERIOD_MS) {
-          updateAvailable.value = true;
-          console.log(
-            `Update available: Backend deployed at ${serverDeployedAt.value}, Frontend built at ${clientBuildTime.value}`,
-          );
-          return true;
-        }
+      if (requiresForcedUpdate(serverVersion.value, clientVersion.value)) {
+        updateAvailable.value = true;
+        console.log(
+          `Update required: Server version ${serverVersion.value}, client version ${clientVersion.value}`,
+        );
+        return true;
       }
 
       updateAvailable.value = false;
