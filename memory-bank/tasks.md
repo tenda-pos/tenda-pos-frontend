@@ -1,7 +1,7 @@
 # Tenda POS Frontend - Developer Task List
 
 **Project:** tenda-pos-frontend
-**Version:** v2.3.0
+**Version:** v2.4.0
 **Last Updated:** 2026-03-07
 **Team Size:** Cross-functional
 
@@ -69,7 +69,7 @@
 | TASK-097 | Fix dropdown navigation links       | Medium   | ✅ Completed  |
 | TASK-106 | Fix Bank Transfer icon              | Medium   | ✅ Completed  |
 | TASK-107 | Fix Cash icon                       | Medium   | ✅ Completed  |
-| TASK-108 | Verify all payment method icons     | Medium   | � In Progress |
+| TASK-108 | Verify all payment method icons     | Medium   | 🟡 In Progress |
 
 ---
 
@@ -148,10 +148,10 @@
 
 | Task ID | Description | Priority | Status |
 | --- | --- | --- | --- |
-| TASK-200 | Add profit/loss card to sales reports dashboard | High | 🔴 Not Started |
-| TASK-201 | Add products sold card with markup and profit details | High | 🔴 Not Started |
-| TASK-202 | Add granular sales metrics for informed decisions | High | 🔴 Not Started |
-| TASK-203 | Implement advanced sales reports with filters | High | 🔴 Not Started |
+| TASK-200 | Add profit/loss card to sales reports dashboard | High | ✅ Completed |
+| TASK-201 | Add products sold card with markup and profit details | High | ✅ Completed |
+| TASK-202 | Add granular sales metrics for informed decisions | High | ✅ Completed |
+| TASK-203 | Implement advanced sales reports with filters | High | ✅ Completed |
 
 ---
 
@@ -168,8 +168,8 @@
 | Sprint 7  |           9 |         0 |           3 |           6 |
 | Sprint 8  |          14 |         0 |           1 |          13 |
 | Sprint 9  |           6 |         3 |           0 |           3 |
-| Sprint 10 |           4 |         0 |           0 |           4 |
-| **Total** |      **63** |    **22** |      **10** |      **31** |
+| Sprint 10 |           4 |         4 |           0 |           0 |
+| **Total** |      **63** |    **26** |      **10** |      **27** |
 
 ---
 
