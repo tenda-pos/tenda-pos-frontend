@@ -262,9 +262,12 @@
 
         <!-- Footer -->
         <footer class="bg-white border-t border-gray-200 mt-auto">
-          <div class="w-full py-4 px-4 sm:px-6 lg:px-8 flex items-center justify-between text-sm text-gray-500">
+          <div class="w-full py-4 px-4 sm:px-6 lg:px-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-sm text-gray-500">
             <p>&copy; {{ new Date().getFullYear() }} {{ settingsStore.businessName }}. All rights reserved.</p>
-            <p class="hidden sm:block">Version {{ APP_VERSION }} &bull; {{ BUILD_DATE }}</p>
+            <div class="flex items-center gap-3 self-start sm:self-auto flex-wrap">
+              <OfflineModeIndicator :show-status-dot="true" :show-status-banner="false" />
+              <p>Version {{ APP_VERSION }} &bull; {{ BUILD_DATE }}</p>
+            </div>
           </div>
         </footer>
       </div>
@@ -278,6 +281,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useBusinessSettingsStore } from '@/stores/businessSettings'
 import { APP_VERSION, BUILD_DATE } from '@/constants/version'
 import AppLogo from '@/components/AppLogo.vue'
+import OfflineModeIndicator from '@/components/OfflineModeIndicator.vue'
 import { useVersionCheck } from '@/composables/useVersionCheck'
 import { LogoutReason } from '@/types/logout.types'
 

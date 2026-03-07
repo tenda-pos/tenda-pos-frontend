@@ -1,7 +1,7 @@
 <template>
   <transition name="slide-down">
     <div
-      v-if="showBanner"
+      v-if="showBanner && showStatusBanner"
       :class="[
         'fixed top-0 left-0 right-0 z-50 px-4 py-3 text-center text-sm font-medium shadow-lg',
         isOffline ? 'bg-red-600 text-white' : 'bg-green-600 text-white'
@@ -21,7 +21,7 @@
   </transition>
 
   <!-- Network Status Dot -->
-  <div class="flex items-center gap-2" :title="statusTooltip">
+  <div v-if="showStatusDot" class="flex items-center gap-2" :title="statusTooltip">
     <div
       :class="[
         'w-2 h-2 rounded-full transition-all duration-300',
@@ -38,6 +38,16 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
 import { useNetworkStatus } from '@/composables/useNetworkStatus'
+
+interface Props {
+  showStatusDot?: boolean
+  showStatusBanner?: boolean
+}
+
+withDefaults(defineProps<Props>(), {
+  showStatusDot: true,
+  showStatusBanner: true,
+})
 
 const { isOnline, isOffline, wasOffline } = useNetworkStatus()
 
