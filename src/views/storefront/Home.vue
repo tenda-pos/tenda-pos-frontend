@@ -27,7 +27,7 @@
           <!-- Category Filter -->
           <select
             v-model="categoryFilter"
-            @change="fetchProducts"
+            @change="onCriteriaChange"
             class="block w-full md:w-auto pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm rounded-md"
           >
             <option value="">All Categories</option>
@@ -39,7 +39,7 @@
           <!-- Sort -->
           <select
             v-model="sortBy"
-            @change="fetchProducts"
+            @change="onCriteriaChange"
             class="block w-full md:w-auto pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm rounded-md"
           >
             <option value="name">Name</option>
@@ -120,12 +120,10 @@ import StorefrontLayout from '@/layouts/StorefrontLayout.vue'
 import ProductCard from '@/components/storefront/ProductCard.vue'
 import { productsService, type Product, type Category } from '@/services/products'
 import { useCartStore } from '@/stores/cart'
-import { useCurrency } from '@/composables/useCurrency'
 import { useToast } from '@/composables/useToast'
 
 const route = useRoute()
 const cartStore = useCartStore()
-const { formatCurrency } = useCurrency()
 const toast = useToast()
 
 // State
@@ -135,7 +133,7 @@ const loading = ref(true)
 
 // Pagination
 const currentPage = ref(1)
-const limit = ref(12)
+const limit = ref(25)
 const totalPages = ref(1)
 const totalProducts = ref(0)
 
@@ -204,6 +202,11 @@ const changePage = (page: number) => {
   }
 }
 
+const onCriteriaChange = () => {
+  currentPage.value = 1
+  fetchProducts()
+}
+
 const resetFilters = () => {
   categoryFilter.value = ''
   sortBy.value = 'name'
@@ -217,16 +220,16 @@ const handleAddToCart = async (product: Product) => {
     await cartStore.addItem(product.id, 1, product.price)
     toast.success('Added to cart')
   } catch (error) {
+    console.error('Failed to add to cart:', error)
     toast.error('Failed to add to cart')
   }
 }
 
 // Watch for route query changes
 watch(() => route.query.search, (newSearch) => {
-  if (newSearch) {
-    searchQuery.value = newSearch as string
-    fetchProducts()
-  }
+  searchQuery.value = (newSearch as string) || ''
+  currentPage.value = 1
+  fetchProducts()
 }, { immediate: true })
 
 // Initialize

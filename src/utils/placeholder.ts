@@ -1,14 +1,43 @@
+import { apiService } from "@/services/api";
+
 /**
  * Placeholder image utilities
  * Provides fallback images when product images are not available
  */
 
+export function resolveAssetUrl(path?: string | null): string | null {
+  if (!path?.trim()) {
+    return null;
+  }
+
+  if (
+    path.startsWith("http://") ||
+    path.startsWith("https://") ||
+    path.startsWith("data:")
+  ) {
+    return path;
+  }
+
+  const apiBase = apiService.getBaseUrl();
+
+  try {
+    const origin = new URL(apiBase).origin;
+    const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+    return `${origin}${normalizedPath}`;
+  } catch {
+    return path;
+  }
+}
+
 /**
  * Generate a simple SVG placeholder with product initial
  */
-export function generatePlaceholderSvg(text: string = '?', size: number = 200): string {
-  const initial = text.charAt(0).toUpperCase()
-  
+export function generatePlaceholderSvg(
+  text: string = "?",
+  size: number = 200,
+): string {
+  const initial = text.charAt(0).toUpperCase();
+
   const svg = `
     <svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
       <rect width="${size}" height="${size}" fill="#f3f4f6"/>
@@ -22,15 +51,15 @@ export function generatePlaceholderSvg(text: string = '?', size: number = 200): 
         dominant-baseline="middle"
       >${initial}</text>
     </svg>
-  `
-  
-  return `data:image/svg+xml;base64,${btoa(svg)}`
+  `;
+
+  return `data:image/svg+xml;base64,${btoa(svg)}`;
 }
 
 /**
  * Default placeholder image (gray box with image icon)
  */
-export const DEFAULT_PLACEHOLDER = `data:image/svg+xml;base64,${btoa(`
+const DEFAULT_PLACEHOLDER_SVG = `
   <svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
     <rect width="200" height="200" fill="#f3f4f6"/>
     <g transform="translate(60, 60)">
@@ -39,7 +68,9 @@ export const DEFAULT_PLACEHOLDER = `data:image/svg+xml;base64,${btoa(`
       <path d="M75 70L60 55l-15 15-10-10L20 75v5h60v-10z" fill="#9ca3af"/>
     </g>
   </svg>
-`)}`
+`;
+
+export const DEFAULT_PLACEHOLDER = `data:image/svg+xml;base64,${btoa(DEFAULT_PLACEHOLDER_SVG)}`;
 
 /**
  * Get placeholder image for a product
@@ -48,8 +79,9 @@ export function getProductPlaceholder(
   productName?: string,
   customPlaceholderUrl?: string | null,
 ): string {
-  if (customPlaceholderUrl?.trim()) {
-    return customPlaceholderUrl;
+  const resolvedCustomPlaceholder = resolveAssetUrl(customPlaceholderUrl);
+  if (resolvedCustomPlaceholder) {
+    return resolvedCustomPlaceholder;
   }
 
   if (productName) {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useBusinessSettingsStore } from '@/stores/businessSettings'
+import { resolveAssetUrl } from '@/utils/placeholder'
 
 /**
  * AppLogo component - displays the business logo
@@ -24,17 +25,27 @@ const props = defineProps<{
 }>()
 
 const settingsStore = useBusinessSettingsStore()
+const defaultLogoSrc = '/assets/tenda-pos-full-logo.png'
+const hasImageError = ref(false)
 
 const logoSrc = computed(() => {
-  if (props.useDefault) {
-    return '/assets/tenda-pos-full-logo.png'
+  if (hasImageError.value) {
+    return defaultLogoSrc
   }
-  return settingsStore.businessLogoUrl || '/assets/tenda-pos-full-logo.png'
+
+  if (props.useDefault) {
+    return defaultLogoSrc
+  }
+  return resolveAssetUrl(settingsStore.businessLogoUrl) || defaultLogoSrc
 })
 
 const logoAlt = computed(() => {
   return props.alt || settingsStore.businessName || 'Tenda POS'
 })
+
+const handleLogoError = () => {
+  hasImageError.value = true
+}
 </script>
 
 <template>
@@ -43,5 +54,6 @@ const logoAlt = computed(() => {
     :alt="logoAlt"
     :style="{ height: `${height || 70}px`, width: 'auto' }"
     class="block"
+    @error="handleLogoError"
   />
 </template>
