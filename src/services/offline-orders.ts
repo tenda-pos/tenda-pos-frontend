@@ -1,92 +1,76 @@
-import type { CreateOrderDto } from './orders'
+import { openDB, type IDBPDatabase } from "idb";
+import type { CreateOrderDto } from "./orders";
 
-const DB_NAME = 'tenda-pos-offline'
-const DB_VERSION = 1
-const STORE_NAME = 'offline-orders'
+const DB_NAME = "tendapos-offline";
+const DB_VERSION = 1;
+const STORE_NAME = "orders-queue";
 
 export interface OfflineOrderRecord {
-  id: string
-  payload: CreateOrderDto
-  createdAt: string
-  attempts: number
-  lastError?: string
+  id: number;
+  orderData: CreateOrderDto;
+  createdAt: number;
+  syncAttempts: number;
+  lastSyncAttempt?: number;
+  lastError?: string;
 }
 
-const openDb = (): Promise<IDBDatabase> => {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION)
+let db: IDBPDatabase | null = null;
 
-    request.onupgradeneeded = () => {
-      const db = request.result
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' })
-        store.createIndex('createdAt', 'createdAt', { unique: false })
+const openDb = async (): Promise<IDBPDatabase> => {
+  if (db) return db;
+
+  db = await openDB(DB_NAME, DB_VERSION, {
+    upgrade(database) {
+      if (!database.objectStoreNames.contains(STORE_NAME)) {
+        const store = database.createObjectStore(STORE_NAME, {
+          keyPath: "id",
+          autoIncrement: true,
+        });
+        store.createIndex("createdAt", "createdAt");
+        store.createIndex("syncAttempts", "syncAttempts");
       }
-    }
+    },
+  });
 
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () =>
-      reject(request.error ?? new Error('Failed to open offline orders database'))
-  })
-}
-
-const withStore = async <T>(
-  mode: IDBTransactionMode,
-  handler: (store: IDBObjectStore) => IDBRequest<T>,
-): Promise<T> => {
-  const db = await openDb()
-
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE_NAME, mode)
-    const store = tx.objectStore(STORE_NAME)
-    const request = handler(store)
-
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? new Error('IndexedDB request failed'))
-
-    tx.oncomplete = () => db.close()
-    tx.onerror = () => {
-      db.close()
-      reject(tx.error ?? new Error('IndexedDB transaction failed'))
-    }
-  })
-}
+  return db;
+};
 
 export const offlineOrdersStore = {
   async enqueue(payload: CreateOrderDto): Promise<OfflineOrderRecord> {
-    const record: OfflineOrderRecord = {
-      id: crypto.randomUUID(),
-      payload,
-      createdAt: new Date().toISOString(),
-      attempts: 0,
-    }
+    const database = await openDb();
 
-    await withStore('readwrite', (store) => store.put(record))
-    return record
+    const record: Omit<OfflineOrderRecord, "id"> = {
+      orderData: payload,
+      createdAt: Date.now(),
+      syncAttempts: 0,
+    };
+
+    const id = await database.add(STORE_NAME, record);
+    return { ...record, id: id as number };
   },
 
   async list(): Promise<OfflineOrderRecord[]> {
-    const records = await withStore<OfflineOrderRecord[]>('readonly', (store) => store.getAll())
-    return records.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    const database = await openDb();
+    const records = await database.getAll(STORE_NAME);
+    return records.sort((a, b) => a.createdAt - b.createdAt);
   },
 
-  async remove(id: string): Promise<void> {
-    await withStore('readwrite', (store) => store.delete(id))
+  async remove(id: number): Promise<void> {
+    const database = await openDb();
+    await database.delete(STORE_NAME, id);
   },
 
-  async markFailure(id: string, lastError: string): Promise<void> {
-    const record = await withStore<OfflineOrderRecord | undefined>('readonly', (store) =>
-      store.get(id),
-    )
+  async markFailure(id: number, lastError: string): Promise<void> {
+    const database = await openDb();
+    const record = await database.get(STORE_NAME, id);
 
-    if (!record) return
+    if (!record) return;
 
-    await withStore('readwrite', (store) =>
-      store.put({
-        ...record,
-        attempts: record.attempts + 1,
-        lastError,
-      }),
-    )
+    await database.put(STORE_NAME, {
+      ...record,
+      syncAttempts: (record.syncAttempts || 0) + 1,
+      lastSyncAttempt: Date.now(),
+      lastError,
+    });
   },
-}
+};

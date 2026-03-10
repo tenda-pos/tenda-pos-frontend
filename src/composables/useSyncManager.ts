@@ -285,6 +285,7 @@ export function useSyncManager() {
         { name: "products", fn: syncProducts },
         { name: "categories", fn: syncCategories },
         { name: "settings", fn: syncSettings },
+        { name: "orders-queue", fn: syncOfflineOrders },
       ];
 
       for (let i = 0; i < tasks.length; i++) {
@@ -320,18 +321,21 @@ export function useSyncManager() {
     return metadata?.status === "success" ? metadata.timestamp : null;
   };
 
-  const syncOfflineOrders = async () => {
+  const syncOfflineOrders = async (options: SyncOptions = {}) => {
     try {
+      await saveSyncMetadata("orders-queue", "in_progress");
       const database = await getDB();
       const orders = await database.getAll("orders-queue");
 
       if (orders.length === 0) {
+        await saveSyncMetadata("orders-queue", "success");
         return 0;
       }
 
       let successCount = 0;
 
-      for (const order of orders) {
+      for (let i = 0; i < orders.length; i++) {
+        const order = orders[i];
         try {
           await apiService.post("/orders", order.orderData);
           await database.delete("orders-queue", order.id);
@@ -355,10 +359,14 @@ export function useSyncManager() {
             await database.put("orders-queue", order);
           }
         }
+
+        options.onProgress?.(((i + 1) / orders.length) * 100);
       }
 
+      await saveSyncMetadata("orders-queue", "success");
       return successCount;
     } catch (error: any) {
+      await saveSyncMetadata("orders-queue", "error", error.message);
       console.error("Failed to sync offline orders:", error);
       throw error;
     }

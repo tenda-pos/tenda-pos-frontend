@@ -2,6 +2,70 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.2.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v4.0.0...v4.2.0) (2026-03-10)
+
+
+### Features
+
+* **order:** enhance order creation with detailed customer and pricing fields ([1f1202e](https://github.com/Tenda-POS/tenda-pos-frontend/commit/1f1202e5890b5fd2db0f14ab8fa4b75b9cbb218b))
+* **version:** bump version to 4.1.0 ([33ad212](https://github.com/Tenda-POS/tenda-pos-frontend/commit/33ad212f3b65ce81de5a24b2c2db0814daf0c2ea))
+
+
+### Bug Fixes
+
+* **memory:** update context log regarding POS pricing hardening ([225811f](https://github.com/Tenda-POS/tenda-pos-frontend/commit/225811fcf01ca606351309ad43710872a9c90cc6))
+
+
+### Documentation
+
+* **memory:** record recent context updates in context.md ([f0bc028](https://github.com/Tenda-POS/tenda-pos-frontend/commit/f0bc028be646568756be26f0222804b504dc3e7f))
+
+## [4.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.6.0...v4.0.0) (2026-03-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* Application version is now 3.0.0.
+* **ui:** `useNetworkStatus.ts` API has changed significantly. It now returns `networkState`, `isUnstable`, `stateColor`, `stateIcon`, `stateTooltip`, and `checkConnection`. Consumers relying on the old `isOnline`/`isOffline` structure should update.
+
+feat(products): add quantityType field to product definition
+
+docs(memory): update context and tasks for new status components and product field
+
+### Features
+
+* bump version to 3.0.0 ([f160670](https://github.com/Tenda-POS/tenda-pos-frontend/commit/f1606701f5cca6b2cc27b263fc090599adfc1c84))
+* **docs:** introduce responsive design guidelines documentation ([e01d205](https://github.com/Tenda-POS/tenda-pos-frontend/commit/e01d205b1a1a52ecb213c325b53189f75c99e5de))
+* **settings:** implement theme and receipt customization ([11ad883](https://github.com/Tenda-POS/tenda-pos-frontend/commit/11ad883f91cb900a53ec97ab0c1e44e0fd92df92))
+* **ui:** introduce network and sync status indicators ([584be33](https://github.com/Tenda-POS/tenda-pos-frontend/commit/584be33b3acaad883a9d407417cbc9fc2dd7d05b))
+
+
+### Code Refactoring
+
+* **sync:** Migrate offline orders to IndexedDB and improve sync logic ([3c47b76](https://github.com/Tenda-POS/tenda-pos-frontend/commit/3c47b7663fe218e0be99eb2e2e0270593784cd23))
+
+## [3.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.6.0...v3.0.0) (2026-03-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ui:** `useNetworkStatus.ts` API has changed significantly. It now returns `networkState`, `isUnstable`, `stateColor`, `stateIcon`, `stateTooltip`, and `checkConnection`. Consumers relying on the old `isOnline`/`isOffline` structure should update.
+
+feat(products): add quantityType field to product definition
+
+docs(memory): update context and tasks for new status components and product field
+
+### Features
+
+* **docs:** introduce responsive design guidelines documentation ([e01d205](https://github.com/Tenda-POS/tenda-pos-frontend/commit/e01d205b1a1a52ecb213c325b53189f75c99e5de))
+* **settings:** implement theme and receipt customization ([11ad883](https://github.com/Tenda-POS/tenda-pos-frontend/commit/11ad883f91cb900a53ec97ab0c1e44e0fd92df92))
+* **ui:** introduce network and sync status indicators ([584be33](https://github.com/Tenda-POS/tenda-pos-frontend/commit/584be33b3acaad883a9d407417cbc9fc2dd7d05b))
+
+
+### Code Refactoring
+
+* **sync:** Migrate offline orders to IndexedDB and improve sync logic ([3c47b76](https://github.com/Tenda-POS/tenda-pos-frontend/commit/3c47b7663fe218e0be99eb2e2e0270593784cd23))
+
 ## [2.6.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.5.0...v2.6.0) (2026-03-07)
 
 

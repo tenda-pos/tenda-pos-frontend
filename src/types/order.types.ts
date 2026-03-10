@@ -25,6 +25,7 @@ export type OrderStatus = z.infer<typeof OrderStatusSchema>;
 
 export const PaymentMethodSchema = z.enum([
   'CASH',
+  'BANK_TRANSFER',
 ]);
 
 export type PaymentMethod = z.infer<typeof PaymentMethodSchema>;
@@ -32,6 +33,7 @@ export type PaymentMethod = z.infer<typeof PaymentMethodSchema>;
 // Export PaymentMethod as enum for runtime use
 export const PaymentMethod = {
   CASH: 'CASH' as const,
+  BANK_TRANSFER: 'BANK_TRANSFER' as const,
 } as const;
 
 // Export OrderStatus as enum for runtime use
@@ -82,9 +84,15 @@ export const CreateOrderDtoSchema = z.object({
   customerId: z.string().optional(),
   customerEmail: z.string().email().optional(),
   customerName: z.string().optional(),
+  customerFirstName: z.string().optional(),
+  customerLastName: z.string().optional(),
+  customerPhone: z.string().optional(),
+  customerTin: z.string().optional(),
+  paymentMethod: PaymentMethodSchema.default('CASH'),
   items: z.array(z.object({
     productId: z.string().uuid(),
     quantity: z.number().min(1),
+    unitPrice: z.number().min(0).optional(),
   })),
   idempotencyKey: z.string(),
 });

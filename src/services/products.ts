@@ -37,6 +37,7 @@ export interface CreateProductDto {
   vatExempt?: boolean;
   vatRateType?: "STANDARD" | "REDUCED" | "ZERO_RATED";
   images?: ProductImage[];
+  quantityType?: "UNIT" | "BOX";
 }
 
 export interface UpdateProductDto extends Partial<CreateProductDto> {}
