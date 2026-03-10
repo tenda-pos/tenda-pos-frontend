@@ -282,12 +282,13 @@ import { useBusinessSettingsStore } from '@/stores/businessSettings'
 import { APP_VERSION, BUILD_DATE } from '@/constants/version'
 import AppLogo from '@/components/AppLogo.vue'
 import OfflineModeIndicator from '@/components/OfflineModeIndicator.vue'
+import { useAppUpdateReset } from '@/composables/useAppUpdateReset'
 import { useVersionCheck } from '@/composables/useVersionCheck'
-import { LogoutReason } from '@/types/logout.types'
 
 const authStore = useAuthStore()
 const settingsStore = useBusinessSettingsStore()
 const { updateAvailable } = useVersionCheck()
+const { isApplyingUpdate, completeUpdateReset } = useAppUpdateReset()
 
 // Click outside directive
 const vClickOutside: Directive = {
@@ -311,7 +312,6 @@ const mobileMenuOpen = ref(false)
 const isSidebarCollapsed = ref(false)
 const isSidebarHoverExpanded = ref(false)
 const profileDropdownOpen = ref(false)
-const isApplyingUpdate = ref(false)
 
 const SIDEBAR_STATE_KEY = 'tenda-pos-sidebar-collapsed'
 
@@ -404,40 +404,14 @@ const handleLogout = async () => {
   // Router push is handled in the store
 }
 
-const clearCookies = () => {
-  const cookies = document.cookie ? document.cookie.split(';') : []
-  for (const cookie of cookies) {
-    const eqPos = cookie.indexOf('=')
-    const name = (eqPos > -1 ? cookie.slice(0, eqPos) : cookie).trim()
-    document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`
-  }
-}
-
 const handleApplyUpdate = async () => {
-  if (isApplyingUpdate.value) return
+  if (isApplyingUpdate.value) {
+    return
+  }
 
   try {
-    isApplyingUpdate.value = true
     profileDropdownOpen.value = false
-
-    clearCookies()
-    localStorage.clear()
-    sessionStorage.clear()
-
-    if ('caches' in globalThis) {
-      const cacheNames = await caches.keys()
-      await Promise.all(cacheNames.map(name => caches.delete(name)))
-    }
-
-    if ('serviceWorker' in navigator) {
-      const registrations = await navigator.serviceWorker.getRegistrations()
-      await Promise.all(registrations.map(registration => registration.unregister()))
-    }
-
-    await authStore.logout(LogoutReason.APP_UPDATE)
-
-    const timestamp = Date.now()
-    globalThis.location.replace(`/login?_t=${timestamp}`)
+    await completeUpdateReset()
   } catch (error) {
     console.error('[AppUpdate] Failed to apply update cleanly:', error)
     const timestamp = Date.now()

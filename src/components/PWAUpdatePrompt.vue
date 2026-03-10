@@ -20,9 +20,10 @@
           <div class="flex gap-2">
             <button
               @click="updateApp"
-              class="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-md hover:bg-primary-700 transition-colors"
+              :disabled="isApplyingUpdate"
+              class="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-md hover:bg-primary-700 transition-colors disabled:opacity-50"
             >
-              Update Now
+              {{ isApplyingUpdate ? 'Updating...' : 'Update Now' }}
             </button>
             <button
               @click="dismissUpdate"
@@ -46,7 +47,7 @@
 <script setup lang="ts">
 import { usePWAUpdate } from '@/composables/usePWAUpdate'
 
-const { showUpdatePrompt, updateApp, dismissUpdate } = usePWAUpdate()
+const { showUpdatePrompt, isApplyingUpdate, updateApp, dismissUpdate } = usePWAUpdate()
 </script>
 
 <style scoped>

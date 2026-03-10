@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.3.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v4.2.0...v4.3.0) (2026-03-10)
+
+
+### Features
+
+* **pwa:** implement robust application update reset flow ([88f5935](https://github.com/Tenda-POS/tenda-pos-frontend/commit/88f593524b45690ca40ff7495ada8bec1dbd6900))
+
 ## [4.2.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v4.0.0...v4.2.0) (2026-03-10)
 
 

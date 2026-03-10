@@ -1,9 +1,14 @@
 import { ref } from 'vue'
 import { useRegisterSW } from 'virtual:pwa-register/vue'
+import {
+  shouldSuppressUpdatePrompt,
+  useAppUpdateReset,
+} from "@/composables/useAppUpdateReset";
 
 export function usePWAUpdate() {
   const showUpdatePrompt = ref(false)
   const updateAvailable = ref(false)
+  const { isApplyingUpdate, completeUpdateReset } = useAppUpdateReset();
 
   const { needRefresh, updateServiceWorker } = useRegisterSW({
     immediate: true,
@@ -19,17 +24,22 @@ export function usePWAUpdate() {
       }
     },
     onNeedRefresh() {
+      if (shouldSuppressUpdatePrompt()) {
+        showUpdatePrompt.value = false;
+        updateAvailable.value = false;
+        return;
+      }
+
       updateAvailable.value = true
       showUpdatePrompt.value = true
     },
   })
 
   const updateApp = async () => {
-    await updateServiceWorker(true)
-    showUpdatePrompt.value = false
-    // Reload the page to apply updates
-    globalThis.location.reload()
-  }
+    showUpdatePrompt.value = false;
+    updateAvailable.value = false;
+    await completeUpdateReset(updateServiceWorker);
+  };
 
   const dismissUpdate = () => {
     showUpdatePrompt.value = false
@@ -38,8 +48,9 @@ export function usePWAUpdate() {
   return {
     showUpdatePrompt,
     updateAvailable,
+    isApplyingUpdate,
     needRefresh,
     updateApp,
     dismissUpdate,
-  }
+  };
 }
