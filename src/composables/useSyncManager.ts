@@ -16,7 +16,7 @@ interface SyncOptions {
 }
 
 const DB_NAME = "tendapos-offline";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 const isSyncing = ref(false);
 const lastSyncTime = ref<number | null>(null);
