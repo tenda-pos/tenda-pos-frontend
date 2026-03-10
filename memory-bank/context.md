@@ -99,6 +99,13 @@
 
 ## Last Actions
 
+- **Fixed POS custom-price receipt regression and report price drift** (March 10, 2026):
+  - POS checkout now sends each line item's effective `unitPrice` to the backend during order creation
+  - Temporary cashier price overrides now persist through checkout and display correctly on the receipt
+  - POS cart pricing sync now preserves `customPrice` when quantity or bulk-tier recalculation runs
+  - Backend stats fallback was updated to avoid using mutable current product pricing for historical sold-item calculations
+  - Follow-up note: exact historical profit accounting still requires a dedicated immutable cost snapshot per order item
+
 - **Completed Phase 3.5: Storefront & Marketer System** (February 28, 2026):
   - Implemented public storefront page with product browsing, search, and cart
   - Added guest checkout modal with delivery options (pickup/delivery)
