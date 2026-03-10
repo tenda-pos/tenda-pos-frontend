@@ -1,8 +1,8 @@
 # Tenda POS Frontend - Developer Task List
 
 **Project:** tenda-pos-frontend
-**Version:** v4.0.0 (confirmed from `package.json` on 2026-03-10)
-**Last Updated:** 2026-03-08
+**Version:** v4.3.0 (confirmed from `package.json` on 2026-03-10)
+**Last Updated:** 2026-03-10
 **Team Size:** Cross-functional
 
 ---
@@ -168,6 +168,16 @@
 
 ---
 
+## Sprint 12: App Update Reliability
+
+| Task ID | Description | Priority | Status |
+| --- | --- | --- | --- |
+| TASK-216 | Centralize app update reset flow to a shared composable | High | ✅ Completed |
+| TASK-217 | Suppress repeated update prompts during post-update reload | High | ✅ Completed |
+| TASK-218 | Harden frontend cache headers for app shell and service worker files | High | ✅ Completed |
+
+---
+
 ## Progress Tracking
 
 | Sprint    | Total Tasks | Completed | In Progress | Not Started |
@@ -183,7 +193,8 @@
 | Sprint 9  |           6 |         6 |           0 |           0 |
 | Sprint 10 |           4 |         4 |           0 |           0 |
 | Sprint 11 |           6 |         6 |           0 |           0 |
-| **Total** |      **69** |    **69** |       **0** |       **0** |
+| Sprint 12 |           3 |         3 |           0 |           0 |
+| **Total** |      **72** |    **72** |       **0** |       **0** |
 
 ---
 

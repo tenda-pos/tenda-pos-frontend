@@ -6,8 +6,8 @@
 
 1. Maintain documentation alignment
    - Keep `context.md`, `tasks.md`, and `plan.md` synchronized as development continues
-   - Treat frontend `package.json` (`4.0.0`) as the canonical frontend version source
-   - Reflect cross-project version references using backend `package.json` (`3.0.0`)
+   - Treat frontend `package.json` (`4.3.0`) as the canonical frontend version source
+   - Reflect cross-project version references using backend `package.json` (`5.1.0`)
 
 2. Preserve completed execution history without re-opening completed work
    - Frontend `tasks.md` currently records completed work through Sprint 11
@@ -22,6 +22,11 @@
    - Use `tasks.md` as the canonical completion ledger
    - Update task state immediately when implementation begins or completes
    - Record non-obvious decisions in `decisions.md`
+
+5. Keep app updates reliable for non-technical users
+   - Use a single shared frontend update-reset flow instead of duplicating destructive cache/service-worker logic in multiple components
+   - Suppress repeated update prompts briefly after a forced update reset so the app can reboot cleanly
+   - Serve `index.html`, manifest, and service-worker entry files with no-cache headers while keeping hashed assets immutable
 
 ## Working Rules
 

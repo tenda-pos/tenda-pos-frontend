@@ -5,7 +5,7 @@
 ## Active Work
 - **Focus**: Memory-bank reconciliation and readiness for the next development task (March 10, 2026)
 - **Status**: Production-ready frontend with storefront, offline sync, reporting, mobile responsiveness, and settings/receipt customization features documented as complete in `tasks.md`
-- **Version**: Backend v3.0.0, Frontend v4.0.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
+- **Version**: Backend v5.1.0, Frontend v4.3.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
 - **Next**: Execute the next approved development task while keeping `tasks.md`, `plan.md`, and `context.md` aligned
 
 ## Current Status
@@ -67,7 +67,7 @@
   - ⏳ Status: Awaiting approval to proceed with implementation
 
 - **Frontend task ledger reconciliation** ✅ COMPLETED
-  - ✅ `package.json` version confirmed as `4.0.0`
+  - ✅ `package.json` version confirmed as `4.3.0`
   - ✅ `tasks.md` confirms currently documented frontend backlog items are completed through Sprint 11
   - ✅ `plan.md` and `context.md` should be treated as summary documents and kept aligned with `tasks.md`
   
@@ -92,8 +92,8 @@
 ## Reconciliation Notes
 
 - `package.json` is the canonical source of truth for project versions.
-- Backend `package.json` version confirmed as `3.0.0`.
-- Frontend `package.json` version confirmed as `4.0.0`.
+- Backend `package.json` version confirmed as `5.1.0`.
+- Frontend `package.json` version confirmed as `4.3.0`.
 - `tasks.md` is currently the most reliable source for frontend completion state; `context.md` and `plan.md` were reconciled on 2026-03-10 to remove stale version/status drift.
 - AWS S3 private-bucket image migration remains planned work and has not been marked complete in this reconciliation.
 
@@ -105,6 +105,12 @@
   - POS cart pricing sync preserves `customPrice` when quantity or bulk-tier recalculation runs
   - Backend now persists immutable `unitCostSnapshot` and `catalogPriceSnapshot` per order item
   - Historical order stats/profitability no longer depend on mutable current product pricing after inventory edits
+
+- **Hardened app update reset flow for non-technical users** (March 10, 2026):
+  - Centralized frontend app-update reset handling in a shared composable so update badge and PWA prompt use one code path
+  - Forced app updates now log out with `APP_UPDATE`, clear browser cache storage, and redirect to `/login?appUpdated=1`
+  - Added short-lived reset markers to suppress repeated update prompts during the first boot after reload
+  - Frontend nginx cache policy now serves `index.html`, `manifest.webmanifest`, and service-worker entry files with no-cache while keeping hashed assets immutable
 
 - **Completed Phase 3.5: Storefront & Marketer System** (February 28, 2026):
   - Implemented public storefront page with product browsing, search, and cart
