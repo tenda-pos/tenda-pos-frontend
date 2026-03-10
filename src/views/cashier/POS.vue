@@ -1087,6 +1087,11 @@ const getHiddenBulkTierCount = (item: CartItem): number => {
 }
 
 const applyCartItemPricing = (item: CartItem) => {
+  if (typeof item.customPrice === 'number' && Number.isFinite(item.customPrice) && item.customPrice > 0) {
+    item.unitPrice = item.customPrice
+    return
+  }
+
   const selectedTier = item.selectedBulkPrice
   if (selectedTier && item.quantity >= selectedTier.quantity) {
     item.unitPrice = selectedTier.price
@@ -1375,10 +1380,7 @@ const processOrder = async () => {
     const orderItems = cart.value.map(item => ({
       productId: item.product.id,
       quantity: item.quantity,
-      bulkPriceApplied: item.selectedBulkPrice ? {
-        quantity: item.selectedBulkPrice.quantity,
-        price: item.selectedBulkPrice.price
-      } : undefined
+      unitPrice: item.unitPrice,
     }))
 
     const payload = {

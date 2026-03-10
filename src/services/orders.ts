@@ -84,9 +84,15 @@ export interface CreateOrderDto {
   customerId?: string
   customerEmail?: string
   customerName?: string
+  customerFirstName?: string
+  customerLastName?: string
+  customerPhone?: string
+  customerTin?: string
+  paymentMethod?: PaymentMethod
   items: Array<{
     productId: string
     quantity: number
+    unitPrice?: number
   }>
   idempotencyKey: string
 }
