@@ -11,11 +11,11 @@
     "version:update": "node scripts/version-update.js",
     "icons:generate": "node scripts/generate-icons.js",
     "lint": "eslint . --fix --ignore-pattern .gitignore",
-    "release": "standard-version",
-    "release:minor": "standard-version --release-as minor",
-    "release:major": "standard-version --release-as major",
-    "release:patch": "standard-version --release-as patch",
-    "release:first": "standard-version --first-release"
+    "release": "standard-version -a",
+    "release:minor": "standard-version -a --release-as minor",
+    "release:major": "standard-version -a --release-as major",
+    "release:patch": "standard-version -a --release-as patch",
+    "release:first": "standard-version -a --first-release"
   },
   "dependencies": {
     "@headlessui/vue": "^1.7.23",
