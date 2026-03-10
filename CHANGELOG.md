@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.2.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v4.0.0...v4.2.0) (2026-03-10)
+
+
+### Features
+
+* **order:** enhance order creation with detailed customer and pricing fields ([1f1202e](https://github.com/Tenda-POS/tenda-pos-frontend/commit/1f1202e5890b5fd2db0f14ab8fa4b75b9cbb218b))
+* **version:** bump version to 4.1.0 ([33ad212](https://github.com/Tenda-POS/tenda-pos-frontend/commit/33ad212f3b65ce81de5a24b2c2db0814daf0c2ea))
+
+
+### Bug Fixes
+
+* **memory:** update context log regarding POS pricing hardening ([225811f](https://github.com/Tenda-POS/tenda-pos-frontend/commit/225811fcf01ca606351309ad43710872a9c90cc6))
+
+
+### Documentation
+
+* **memory:** record recent context updates in context.md ([f0bc028](https://github.com/Tenda-POS/tenda-pos-frontend/commit/f0bc028be646568756be26f0222804b504dc3e7f))
+
 ## [4.0.0](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v2.6.0...v4.0.0) (2026-03-07)
 
 
