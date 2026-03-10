@@ -5,6 +5,7 @@ import { createPinia } from 'pinia'
 
 import App from './App.vue'
 import router from './router'
+import { clearUpdateResetState } from "./composables/useAppUpdateReset";
 import { useAuthStore } from './stores/auth'
 import { useCurrencyStore } from './stores/currency'
 import { ordersService } from './services/orders'
@@ -34,6 +35,15 @@ const authStore = useAuthStore()
 const currencyStore = useCurrencyStore()
 
 const bootstrap = async (): Promise<void> => {
+  const currentUrl = new URL(globalThis.location.href);
+
+  if (currentUrl.searchParams.has("appUpdated")) {
+    clearUpdateResetState();
+    currentUrl.searchParams.delete("appUpdated");
+    currentUrl.searchParams.delete("_t");
+    globalThis.history.replaceState({}, "", currentUrl.toString());
+  }
+
   try {
     // Initialize auth store
     await authStore.initialize()

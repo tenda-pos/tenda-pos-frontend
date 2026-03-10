@@ -1,6 +1,7 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { apiService } from "@/services/api";
 import { APP_VERSION } from "@/constants/version";
+import { shouldSuppressUpdatePrompt } from "@/composables/useAppUpdateReset";
 
 interface VersionResponse {
   version: string;
@@ -51,6 +52,11 @@ export function useVersionCheck() {
   const checkVersion = async () => {
     try {
       if (import.meta.env.DEV) {
+        updateAvailable.value = false;
+        return false;
+      }
+
+      if (shouldSuppressUpdatePrompt()) {
         updateAvailable.value = false;
         return false;
       }
