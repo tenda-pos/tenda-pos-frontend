@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+All notable changes to this project will be documented in this file.
 
 ### [4.3.2](https://github.com/Tenda-POS/tenda-pos-frontend/compare/v4.3.1...v4.3.2) (2026-03-10)
 
@@ -207,6 +207,3 @@ docs(memory): update context and tasks for release automation setup
 
 * **ci:** automate GitHub release creation and version check ([9351eda](https://github.com/Tenda-POS/tenda-pos-frontend/commit/9351eda9caaf7e65d5f1154de9f562d8e0a6f6e2))
 
-# Changelog
-
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.

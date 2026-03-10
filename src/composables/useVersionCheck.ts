@@ -11,6 +11,45 @@ interface VersionResponse {
   buildHash: string;
 }
 
+interface ParsedVersion {
+  major: number;
+  minor: number;
+  patch: number;
+}
+
+const VERSION_PATTERN = /^(\d+)\.(\d+)\.(\d+)$/;
+
+function parseVersion(version: string | null): ParsedVersion | null {
+  if (!version) return null;
+  const match = VERSION_PATTERN.exec(version.trim());
+  if (!match) return null;
+
+  return {
+    major: Number(match[1]),
+    minor: Number(match[2]),
+    patch: Number(match[3]),
+  };
+}
+
+function requiresForcedUpdate(server: string | null, client: string): boolean {
+  const serverParsed = parseVersion(server);
+  const clientParsed = parseVersion(client);
+
+  if (!serverParsed || !clientParsed) {
+    return false;
+  }
+
+  if (serverParsed.major !== clientParsed.major) {
+    return serverParsed.major > clientParsed.major;
+  }
+
+  if (serverParsed.minor !== clientParsed.minor) {
+    return serverParsed.minor > clientParsed.minor;
+  }
+
+  return serverParsed.patch > clientParsed.patch;
+}
+
 export function useVersionCheck() {
   const updateAvailable = ref(false);
   const serverVersion = ref<string | null>(null);
@@ -31,18 +70,18 @@ export function useVersionCheck() {
 
       const response = await apiService.get<VersionResponse>("/version");
       serverVersion.value = response.version;
-
-      updateAvailable.value = false;
+      updateAvailable.value = requiresForcedUpdate(
+        serverVersion.value,
+        clientVersion.value,
+      );
     } catch (error) {
       console.error("Failed to check version:", error);
     }
   };
 
   const startPeriodicCheck = (intervalMinutes = 30) => {
-    // Check immediately
     checkVersion();
 
-    // Then check periodically
     checkInterval = globalThis.setInterval(
       () => {
         checkVersion();

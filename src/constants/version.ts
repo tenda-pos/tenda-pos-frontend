@@ -1,3 +1,7 @@
-export const APP_VERSION = '4.3.2'
-export const BUILD_DATE = '2026-03-10'
-export const BUILD_TIMESTAMP = '2026-03-10T21:06:58.359Z'
+declare const __APP_VERSION__: string
+declare const __BUILD_DATE__: string
+declare const __BUILD_TIMESTAMP__: string
+
+export const APP_VERSION = __APP_VERSION__
+export const BUILD_DATE = __BUILD_DATE__
+export const BUILD_TIMESTAMP = __BUILD_TIMESTAMP__
