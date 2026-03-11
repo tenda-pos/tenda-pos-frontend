@@ -1,5 +1,3 @@
 #!/bin/bash
 
-pnpm run release
-
-git push --follow-tags origin dev
+pnpm run version:recommend

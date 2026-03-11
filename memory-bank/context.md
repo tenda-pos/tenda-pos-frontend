@@ -3,9 +3,9 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Memory-bank reconciliation and readiness for the next development task (March 10, 2026)
-- **Status**: Production-ready frontend with storefront, offline sync, reporting, mobile responsiveness, and settings/receipt customization features documented as complete in `tasks.md`
-- **Version**: Backend v3.0.0, Frontend v4.0.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
+- **Focus**: Product CSV round-trip documentation reconciliation and readiness for the next approved development task (March 11, 2026)
+- **Status**: Production-ready frontend with storefront, offline sync, reporting, receipt customization, receipt re-download, dual stock quantities, and product CSV round-trip import/export documented as complete in `tasks.md`
+- **Version**: Backend v5.4.0, Frontend v5.4.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
 - **Next**: Execute the next approved development task while keeping `tasks.md`, `plan.md`, and `context.md` aligned
 
 ## Current Status
@@ -51,6 +51,10 @@
 - **Docker multi-environment setup added (dev/local/prod variants)**
 - **Bulk pricing sanitization fix to prevent undefined values in unit price calculations**
 - **CSV import for products with field mapping and category products endpoint added**
+- **Admin product list now supports product CSV export for offline editing workflows**
+- **Bulk import field mapping now supports enriched product CSV metadata (VAT, markup, images, bulk prices, category IDs, dual stock quantities)**
+- **Frontend product/service types are aligned with expanded VAT metadata and dual stock quantity support**
+- **Receipt reprint/re-download from order history is implemented using shared receipt rendering utilities**
 - **Customer reactivation functionality with email activation added**
 - **User session timeout handling added**
 - **Cosofo Tanzania deployment workflow implemented with GitHub Actions**
@@ -58,6 +62,12 @@
 - **Fixed CI/CD deployment issues: image tag resolution and automated rollback functionality added**
 
 ## Current Focus
+
+- **Product CSV round-trip & inventory metadata** ✅ COMPLETED
+  - ✅ Added admin product-list export action for downloadable CSV exports
+  - ✅ Expanded bulk import mapping UI for enriched product metadata fields
+  - ✅ Aligned frontend types with expanded VAT metadata and dual stock quantities
+  - ✅ Verified frontend wiring with `npm run type-check`
 
 - **AWS S3 Private Bucket Migration** 🔄 IN PLANNING
   - 📋 Planning complete (see sessions/2026-03-06-s3-storage-migration.md)
@@ -67,7 +77,7 @@
   - ⏳ Status: Awaiting approval to proceed with implementation
 
 - **Frontend task ledger reconciliation** ✅ COMPLETED
-  - ✅ `package.json` version confirmed as `4.0.0`
+  - ✅ `package.json` version confirmed as `4.3.0`
   - ✅ `tasks.md` confirms currently documented frontend backlog items are completed through Sprint 11
   - ✅ `plan.md` and `context.md` should be treated as summary documents and kept aligned with `tasks.md`
   
@@ -92,12 +102,19 @@
 ## Reconciliation Notes
 
 - `package.json` is the canonical source of truth for project versions.
-- Backend `package.json` version confirmed as `3.0.0`.
-- Frontend `package.json` version confirmed as `4.0.0`.
+- Backend `package.json` version confirmed as `5.4.0`.
+- Frontend `package.json` version confirmed as `5.4.0`.
 - `tasks.md` is currently the most reliable source for frontend completion state; `context.md` and `plan.md` were reconciled on 2026-03-10 to remove stale version/status drift.
 - AWS S3 private-bucket image migration remains planned work and has not been marked complete in this reconciliation.
 
 ## Last Actions
+
+- **Completed product CSV round-trip admin UX and reconciled versions to 5.4.0** (March 11, 2026):
+  - Added product-list CSV export action using the current product filters
+  - Expanded bulk import mapping UI to support enriched CSV metadata fields
+  - Updated frontend product/service types for expanded VAT metadata and dual stock quantities
+  - Verified frontend changes with `npm run type-check`
+
 
 - **Fixed POS custom-price receipt regression and completed historical price/cost snapshot hardening** (March 10, 2026):
   - POS checkout sends each line item's effective `unitPrice` to the backend during order creation
@@ -105,6 +122,12 @@
   - POS cart pricing sync preserves `customPrice` when quantity or bulk-tier recalculation runs
   - Backend now persists immutable `unitCostSnapshot` and `catalogPriceSnapshot` per order item
   - Historical order stats/profitability no longer depend on mutable current product pricing after inventory edits
+
+- **Hardened app update reset flow for non-technical users** (March 10, 2026):
+  - Centralized frontend app-update reset handling in a shared composable so update badge and PWA prompt use one code path
+  - Forced app updates now log out with `APP_UPDATE`, clear browser cache storage, and redirect to `/login?appUpdated=1`
+  - Added short-lived reset markers to suppress repeated update prompts during the first boot after reload
+  - Frontend nginx cache policy now serves `index.html`, `manifest.webmanifest`, and service-worker entry files with no-cache while keeping hashed assets immutable
 
 - **Completed Phase 3.5: Storefront & Marketer System** (February 28, 2026):
   - Implemented public storefront page with product browsing, search, and cart

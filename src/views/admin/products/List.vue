@@ -12,6 +12,9 @@
           <router-link to="/admin/categories" class="bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center shadow-sm">
             <i class="ti ti-folder mr-2"></i> Categories
           </router-link>
+          <button @click="downloadExport" class="bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center shadow-sm" type="button">
+            <i class="ti ti-file-export mr-2"></i> Export
+          </button>
           <router-link to="/admin/products/bulk-import" class="bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center shadow-sm">
             <i class="ti ti-file-import mr-2"></i> Import
           </router-link>
@@ -176,10 +179,12 @@
                   {{ formatCurrency(product.price) }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <div v-if="product.trackStock" class="flex flex-col">
+                  <div v-if="product.trackStock" class="flex flex-col gap-1">
                     <span class="text-sm text-gray-900 font-medium" :class="{'text-red-600': product.stockQuantity <= product.lowStockThreshold}">
-                      {{ product.stockQuantity }} units
+                      Primary: {{ product.stockQuantity }} {{ product.quantityType === 'BOX' ? 'boxes' : 'units' }}
                     </span>
+                    <span class="text-xs text-gray-500">Units: {{ product.unitStockQuantity ?? product.stockQuantity ?? 0 }}</span>
+                    <span class="text-xs text-gray-500">Boxes: {{ product.boxStockQuantity ?? 0 }}</span>
                     <span v-if="product.stockQuantity <= product.lowStockThreshold && product.stockQuantity > 0" class="text-xs text-amber-600">
                       Low stock
                     </span>
@@ -285,10 +290,11 @@
     <div v-if="showStockModal" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
       <div class="bg-white rounded-lg p-6 max-w-sm w-full mx-4">
         <h3 class="text-lg font-medium text-gray-900 mb-4">Adjust Stock: {{ selectedProduct?.name }}</h3>
-        <p class="text-sm text-gray-500 mb-4">Current Stock: <strong>{{ selectedProduct?.stockQuantity }}</strong></p>
+        <p class="text-sm text-gray-500 mb-2">Primary Stock: <strong>{{ selectedProduct?.stockQuantity }}</strong> {{ selectedProduct?.quantityType === 'BOX' ? 'boxes' : 'units' }}</p>
+        <p class="text-xs text-gray-500 mb-4">Units: {{ selectedProduct?.unitStockQuantity ?? selectedProduct?.stockQuantity ?? 0 }} | Boxes: {{ selectedProduct?.boxStockQuantity ?? 0 }}</p>
         
         <div class="mb-4">
-          <label class="block text-sm font-medium text-gray-700 mb-1">Adjustment (+/-)</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Adjustment (+/- primary quantity)</label>
           <input type="number" v-model="stockAdjustment" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500">
         </div>
         
@@ -608,18 +614,24 @@ const fetchCategories = async () => {
   }
 }
 
+const buildProductQuery = () => {
+  const query: any = {
+    page: currentPage.value,
+    limit: limit.value,
+    isActive: true,
+  }
+
+  if (searchQuery.value) query.search = searchQuery.value
+  if (categoryFilter.value) query.categoryId = categoryFilter.value
+  if (stockFilter.value !== '') query.inStock = stockFilter.value
+
+  return query
+}
+
 const fetchProducts = async () => {
   try {
     loading.value = true
-    const query: any = {
-      page: currentPage.value,
-      limit: limit.value,
-      isActive: true,
-    }
-    
-    if (searchQuery.value) query.search = searchQuery.value
-    if (categoryFilter.value) query.categoryId = categoryFilter.value
-    if (stockFilter.value !== '') query.inStock = stockFilter.value
+    const query = buildProductQuery()
 
     const response = await productsService.getProducts(query)
     products.value = response.data
@@ -629,6 +641,15 @@ const fetchProducts = async () => {
     console.error('Failed to fetch products:', error)
   } finally {
     loading.value = false
+  }
+}
+
+const downloadExport = async () => {
+  try {
+    await productsService.downloadExportCsv(buildProductQuery())
+    success('Product CSV export started')
+  } catch (error) {
+    showError('Failed to export products')
   }
 }
 

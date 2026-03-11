@@ -2,7 +2,7 @@ import { openDB, type IDBPDatabase } from "idb";
 import type { CreateOrderDto } from "./orders";
 
 const DB_NAME = "tendapos-offline";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_NAME = "orders-queue";
 
 export interface OfflineOrderRecord {

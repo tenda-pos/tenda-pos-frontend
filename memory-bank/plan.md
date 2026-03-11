@@ -1,13 +1,13 @@
 # Tenda POS Frontend - Implementation Plan
 
-**Last Updated:** 2026-03-10
+**Last Updated:** 2026-03-11
 
 ## Plan Linked to `tasks.md`
 
 1. Maintain documentation alignment
    - Keep `context.md`, `tasks.md`, and `plan.md` synchronized as development continues
-   - Treat frontend `package.json` (`4.0.0`) as the canonical frontend version source
-   - Reflect cross-project version references using backend `package.json` (`3.0.0`)
+   - Treat frontend `package.json` (`5.4.0`) as the canonical frontend version source
+   - Reflect cross-project version references using backend `package.json` (`5.4.0`)
 
 2. Preserve completed execution history without re-opening completed work
    - Frontend `tasks.md` currently records completed work through Sprint 11
@@ -22,6 +22,17 @@
    - Use `tasks.md` as the canonical completion ledger
    - Update task state immediately when implementation begins or completes
    - Record non-obvious decisions in `decisions.md`
+
+5. Keep app updates reliable for non-technical users
+   - Use a single shared frontend update-reset flow instead of duplicating destructive cache/service-worker logic in multiple components
+   - Suppress repeated update prompts briefly after a forced update reset so the app can reboot cleanly
+   - Serve `index.html`, manifest, and service-worker entry files with no-cache headers while keeping hashed assets immutable
+
+6. Current approved implementation focus
+   - Preserve the completed order receipt reprint/re-download work as the current receipt baseline
+   - Preserve the completed dual stock quantity model and enriched product CSV export/import flow as the current inventory baseline
+   - Keep backend/frontend inventory, receipt, and CSV representations aligned before closing future related tasks
+   - Keep pending S3/image-storage planning explicit until implementation is approved
 
 ## Working Rules
 

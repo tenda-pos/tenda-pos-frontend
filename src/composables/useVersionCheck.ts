@@ -39,8 +39,15 @@ function requiresForcedUpdate(server: string | null, client: string): boolean {
     return false;
   }
 
-  // Force refresh only on breaking backend updates.
-  return serverParsed.major > clientParsed.major;
+  if (serverParsed.major !== clientParsed.major) {
+    return serverParsed.major > clientParsed.major;
+  }
+
+  if (serverParsed.minor !== clientParsed.minor) {
+    return serverParsed.minor > clientParsed.minor;
+  }
+
+  return serverParsed.patch > clientParsed.patch;
 }
 
 export function useVersionCheck() {
@@ -49,42 +56,32 @@ export function useVersionCheck() {
   const clientVersion = ref(APP_VERSION);
   let checkInterval: ReturnType<typeof setInterval> | null = null;
 
-  const checkVersion = async () => {
+  const checkVersion = async (): Promise<void> => {
     try {
       if (import.meta.env.DEV) {
         updateAvailable.value = false;
-        return false;
+        return;
       }
 
       if (shouldSuppressUpdatePrompt()) {
         updateAvailable.value = false;
-        return false;
+        return;
       }
 
       const response = await apiService.get<VersionResponse>("/version");
       serverVersion.value = response.version;
-
-      if (requiresForcedUpdate(serverVersion.value, clientVersion.value)) {
-        updateAvailable.value = true;
-        console.log(
-          `Update required: Server version ${serverVersion.value}, client version ${clientVersion.value}`,
-        );
-        return true;
-      }
-
-      updateAvailable.value = false;
-      return false;
+      updateAvailable.value = requiresForcedUpdate(
+        serverVersion.value,
+        clientVersion.value,
+      );
     } catch (error) {
       console.error("Failed to check version:", error);
-      return false;
     }
   };
 
   const startPeriodicCheck = (intervalMinutes = 30) => {
-    // Check immediately
     checkVersion();
 
-    // Then check periodically
     checkInterval = globalThis.setInterval(
       () => {
         checkVersion();

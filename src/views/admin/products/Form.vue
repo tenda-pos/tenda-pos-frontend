@@ -39,6 +39,8 @@ const form = reactive<CreateProductDto & { images: ProductImage[]; categoryIds: 
   isActive: true,
   trackStock: true,
   stockQuantity: 0,
+  unitStockQuantity: 0,
+  boxStockQuantity: 0,
   lowStockThreshold: 10,
   vatPercentage: undefined,
   vatExempt: false,
@@ -91,6 +93,8 @@ const loadProduct = async () => {
     form.isActive = product.isActive
     form.trackStock = product.trackStock
     form.stockQuantity = product.stockQuantity
+    form.unitStockQuantity = product.unitStockQuantity ?? product.stockQuantity ?? 0
+    form.boxStockQuantity = product.boxStockQuantity ?? 0
     form.lowStockThreshold = product.lowStockThreshold
     form.vatPercentage = product.vatPercentage
     form.vatExempt = product.vatExempt || false
@@ -196,8 +200,12 @@ const validateForm = (): boolean => {
     errors.costPrice = 'Cost price cannot be higher than selling price'
   }
 
-  if (form.stockQuantity !== undefined && form.stockQuantity < 0) {
-    errors.stockQuantity = 'Stock quantity cannot be negative'
+  if (form.unitStockQuantity !== undefined && form.unitStockQuantity < 0) {
+    errors.unitStockQuantity = 'Unit stock quantity cannot be negative'
+  }
+
+  if (form.boxStockQuantity !== undefined && form.boxStockQuantity < 0) {
+    errors.boxStockQuantity = 'Box stock quantity cannot be negative'
   }
 
   if (form.lowStockThreshold !== undefined && form.lowStockThreshold < 0) {
@@ -249,7 +257,9 @@ const saveProduct = async () => {
       categoryIds: [...form.categoryIds],
       isActive: form.isActive,
       trackStock: form.trackStock,
-      stockQuantity: Number(form.stockQuantity || 0),
+      stockQuantity: Number(form.quantityType === 'BOX' ? form.boxStockQuantity || 0 : form.unitStockQuantity || 0),
+      unitStockQuantity: Number(form.unitStockQuantity || 0),
+      boxStockQuantity: Number(form.boxStockQuantity || 0),
       lowStockThreshold: Number(form.lowStockThreshold || 10),
       vatPercentage: form.vatPercentage === undefined ? undefined : Number(form.vatPercentage),
       vatExempt: form.vatExempt,
@@ -781,24 +791,40 @@ onMounted(() => {
                   <option value="BOX">Box (Packaged items)</option>
                 </select>
                 <p class="mt-1 text-xs text-gray-500">
-                  {{ form.quantityType === 'BOX' ? 'Sold as boxes/packs' : 'Sold as individual units' }}
+                  {{ form.quantityType === 'BOX' ? 'Primary tracked selling quantity is boxes, but you can still store unit stock separately.' : 'Primary tracked selling quantity is units, but you can still store box stock separately.' }}
                 </p>
               </div>
 
-              <!-- Stock Quantity -->
+              <!-- Unit Stock Quantity -->
               <div>
-                <label for="current-stock" class="block text-sm font-medium text-gray-700 mb-1">Current Stock</label>
+                <label for="unit-stock" class="block text-sm font-medium text-gray-700 mb-1">Unit Stock</label>
                 <input
-                  id="current-stock"
-                  v-model.number="form.stockQuantity"
+                  id="unit-stock"
+                  v-model.number="form.unitStockQuantity"
                   type="number"
                   min="0"
                   class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                  :class="{ 'border-red-300': errors.stockQuantity, 'bg-gray-100': !form.trackStock }"
+                  :class="{ 'border-red-300': errors.unitStockQuantity, 'bg-gray-100': !form.trackStock }"
                   :disabled="!form.trackStock"
                   placeholder="0"
                 />
-                <p v-if="errors.stockQuantity" class="mt-1 text-sm text-red-600">{{ errors.stockQuantity }}</p>
+                <p v-if="errors.unitStockQuantity" class="mt-1 text-sm text-red-600">{{ errors.unitStockQuantity }}</p>
+              </div>
+
+              <!-- Box Stock Quantity -->
+              <div>
+                <label for="box-stock" class="block text-sm font-medium text-gray-700 mb-1">Box Stock</label>
+                <input
+                  id="box-stock"
+                  v-model.number="form.boxStockQuantity"
+                  type="number"
+                  min="0"
+                  class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  :class="{ 'border-red-300': errors.boxStockQuantity, 'bg-gray-100': !form.trackStock }"
+                  :disabled="!form.trackStock"
+                  placeholder="0"
+                />
+                <p v-if="errors.boxStockQuantity" class="mt-1 text-sm text-red-600">{{ errors.boxStockQuantity }}</p>
               </div>
 
               <!-- Low Stock Alert -->
