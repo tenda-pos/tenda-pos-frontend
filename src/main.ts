@@ -33,12 +33,13 @@ app.use(router)
 const { completeUpdateReset, isApplyingUpdate } = useAppUpdateReset();
 
 function isRecoverableAssetLoadFailure(error: unknown): boolean {
-  const errorMessage =
-    error instanceof Error
-      ? error.message
-      : typeof error === "string"
-        ? error
-        : "";
+  let errorMessage = "";
+
+  if (error instanceof Error) {
+    errorMessage = error.message;
+  } else if (typeof error === "string") {
+    errorMessage = error;
+  }
 
   return (
     errorMessage.includes("Failed to fetch dynamically imported module") ||
