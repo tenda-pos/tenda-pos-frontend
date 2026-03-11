@@ -1,8 +1,8 @@
 # Tenda POS Frontend - Developer Task List
 
 **Project:** tenda-pos-frontend
-**Version:** v4.3.0 (confirmed from `package.json` on 2026-03-10)
-**Last Updated:** 2026-03-10
+**Version:** v5.2.1 (confirmed from `package.json` on 2026-03-11)
+**Last Updated:** 2026-03-11
 **Team Size:** Cross-functional
 
 ---
