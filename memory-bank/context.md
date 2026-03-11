@@ -3,8 +3,8 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Product CSV round-trip documentation reconciliation and readiness for the next approved development task (March 11, 2026)
-- **Status**: Production-ready frontend with storefront, offline sync, reporting, receipt customization, receipt re-download, dual stock quantities, and product CSV round-trip import/export documented as complete in `tasks.md`
+- **Focus**: Production asset URL and PWA recovery documentation reconciliation and readiness for the next approved development task (March 11, 2026)
+- **Status**: Production-ready frontend with storefront, offline sync, reporting, receipt customization, receipt re-download, dual stock quantities, product CSV round-trip import/export, and production asset URL repair documented as complete in `tasks.md`
 - **Version**: Backend v5.4.0, Frontend v5.4.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
 - **Next**: Execute the next approved development task while keeping `tasks.md`, `plan.md`, and `context.md` aligned
 
@@ -55,6 +55,8 @@
 - **Bulk import field mapping now supports enriched product CSV metadata (VAT, markup, images, bulk prices, category IDs, dual stock quantities)**
 - **Frontend product/service types are aligned with expanded VAT metadata and dual stock quantity support**
 - **Receipt reprint/re-download from order history is implemented using shared receipt rendering utilities**
+- **Frontend asset URL normalization repairs stored localhost image URLs against the configured API origin in production**
+- **Admin product-list image rendering now normalizes asset URLs before binding in the UI**
 - **Customer reactivation functionality with email activation added**
 - **User session timeout handling added**
 - **Cosofo Tanzania deployment workflow implemented with GitHub Actions**
@@ -62,6 +64,12 @@
 - **Fixed CI/CD deployment issues: image tag resolution and automated rollback functionality added**
 
 ## Current Focus
+
+- **Production asset URL & PWA recovery hardening** ✅ COMPLETED
+  - ✅ Shared frontend asset resolver now repairs localhost asset URLs against the active API origin
+  - ✅ Admin product-list image rendering now passes through the shared asset resolver
+  - ✅ Existing stale-asset/PWA reset flow remains the browser-side mitigation for precache 404s after deploy
+  - ✅ Verified frontend changes with `npm run type-check`
 
 - **Product CSV round-trip & inventory metadata** ✅ COMPLETED
   - ✅ Added admin product-list export action for downloadable CSV exports
@@ -77,8 +85,8 @@
   - ⏳ Status: Awaiting approval to proceed with implementation
 
 - **Frontend task ledger reconciliation** ✅ COMPLETED
-  - ✅ `package.json` version confirmed as `4.3.0`
-  - ✅ `tasks.md` confirms currently documented frontend backlog items are completed through Sprint 11
+  - ✅ `package.json` version confirmed as `5.4.0`
+  - ✅ `tasks.md` confirms currently documented frontend backlog items are completed through Sprint 14
   - ✅ `plan.md` and `context.md` should be treated as summary documents and kept aligned with `tasks.md`
   
 - **Phase 3.5: Storefront & Marketer System** ✅ COMPLETED
@@ -108,6 +116,12 @@
 - AWS S3 private-bucket image migration remains planned work and has not been marked complete in this reconciliation.
 
 ## Last Actions
+
+- **Hardened production asset URL handling and confirmed PWA stale-asset recovery path** (March 11, 2026):
+  - Updated the shared frontend asset resolver to repair stored localhost image URLs against the configured API origin
+  - Updated the admin product list to normalize image URLs before binding thumbnails
+  - Confirmed the existing PWA/app-update reset flow remains the mitigation path for stale precache asset 404s after deploy
+  - Verified frontend changes with `npm run type-check`
 
 - **Completed product CSV round-trip admin UX and reconciled versions to 5.4.0** (March 11, 2026):
   - Added product-list CSV export action using the current product filters

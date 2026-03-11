@@ -10,20 +10,29 @@ export function resolveAssetUrl(path?: string | null): string | null {
     return null;
   }
 
-  if (
-    path.startsWith("http://") ||
-    path.startsWith("https://") ||
-    path.startsWith("data:")
-  ) {
-    return path;
-  }
-
   const apiBase = apiService.getBaseUrl();
 
   try {
-    const origin = new URL(apiBase).origin;
+    const apiOrigin = new URL(apiBase).origin;
+
+    if (path.startsWith("http://") || path.startsWith("https://")) {
+      const parsed = new URL(path);
+      if (
+        parsed.hostname === "localhost" ||
+        parsed.hostname === "127.0.0.1" ||
+        parsed.hostname === "0.0.0.0"
+      ) {
+        return `${apiOrigin}${parsed.pathname}${parsed.search}${parsed.hash}`;
+      }
+      return parsed.toString();
+    }
+
+    if (path.startsWith("data:")) {
+      return path;
+    }
+
     const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-    return `${origin}${normalizedPath}`;
+    return `${apiOrigin}${normalizedPath}`;
   } catch {
     return path;
   }
