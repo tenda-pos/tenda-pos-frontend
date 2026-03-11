@@ -12,6 +12,9 @@
           <router-link to="/admin/categories" class="bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center shadow-sm">
             <i class="ti ti-folder mr-2"></i> Categories
           </router-link>
+          <button @click="downloadExport" class="bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center shadow-sm" type="button">
+            <i class="ti ti-file-export mr-2"></i> Export
+          </button>
           <router-link to="/admin/products/bulk-import" class="bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center shadow-sm">
             <i class="ti ti-file-import mr-2"></i> Import
           </router-link>
@@ -611,18 +614,24 @@ const fetchCategories = async () => {
   }
 }
 
+const buildProductQuery = () => {
+  const query: any = {
+    page: currentPage.value,
+    limit: limit.value,
+    isActive: true,
+  }
+
+  if (searchQuery.value) query.search = searchQuery.value
+  if (categoryFilter.value) query.categoryId = categoryFilter.value
+  if (stockFilter.value !== '') query.inStock = stockFilter.value
+
+  return query
+}
+
 const fetchProducts = async () => {
   try {
     loading.value = true
-    const query: any = {
-      page: currentPage.value,
-      limit: limit.value,
-      isActive: true,
-    }
-    
-    if (searchQuery.value) query.search = searchQuery.value
-    if (categoryFilter.value) query.categoryId = categoryFilter.value
-    if (stockFilter.value !== '') query.inStock = stockFilter.value
+    const query = buildProductQuery()
 
     const response = await productsService.getProducts(query)
     products.value = response.data
@@ -632,6 +641,15 @@ const fetchProducts = async () => {
     console.error('Failed to fetch products:', error)
   } finally {
     loading.value = false
+  }
+}
+
+const downloadExport = async () => {
+  try {
+    await productsService.downloadExportCsv(buildProductQuery())
+    success('Product CSV export started')
+  } catch (error) {
+    showError('Failed to export products')
   }
 }
 

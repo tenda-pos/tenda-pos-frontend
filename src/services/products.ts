@@ -37,7 +37,7 @@ export interface CreateProductDto {
   lowStockThreshold?: number;
   vatPercentage?: number;
   vatExempt?: boolean;
-  vatRateType?: "STANDARD" | "REDUCED" | "ZERO_RATED";
+  vatRateType?: "STANDARD" | "REDUCED" | "ZERO_RATED" | "EXEMPT";
   images?: ProductImage[];
   quantityType?: "UNIT" | "BOX";
 }
@@ -66,7 +66,7 @@ export interface CsvValidationError {
 
 export interface CsvImportResult {
   created: number;
-  updated: number;
+  updated?: number;
   failed: number;
   errors: CsvValidationError[];
   warnings: string[];
@@ -156,6 +156,38 @@ export class ProductsService {
     document.body.appendChild(link);
     link.click();
     link.remove();
+  }
+
+  async downloadExportCsv(query?: ProductQueryDto): Promise<void> {
+    const params = new URLSearchParams();
+
+    if (query?.search) params.set('search', query.search);
+    if (query?.categoryId) params.set('categoryId', query.categoryId);
+    if (query?.isActive !== undefined) params.set('isActive', String(query.isActive));
+
+    const queryString = params.toString();
+    const response = await fetch(
+      `${apiService.getBaseUrl()}/products/export-csv${queryString ? `?${queryString}` : ''}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('accessToken') || ''}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Failed to export products');
+    }
+
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = 'products-export.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(blobUrl);
   }
 
   // Bulk Actions
