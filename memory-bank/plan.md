@@ -10,8 +10,8 @@
    - Reflect cross-project version references using backend `package.json` (`5.4.0`)
 
 2. Preserve completed execution history without re-opening completed work
-   - Frontend `tasks.md` currently records completed work through Sprint 11
-   - Keep completed storefront, offline sync, reporting, mobile, and settings/receipt tasks closed unless a new regression is identified
+   - Frontend `tasks.md` currently records completed work through Sprint 14
+   - Keep completed storefront, offline sync, reporting, mobile, settings/receipt, CSV, and production asset recovery tasks closed unless a new regression is identified
    - Use future task additions rather than rewriting completed history
 
 3. Keep planned-but-unfinished work explicit
@@ -30,8 +30,8 @@
 
 6. Current approved implementation focus
    - Preserve the completed order receipt reprint/re-download work as the current receipt baseline
-   - Preserve the completed dual stock quantity model and enriched product CSV export/import flow as the current inventory baseline
-   - Keep backend/frontend inventory, receipt, and CSV representations aligned before closing future related tasks
+   - Preserve the completed dual stock quantity model, enriched product CSV export/import flow, and production asset URL repair as the current frontend baseline
+   - Keep backend/frontend inventory, receipt, CSV, and asset URL representations aligned before closing future related tasks
    - Keep pending S3/image-storage planning explicit until implementation is approved
 
 ## Working Rules

@@ -10,6 +10,12 @@
 ### Changed
 - Treated `package.json` as the canonical version source and reconciled frontend memory-bank references to `v5.4.0`
 - Documented receipt re-download and enriched product CSV maintenance as part of the current frontend inventory baseline
+- Hardened frontend asset URL normalization so stored localhost image URLs are repaired against the configured API origin in production
+
+### Fixed - Production Asset URL & PWA Recovery Hardening
+- Updated the shared frontend asset resolver to rewrite localhost asset URLs to the active API origin
+- Updated the admin product list to normalize image URLs through the shared asset resolver instead of binding raw asset URLs
+- Confirmed the existing stale-asset/PWA recovery flow remains the browser-side mitigation for precache 404s after deploy
 
 ### Verified
 - `npm run type-check`

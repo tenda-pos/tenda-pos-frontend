@@ -189,6 +189,16 @@
 
 ---
 
+## Sprint 14: Production Asset URL & PWA Recovery Hardening
+
+| Task ID | Description | Priority | Status |
+| --- | --- | --- | --- |
+| TASK-223 | Repair frontend localhost asset URLs through the shared asset resolver | High | ✅ Completed |
+| TASK-224 | Normalize admin product-list image rendering through the shared asset resolver | High | ✅ Completed |
+| TASK-225 | Verify frontend stale-asset recovery path and asset URL fixes with type-check | High | ✅ Completed |
+
+---
+
 ## Progress Tracking
 
 | Sprint    | Total Tasks | Completed | In Progress | Not Started |
@@ -206,7 +216,8 @@
 | Sprint 11 |           6 |         6 |           0 |           0 |
 | Sprint 12 |           3 |         3 |           0 |           0 |
 | Sprint 13 |           4 |         4 |           0 |           0 |
-| **Total** |      **76** |    **76** |       **0** |       **0** |
+| Sprint 14 |           3 |         3 |           0 |           0 |
+| **Total** |      **79** |    **79** |       **0** |       **0** |
 
 ---
 
