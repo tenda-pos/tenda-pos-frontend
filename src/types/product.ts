@@ -47,6 +47,8 @@ export interface Product {
   isActive: boolean;
   trackStock: boolean;
   stockQuantity: number;
+  unitStockQuantity: number;
+  boxStockQuantity: number;
   lowStockThreshold: number;
   vatPercentage?: number;
   vatExempt?: boolean;
@@ -69,6 +71,8 @@ export interface CreateProductDto {
   isActive?: boolean;
   trackStock?: boolean;
   stockQuantity?: number;
+  unitStockQuantity?: number;
+  boxStockQuantity?: number;
   lowStockThreshold?: number;
   vatPercentage?: number;
   vatExempt?: boolean;
