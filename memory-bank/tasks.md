@@ -1,7 +1,7 @@
 # Tenda POS Frontend - Developer Task List
 
 **Project:** tenda-pos-frontend
-**Version:** v5.2.1 (confirmed from `package.json` on 2026-03-11)
+**Version:** v5.4.0 (confirmed from `package.json` on 2026-03-11)
 **Last Updated:** 2026-03-11
 **Team Size:** Cross-functional
 
@@ -178,6 +178,17 @@
 
 ---
 
+## Sprint 13: Product CSV Round-Trip & Inventory Metadata
+
+| Task ID | Description | Priority | Status |
+| --- | --- | --- | --- |
+| TASK-219 | Add admin product-list export action for downloadable CSV with active filters | High | ✅ Completed |
+| TASK-220 | Expand bulk import mapping UI to support enriched product CSV metadata fields | High | ✅ Completed |
+| TASK-221 | Align frontend product/service types with dual stock quantities and expanded VAT metadata | High | ✅ Completed |
+| TASK-222 | Verify product CSV frontend wiring against backend contract with passing type-check | High | ✅ Completed |
+
+---
+
 ## Progress Tracking
 
 | Sprint    | Total Tasks | Completed | In Progress | Not Started |
@@ -194,7 +205,8 @@
 | Sprint 10 |           4 |         4 |           0 |           0 |
 | Sprint 11 |           6 |         6 |           0 |           0 |
 | Sprint 12 |           3 |         3 |           0 |           0 |
-| **Total** |      **72** |    **72** |       **0** |       **0** |
+| Sprint 13 |           4 |         4 |           0 |           0 |
+| **Total** |      **76** |    **76** |       **0** |       **0** |
 
 ---
 

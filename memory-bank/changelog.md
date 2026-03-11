@@ -1,6 +1,20 @@
 # Tenda POS Changelog
 
-## [Unreleased] - 2026-03-06
+## [Unreleased] - 2026-03-11
+
+### Added - Product CSV Round-Trip Admin UX
+- Added admin product-list CSV export action for downloadable product exports
+- Expanded bulk import field mapping UI to support pricing, VAT, category, image, bulk-price, and dual-stock metadata fields
+- Updated frontend product/service typing to support expanded VAT metadata and CSV round-trip flows
+
+### Changed
+- Treated `package.json` as the canonical version source and reconciled frontend memory-bank references to `v5.4.0`
+- Documented receipt re-download and enriched product CSV maintenance as part of the current frontend inventory baseline
+
+### Verified
+- `npm run type-check`
+
+## [Previous Planning Baseline] - 2026-03-06
 
 ### Planning - AWS S3 Storage Migration
 - **Architecture Decision**: Migrate image storage to AWS S3 private bucket
