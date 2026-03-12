@@ -67,7 +67,7 @@
         </div>
         <div class="flex items-center gap-2">
           <button
-            @click="showBulkStockModal = true"
+            @click="openBulkStockModal"
             class="px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50 inline-flex items-center gap-2"
           >
             <i class="ti ti-package"></i>
@@ -355,15 +355,53 @@
         
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Adjustment (+/-)</label>
-            <input
-              v-model.number="bulkStockAdjustment"
-              type="number"
+            <label class="block text-sm font-medium text-gray-700 mb-1">Mode</label>
+            <select
+              v-model="bulkStockMode"
               class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
-              placeholder="e.g., +10 or -5"
-            />
-            <p class="mt-1 text-xs text-gray-500">Positive to increase, negative to decrease</p>
+            >
+              <option value="ADJUST">Adjust (+/-)</option>
+              <option value="RESET">Reset to zero</option>
+            </select>
           </div>
+
+          <template v-if="bulkStockMode === 'ADJUST'">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Unit Adjustment (+/-)</label>
+              <input
+                v-model.number="bulkUnitAdjustment"
+                type="number"
+                class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                placeholder="e.g., +10 or -5"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Box Adjustment (+/-)</label>
+              <input
+                v-model.number="bulkBoxAdjustment"
+                type="number"
+                class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                placeholder="e.g., +3 or -2"
+              />
+            </div>
+            <p class="text-xs text-gray-500">You can adjust Unit only, Box only, or both.</p>
+          </template>
+
+          <template v-else>
+            <div class="space-y-2">
+              <label class="block text-sm font-medium text-gray-700">Reset targets</label>
+              <label class="inline-flex items-center gap-2 text-sm text-gray-700">
+                <input v-model="bulkResetUnit" type="checkbox" class="rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
+                Reset Unit stock to 0
+              </label>
+              <label class="inline-flex items-center gap-2 text-sm text-gray-700">
+                <input v-model="bulkResetBox" type="checkbox" class="rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
+                Reset Box stock to 0
+              </label>
+              <p class="text-xs text-gray-500">Select one or both stock types to reset.</p>
+            </div>
+          </template>
           
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Reason (optional)</label>
@@ -378,14 +416,14 @@
         
         <div class="flex justify-end gap-3 mt-6">
           <button
-            @click="showBulkStockModal = false"
+            @click="closeBulkStockModal"
             class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Cancel
           </button>
           <button
             @click="executeBulkStockAdjustment"
-            :disabled="bulkActionProcessing || bulkStockAdjustment === 0"
+            :disabled="bulkActionProcessing || !canSubmitBulkStockAction"
             class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700 disabled:opacity-50 flex items-center gap-2"
           >
             <i v-if="bulkActionProcessing" class="ti ti-loader-2 animate-spin"></i>
@@ -578,13 +616,39 @@ const showBulkDeleteModal = ref(false)
 const showBulkCategoryModal = ref(false)
 
 // Bulk action form data
-const bulkStockAdjustment = ref(0)
+const bulkStockMode = ref<'ADJUST' | 'RESET'>('ADJUST')
+const bulkUnitAdjustment = ref(0)
+const bulkBoxAdjustment = ref(0)
+const bulkResetUnit = ref(false)
+const bulkResetBox = ref(false)
 const bulkStockReason = ref('')
 const bulkPriceType = ref<'fixed' | 'percentage'>('percentage')
 const bulkPriceOperation = ref<'increase' | 'decrease'>('increase')
 const bulkPriceValue = ref(0)
 const bulkCategoryId = ref<string | null>(null)
 const bulkActionProcessing = ref(false)
+
+const canSubmitBulkStockAction = computed(() => {
+  if (bulkStockMode.value === 'ADJUST') {
+    return bulkUnitAdjustment.value !== 0 || bulkBoxAdjustment.value !== 0
+  }
+
+  return bulkResetUnit.value || bulkResetBox.value
+})
+
+const openBulkStockModal = () => {
+  bulkStockMode.value = 'ADJUST'
+  bulkUnitAdjustment.value = 0
+  bulkBoxAdjustment.value = 0
+  bulkResetUnit.value = false
+  bulkResetBox.value = false
+  bulkStockReason.value = ''
+  showBulkStockModal.value = true
+}
+
+const closeBulkStockModal = () => {
+  showBulkStockModal.value = false
+}
 
 const debounceSearch = () => {
   clearTimeout(searchTimeout)
@@ -729,13 +793,17 @@ const clearSelection = () => {
 }
 
 const executeBulkStockAdjustment = async () => {
-  if (selectedProductIds.value.size === 0 || bulkStockAdjustment.value === 0) return
+  if (selectedProductIds.value.size === 0 || !canSubmitBulkStockAction.value) return
   
   bulkActionProcessing.value = true
   try {
     const result = await productsService.bulkAdjustStock({
       productIds: Array.from(selectedProductIds.value),
-      adjustment: bulkStockAdjustment.value,
+      mode: bulkStockMode.value,
+      unitAdjustment: bulkStockMode.value === 'ADJUST' ? bulkUnitAdjustment.value : undefined,
+      boxAdjustment: bulkStockMode.value === 'ADJUST' ? bulkBoxAdjustment.value : undefined,
+      resetUnit: bulkStockMode.value === 'RESET' ? bulkResetUnit.value : undefined,
+      resetBox: bulkStockMode.value === 'RESET' ? bulkResetBox.value : undefined,
       reason: bulkStockReason.value
     })
     
@@ -744,7 +812,7 @@ const executeBulkStockAdjustment = async () => {
       showError(`Failed to adjust ${result.failed} product(s)`)
     }
     
-    showBulkStockModal.value = false
+    closeBulkStockModal()
     clearSelection()
     await fetchProducts()
   } catch (error) {

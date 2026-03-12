@@ -161,29 +161,30 @@ export class ProductsService {
   async downloadExportCsv(query?: ProductQueryDto): Promise<void> {
     const params = new URLSearchParams();
 
-    if (query?.search) params.set('search', query.search);
-    if (query?.categoryId) params.set('categoryId', query.categoryId);
-    if (query?.isActive !== undefined) params.set('isActive', String(query.isActive));
+    if (query?.search) params.set("search", query.search);
+    if (query?.categoryId) params.set("categoryId", query.categoryId);
+    if (query?.isActive !== undefined)
+      params.set("isActive", String(query.isActive));
 
     const queryString = params.toString();
     const response = await fetch(
-      `${apiService.getBaseUrl()}/products/export-csv${queryString ? `?${queryString}` : ''}`,
+      `${apiService.getBaseUrl()}/products/export-csv${queryString ? `?${queryString}` : ""}`,
       {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('accessToken') || ''}`,
+          Authorization: `Bearer ${localStorage.getItem("accessToken") || ""}`,
         },
       },
     );
 
     if (!response.ok) {
-      throw new Error('Failed to export products');
+      throw new Error("Failed to export products");
     }
 
     const blob = await response.blob();
     const blobUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = blobUrl;
-    link.download = 'products-export.csv';
+    link.download = "products-export.csv";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -193,7 +194,11 @@ export class ProductsService {
   // Bulk Actions
   async bulkAdjustStock(payload: {
     productIds: string[];
-    adjustment: number;
+    mode: "ADJUST" | "RESET";
+    unitAdjustment?: number;
+    boxAdjustment?: number;
+    resetUnit?: boolean;
+    resetBox?: boolean;
     reason?: string;
   }): Promise<BulkActionResult> {
     return apiService.post("/products/bulk/adjust-stock", payload);

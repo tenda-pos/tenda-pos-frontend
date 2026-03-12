@@ -61,7 +61,7 @@
               @click.prevent="addToCart(product)"
               :class="[
                 'relative bg-white border border-gray-200 rounded-xl p-4 flex flex-col items-center text-center hover:border-primary-500 hover:shadow-md transition-all group',
-                (product.trackStock && getAvailableStockForType(product, product.quantityType === 'BOX' ? 'BOX' : 'UNIT') <= 0) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                (product.trackStock && getAvailableStockForType(product, resolveInitialQuantityType(product)) <= 0) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
               ]"
             >
               <button
@@ -94,7 +94,7 @@
               </div>
               
               <!-- Out of stock overlay -->
-              <div v-if="product.trackStock && getAvailableStockForType(product, product.quantityType === 'BOX' ? 'BOX' : 'UNIT') <= 0" class="absolute inset-0 bg-white/60 flex items-center justify-center rounded-xl backdrop-blur-[1px]">
+              <div v-if="product.trackStock && getAvailableStockForType(product, resolveInitialQuantityType(product)) <= 0" class="absolute inset-0 bg-white/60 flex items-center justify-center rounded-xl backdrop-blur-[1px]">
                 <span class="bg-red-100 text-red-800 text-xs font-bold px-2 py-1 rounded">Out of Stock</span>
               </div>
             </div>
@@ -1087,6 +1087,24 @@ const getAvailableStockForType = (product: Product, quantityType: SaleQuantityTy
   return Math.max(product.unitStockQuantity ?? product.stockQuantity ?? 0, 0)
 }
 
+const resolveInitialQuantityType = (product: Product): SaleQuantityType => {
+  const preferredType: SaleQuantityType = 'BOX'
+
+  if (!product.trackStock) {
+    return preferredType
+  }
+
+  if (getAvailableStockForType(product, preferredType) > 0) {
+    return preferredType
+  }
+
+  if (getAvailableStockForType(product, 'UNIT') > 0) {
+    return 'UNIT'
+  }
+
+  return preferredType
+}
+
 const getMaxAllowedQuantity = (product: Product, quantityType: SaleQuantityType): number => {
   if (!product.trackStock) {
     return Number.MAX_SAFE_INTEGER
@@ -1168,7 +1186,7 @@ const validateCartStockConstraints = (): string | null => {
 }
 
 const addToCart = (product: Product) => {
-  const defaultQuantityType: SaleQuantityType = (product.quantityType === 'BOX' ? 'BOX' : 'UNIT')
+  const defaultQuantityType = resolveInitialQuantityType(product)
 
   if (product.trackStock && getAvailableStockForType(product, defaultQuantityType) <= 0) {
     return
