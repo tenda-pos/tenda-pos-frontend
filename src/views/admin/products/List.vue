@@ -67,11 +67,19 @@
         </div>
         <div class="flex items-center gap-2">
           <button
-            @click="showBulkStockModal = true"
+            @click="openBulkStockModal"
             class="px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50 inline-flex items-center gap-2"
           >
             <i class="ti ti-package"></i>
             Adjust Stock
+          </button>
+          <button
+            v-if="businessSettingsStore.allowBulkProductImageUpdate"
+            @click="openBulkImageModal"
+            class="px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50 inline-flex items-center gap-2"
+          >
+            <i class="ti ti-photo-up"></i>
+            Update Image
           </button>
           <button
             @click="showBulkPriceModal = true"
@@ -355,15 +363,61 @@
         
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Adjustment (+/-)</label>
-            <input
-              v-model.number="bulkStockAdjustment"
-              type="number"
+            <label class="block text-sm font-medium text-gray-700 mb-1">Mode</label>
+            <select
+              v-model="bulkStockMode"
               class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
-              placeholder="e.g., +10 or -5"
-            />
-            <p class="mt-1 text-xs text-gray-500">Positive to increase, negative to decrease</p>
+            >
+              <option value="ADJUST">Adjust (+/-)</option>
+              <option value="RESET">Reset to zero</option>
+            </select>
           </div>
+
+          <template v-if="bulkStockMode === 'ADJUST'">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Unit Adjustment (+/-)</label>
+              <input
+                v-model.number="bulkUnitAdjustment"
+                type="number"
+                class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                placeholder="e.g., +10 or -5"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Box Adjustment (+/-)</label>
+              <input
+                v-model.number="bulkBoxAdjustment"
+                type="number"
+                class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                placeholder="e.g., +3 or -2"
+              />
+            </div>
+            <p class="text-xs text-gray-500">You can adjust Unit only, Box only, or both.</p>
+          </template>
+
+          <template v-else>
+            <div class="space-y-2">
+              <label class="block text-sm font-medium text-gray-700">Reset targets</label>
+              <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input
+                  v-model="bulkResetUnit"
+                  type="checkbox"
+                  class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                />
+                Reset Unit stock to 0
+              </label>
+              <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input
+                  v-model="bulkResetBox"
+                  type="checkbox"
+                  class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                />
+                Reset Box stock to 0
+              </label>
+              <p class="text-xs text-gray-500">Select one or both stock types to reset.</p>
+            </div>
+          </template>
           
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Reason (optional)</label>
@@ -378,14 +432,14 @@
         
         <div class="flex justify-end gap-3 mt-6">
           <button
-            @click="showBulkStockModal = false"
+            @click="closeBulkStockModal"
             class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Cancel
           </button>
           <button
             @click="executeBulkStockAdjustment"
-            :disabled="bulkActionProcessing || bulkStockAdjustment === 0"
+            :disabled="bulkActionProcessing || !canSubmitBulkStockAction"
             class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700 disabled:opacity-50 flex items-center gap-2"
           >
             <i v-if="bulkActionProcessing" class="ti ti-loader-2 animate-spin"></i>
@@ -527,6 +581,56 @@
       </div>
     </div>
 
+    <!-- Bulk Image Update Modal -->
+    <div v-if="showBulkImageModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Bulk Image Update</h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Apply one generic image to {{ selectedProductIds.size }} selected product(s)
+        </p>
+
+        <div class="space-y-4">
+          <div>
+            <label for="bulk-image-file" class="block text-sm font-medium text-gray-700 mb-1">Image</label>
+            <input
+              id="bulk-image-file"
+              ref="bulkImageInputRef"
+              type="file"
+              accept="image/jpeg,image/jpg,image/png,image/webp"
+              class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+              @change="onBulkImageSelected"
+            />
+            <p class="mt-1 text-xs text-gray-500">Supported: JPG, PNG, WebP (max 5MB)</p>
+          </div>
+
+          <div v-if="bulkImagePreviewUrl" class="rounded-lg border border-gray-200 p-3 bg-gray-50">
+            <img
+              :src="bulkImagePreviewUrl"
+              alt="Bulk image preview"
+              class="w-full h-40 object-contain rounded"
+            />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 mt-6">
+          <button
+            @click="closeBulkImageModal"
+            class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Cancel
+          </button>
+          <button
+            @click="executeBulkImageUpdate"
+            :disabled="bulkActionProcessing || !bulkImageFile"
+            class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700 disabled:opacity-50 flex items-center gap-2"
+          >
+            <i v-if="bulkActionProcessing" class="ti ti-loader-2 animate-spin"></i>
+            {{ bulkActionProcessing ? 'Applying...' : 'Apply Image' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
     <ToastContainer />
   </DashboardLayout>
 </template>
@@ -536,6 +640,7 @@ import { ref, computed, onMounted } from 'vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { getProductPlaceholder, resolveAssetUrl } from '@/utils/placeholder'
 import { productsService } from '@/services/products'
+import { settingsService } from '@/services/settings'
 import type { Product, Category } from '@/types/product'
 import { useToast } from '@/composables/useToast'
 import ToastContainer from '@/components/ToastContainer.vue'
@@ -576,15 +681,76 @@ const showBulkStockModal = ref(false)
 const showBulkPriceModal = ref(false)
 const showBulkDeleteModal = ref(false)
 const showBulkCategoryModal = ref(false)
+const showBulkImageModal = ref(false)
 
 // Bulk action form data
-const bulkStockAdjustment = ref(0)
+const bulkStockMode = ref<'ADJUST' | 'RESET'>('ADJUST')
+const bulkUnitAdjustment = ref(0)
+const bulkBoxAdjustment = ref(0)
+const bulkResetUnit = ref(false)
+const bulkResetBox = ref(false)
 const bulkStockReason = ref('')
 const bulkPriceType = ref<'fixed' | 'percentage'>('percentage')
 const bulkPriceOperation = ref<'increase' | 'decrease'>('increase')
 const bulkPriceValue = ref(0)
 const bulkCategoryId = ref<string | null>(null)
 const bulkActionProcessing = ref(false)
+const bulkImageInputRef = ref<HTMLInputElement | null>(null)
+const bulkImageFile = ref<File | null>(null)
+const bulkImagePreviewUrl = ref<string | null>(null)
+
+const canSubmitBulkStockAction = computed(() => {
+  if (bulkStockMode.value === 'ADJUST') {
+    return bulkUnitAdjustment.value !== 0 || bulkBoxAdjustment.value !== 0
+  }
+
+  return bulkResetUnit.value || bulkResetBox.value
+})
+
+const openBulkStockModal = () => {
+  bulkStockMode.value = 'ADJUST'
+  bulkUnitAdjustment.value = 0
+  bulkBoxAdjustment.value = 0
+  bulkResetUnit.value = false
+  bulkResetBox.value = false
+  bulkStockReason.value = ''
+  showBulkStockModal.value = true
+}
+
+const closeBulkStockModal = () => {
+  showBulkStockModal.value = false
+}
+
+const openBulkImageModal = () => {
+  bulkImageFile.value = null
+  bulkImagePreviewUrl.value = null
+  if (bulkImageInputRef.value) {
+    bulkImageInputRef.value.value = ''
+  }
+  showBulkImageModal.value = true
+}
+
+const closeBulkImageModal = () => {
+  showBulkImageModal.value = false
+  bulkImageFile.value = null
+  bulkImagePreviewUrl.value = null
+  if (bulkImageInputRef.value) {
+    bulkImageInputRef.value.value = ''
+  }
+}
+
+const onBulkImageSelected = (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0] ?? null
+  bulkImageFile.value = file
+
+  if (!file) {
+    bulkImagePreviewUrl.value = null
+    return
+  }
+
+  bulkImagePreviewUrl.value = URL.createObjectURL(file)
+}
 
 const debounceSearch = () => {
   clearTimeout(searchTimeout)
@@ -729,13 +895,17 @@ const clearSelection = () => {
 }
 
 const executeBulkStockAdjustment = async () => {
-  if (selectedProductIds.value.size === 0 || bulkStockAdjustment.value === 0) return
+  if (selectedProductIds.value.size === 0 || !canSubmitBulkStockAction.value) return
   
   bulkActionProcessing.value = true
   try {
     const result = await productsService.bulkAdjustStock({
       productIds: Array.from(selectedProductIds.value),
-      adjustment: bulkStockAdjustment.value,
+      mode: bulkStockMode.value,
+      unitAdjustment: bulkStockMode.value === 'ADJUST' ? bulkUnitAdjustment.value : undefined,
+      boxAdjustment: bulkStockMode.value === 'ADJUST' ? bulkBoxAdjustment.value : undefined,
+      resetUnit: bulkStockMode.value === 'RESET' ? bulkResetUnit.value : undefined,
+      resetBox: bulkStockMode.value === 'RESET' ? bulkResetBox.value : undefined,
       reason: bulkStockReason.value
     })
     
@@ -744,7 +914,7 @@ const executeBulkStockAdjustment = async () => {
       showError(`Failed to adjust ${result.failed} product(s)`)
     }
     
-    showBulkStockModal.value = false
+    closeBulkStockModal()
     clearSelection()
     await fetchProducts()
   } catch (error) {
@@ -776,6 +946,37 @@ const executeBulkPriceAdjustment = async () => {
     await fetchProducts()
   } catch (error) {
     showError('Failed to adjust prices')
+  } finally {
+    bulkActionProcessing.value = false
+  }
+}
+
+const executeBulkImageUpdate = async () => {
+  if (selectedProductIds.value.size === 0 || !bulkImageFile.value) return
+
+  bulkActionProcessing.value = true
+  try {
+    const uploaded = await settingsService.uploadSingleImage(bulkImageFile.value)
+    const result = await productsService.bulkUpdateImage({
+      productIds: Array.from(selectedProductIds.value),
+      image: {
+        url: uploaded.url,
+        filename: bulkImageFile.value.name,
+        mimeType: bulkImageFile.value.type || 'image/jpeg',
+        size: bulkImageFile.value.size,
+      },
+    })
+
+    success(`Image updated for ${result.success} product(s)`)
+    if (result.failed > 0) {
+      showError(`Failed to update image for ${result.failed} product(s)`)
+    }
+
+    closeBulkImageModal()
+    clearSelection()
+    await fetchProducts()
+  } catch (error) {
+    showError('Failed to apply bulk image update')
   } finally {
     bulkActionProcessing.value = false
   }

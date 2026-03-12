@@ -48,7 +48,7 @@ const form = reactive<CreateProductDto & { images: ProductImage[]; categoryIds: 
   images: [],
   categoryIds: [],
   bulkPrices: [],
-  quantityType: 'UNIT',
+  quantityType: 'BOX',
 })
 
 const selectedCategories = computed(() =>
@@ -101,7 +101,7 @@ const loadProduct = async () => {
     form.vatRateType = product.vatRateType || 'STANDARD'
     form.images = product.images || []
     form.bulkPrices = product.bulkPrices || []
-    form.quantityType = product.quantityType || 'UNIT'
+    form.quantityType = product.quantityType || 'BOX'
 
     // Prefer persisted markup values, fallback to computed value for legacy records
     if (product.markupType && product.markupValue !== undefined) {

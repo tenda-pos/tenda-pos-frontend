@@ -19,6 +19,7 @@ export interface BusinessSettings {
   // Receipt settings
   receiptDesign?: "modern" | "classic" | "minimal";
   receiptNumberPrefix?: string;
+  allowBulkProductImageUpdate?: boolean;
 }
 
 export interface UpdateBusinessSettingsDto {
@@ -40,6 +41,7 @@ export interface UpdateBusinessSettingsDto {
   // Receipt settings
   receiptDesign?: "modern" | "classic" | "minimal";
   receiptNumberPrefix?: string;
+  allowBulkProductImageUpdate?: boolean;
 }
 
 export class SettingsService {

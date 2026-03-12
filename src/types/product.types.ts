@@ -33,7 +33,7 @@ export const ProductSchema = z.object({
   unitStockQuantity: z.number().min(0).default(0),
   boxStockQuantity: z.number().min(0).default(0),
   lowStockThreshold: z.number().min(0),
-  quantityType: z.nativeEnum(QuantityType).default(QuantityType.UNIT),
+  quantityType: z.nativeEnum(QuantityType).default(QuantityType.BOX),
   bulkPrices: z.array(BulkPriceSchema),
   createdBy: z.string().uuid(),
   updatedBy: z.string().uuid(),
@@ -53,7 +53,7 @@ export const CreateProductDtoSchema = z.object({
   unitStockQuantity: z.number().min(0).default(0),
   boxStockQuantity: z.number().min(0).default(0),
   lowStockThreshold: z.number().min(0),
-  quantityType: z.nativeEnum(QuantityType).default(QuantityType.UNIT),
+  quantityType: z.nativeEnum(QuantityType).default(QuantityType.BOX),
   isActive: z.boolean().default(true),
   bulkPrices: z.array(BulkPriceSchema).optional(),
 });
