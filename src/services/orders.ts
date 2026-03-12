@@ -5,13 +5,14 @@ export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 
 export type PaymentMethod = "CASH" | "BANK_TRANSFER";
 
 export interface OrderItem {
-  id: string
-  productId: string
-  productName: string
-  quantity: number
-  unitPrice: number
-  totalPrice: number
-  bulkPriceApplied?: boolean
+  id: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+  bulkPriceApplied?: boolean;
+  quantityTypeSnapshot?: "UNIT" | "BOX";
 }
 
 export interface CreateOrderResult {
@@ -81,20 +82,21 @@ export interface OrderStats {
 }
 
 export interface CreateOrderDto {
-  customerId?: string
-  customerEmail?: string
-  customerName?: string
-  customerFirstName?: string
-  customerLastName?: string
-  customerPhone?: string
-  customerTin?: string
-  paymentMethod?: PaymentMethod
+  customerId?: string;
+  customerEmail?: string;
+  customerName?: string;
+  customerFirstName?: string;
+  customerLastName?: string;
+  customerPhone?: string;
+  customerTin?: string;
+  paymentMethod?: PaymentMethod;
   items: Array<{
-    productId: string
-    quantity: number
-    unitPrice?: number
-  }>
-  idempotencyKey: string
+    productId: string;
+    quantity: number;
+    unitPrice?: number;
+    quantityType?: "UNIT" | "BOX";
+  }>;
+  idempotencyKey: string;
 }
 
 export interface PaginatedOrders {

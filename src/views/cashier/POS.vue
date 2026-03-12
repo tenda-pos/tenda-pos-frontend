@@ -61,7 +61,7 @@
               @click.prevent="addToCart(product)"
               :class="[
                 'relative bg-white border border-gray-200 rounded-xl p-4 flex flex-col items-center text-center hover:border-primary-500 hover:shadow-md transition-all group',
-                (product.trackStock && product.stockQuantity <= 0) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                (product.trackStock && getAvailableStockForType(product, product.quantityType === 'BOX' ? 'BOX' : 'UNIT') <= 0) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
               ]"
             >
               <button
@@ -94,7 +94,7 @@
               </div>
               
               <!-- Out of stock overlay -->
-              <div v-if="product.trackStock && product.stockQuantity <= 0" class="absolute inset-0 bg-white/60 flex items-center justify-center rounded-xl backdrop-blur-[1px]">
+              <div v-if="product.trackStock && getAvailableStockForType(product, product.quantityType === 'BOX' ? 'BOX' : 'UNIT') <= 0" class="absolute inset-0 bg-white/60 flex items-center justify-center rounded-xl backdrop-blur-[1px]">
                 <span class="bg-red-100 text-red-800 text-xs font-bold px-2 py-1 rounded">Out of Stock</span>
               </div>
             </div>
@@ -144,7 +144,7 @@
             <p class="text-xs mt-2">Scan a barcode or select a product</p>
           </div>
           <ul v-else class="space-y-3">
-            <li v-for="(item, index) in cart" :key="index" class="flex flex-col p-3 border border-gray-100 bg-gray-50 rounded-lg group">
+            <li v-for="(item, index) in cart" :key="`${item.product.id}-${item.quantityType}-${index}`" class="flex flex-col p-3 border border-gray-100 bg-gray-50 rounded-lg group">
               <div class="flex justify-between items-start mb-2">
                 <div class="pr-2 flex-1">
                   <h4 class="text-sm font-medium text-gray-900 line-clamp-1">{{ item.product.name }}</h4>
@@ -173,6 +173,9 @@
                     </p>
                   </div>
                   <p v-else class="text-xs text-gray-500">{{ formatCurrency(item.unitPrice) }}</p>
+                  <p class="text-xs text-gray-500 mt-1">
+                    In stock: {{ getAvailableStockForType(item.product, item.quantityType) }} {{ item.quantityType === 'BOX' ? 'boxes' : 'units' }}
+                  </p>
                 </div>
                 <div class="text-right">
                   <p class="text-sm font-bold text-gray-900">{{ formatCurrency(item.quantity * item.unitPrice) }}</p>
@@ -180,6 +183,14 @@
               </div>
               <div class="flex justify-between items-center mt-auto">
                 <div class="flex items-center gap-2">
+                  <select
+                    v-model="item.quantityType"
+                    @change="syncCartItemState(item)"
+                    class="h-8 px-2 text-xs border border-gray-200 rounded-md bg-white"
+                  >
+                    <option value="UNIT">Units</option>
+                    <option value="BOX">Boxes</option>
+                  </select>
                   <div class="flex items-center bg-white border border-gray-200 rounded-md overflow-hidden">
                     <button @click="updateQuantity(index, -1)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-primary-600">
                       <i class="ti ti-minus text-xs"></i>
@@ -831,9 +842,12 @@ const categoryFilter = ref('')
 const searchInput = ref<HTMLInputElement | null>(null)
 
 // Cart State
+type SaleQuantityType = 'UNIT' | 'BOX'
+
 interface CartItem {
   product: Product
   quantity: number
+  quantityType: SaleQuantityType
   unitPrice: number
   selectedBulkPrice?: { quantity: number; price: number }
   customPrice?: number
@@ -1065,16 +1079,24 @@ const handleBarcodeScan = () => {
   }
 }
 
-const getMaxAllowedQuantity = (product: Product): number => {
+const getAvailableStockForType = (product: Product, quantityType: SaleQuantityType): number => {
+  if (quantityType === 'BOX') {
+    return Math.max(product.boxStockQuantity ?? 0, 0)
+  }
+
+  return Math.max(product.unitStockQuantity ?? product.stockQuantity ?? 0, 0)
+}
+
+const getMaxAllowedQuantity = (product: Product, quantityType: SaleQuantityType): number => {
   if (!product.trackStock) {
     return Number.MAX_SAFE_INTEGER
   }
 
-  return Math.max(product.stockQuantity, 0)
+  return getAvailableStockForType(product, quantityType)
 }
 
 const getAvailableBulkPrices = (item: CartItem) => {
-  const maxQuantity = getMaxAllowedQuantity(item.product)
+  const maxQuantity = getMaxAllowedQuantity(item.product, item.quantityType)
   return (item.product.bulkPrices ?? [])
     .filter((bp) => bp.quantity <= maxQuantity)
     .slice()
@@ -1102,7 +1124,7 @@ const applyCartItemPricing = (item: CartItem) => {
 }
 
 const syncCartItemState = (item: CartItem) => {
-  const maxQuantity = getMaxAllowedQuantity(item.product)
+  const maxQuantity = getMaxAllowedQuantity(item.product, item.quantityType)
 
   if (item.quantity > maxQuantity) {
     item.quantity = maxQuantity
@@ -1127,14 +1149,16 @@ const syncCartItemState = (item: CartItem) => {
 
 const validateCartStockConstraints = (): string | null => {
   for (const item of cart.value) {
-    if (item.product.trackStock && item.quantity > item.product.stockQuantity) {
-      return `${item.product.name} only has ${item.product.stockQuantity} in stock.`
+    const availableStock = getAvailableStockForType(item.product, item.quantityType)
+
+    if (item.product.trackStock && item.quantity > availableStock) {
+      return `${item.product.name} only has ${availableStock} ${item.quantityType === 'BOX' ? 'boxes' : 'units'} in stock.`
     }
 
     if (
       item.selectedBulkPrice &&
       item.product.trackStock &&
-      item.selectedBulkPrice.quantity > item.product.stockQuantity
+      item.selectedBulkPrice.quantity > getAvailableStockForType(item.product, item.quantityType)
     ) {
       return `Selected wholesale tier for ${item.product.name} exceeds available stock.`
     }
@@ -1144,14 +1168,16 @@ const validateCartStockConstraints = (): string | null => {
 }
 
 const addToCart = (product: Product) => {
-  if (product.trackStock && product.stockQuantity <= 0) {
+  const defaultQuantityType: SaleQuantityType = (product.quantityType === 'BOX' ? 'BOX' : 'UNIT')
+
+  if (product.trackStock && getAvailableStockForType(product, defaultQuantityType) <= 0) {
     return
   }
 
-  const existing = cart.value.find(item => item.product.id === product.id)
+  const existing = cart.value.find(item => item.product.id === product.id && item.quantityType === defaultQuantityType)
   
   if (existing) {
-    const maxQuantity = getMaxAllowedQuantity(existing.product)
+    const maxQuantity = getMaxAllowedQuantity(existing.product, existing.quantityType)
     if (existing.quantity < maxQuantity) {
       existing.quantity++
       syncCartItemState(existing)
@@ -1160,6 +1186,7 @@ const addToCart = (product: Product) => {
     const newItem: CartItem = {
       product,
       quantity: 1,
+      quantityType: defaultQuantityType,
       unitPrice: product.price
     }
     syncCartItemState(newItem)
@@ -1175,7 +1202,7 @@ const addToCart = (product: Product) => {
 
 const updateQuantity = (index: number, delta: number) => {
   const item = cart.value[index]
-  const maxQuantity = getMaxAllowedQuantity(item.product)
+  const maxQuantity = getMaxAllowedQuantity(item.product, item.quantityType)
   const newQ = item.quantity + delta
 
   if (newQ > maxQuantity) {
@@ -1380,6 +1407,7 @@ const processOrder = async () => {
     const orderItems = cart.value.map(item => ({
       productId: item.product.id,
       quantity: item.quantity,
+      quantityType: item.quantityType,
       unitPrice: item.unitPrice,
     }))
 
