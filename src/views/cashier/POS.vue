@@ -144,7 +144,16 @@
             <p class="text-xs mt-2">Scan a barcode or select a product</p>
           </div>
           <ul v-else class="space-y-3">
-            <li v-for="(item, index) in cart" :key="`${item.product.id}-${item.quantityType}-${index}`" class="flex flex-col p-3 border border-gray-100 bg-gray-50 rounded-lg group">
+            <li
+              v-for="(item, index) in cart"
+              :key="`${item.product.id}-${item.quantityType}-${index}`"
+              :class="[
+                'flex flex-col p-3 border rounded-lg group',
+                isCartItemStockInvalid(item)
+                  ? 'bg-red-50 border-red-300 shadow-[0_0_0_1px_rgba(239,68,68,0.15)]'
+                  : 'bg-gray-50 border-gray-100',
+              ]"
+            >
               <div class="flex justify-between items-start mb-2">
                 <div class="pr-2 flex-1">
                   <h4 class="text-sm font-medium text-gray-900 line-clamp-1">{{ item.product.name }}</h4>
@@ -208,10 +217,20 @@
                     <i class="ti ti-edit text-sm"></i>
                   </button>
                 </div>
-                <button @click="removeFromCart(index)" class="text-red-400 hover:text-red-600 p-1.5 rounded-md hover:bg-red-50 transition-colors">
-                  <i class="ti ti-trash"></i>
+                <button 
+                  @click="removeFromCart(index)" 
+                  class="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-md opacity-0 group-hover:opacity-100 transition-opacity"
+                  title="Remove item"
+                >
+                  <i class="ti ti-trash text-sm"></i>
                 </button>
               </div>
+              <p
+                v-if="getCartItemStockError(item)"
+                class="mt-2 rounded-md border border-red-200 bg-red-100 px-2 py-1 text-xs font-medium text-red-700"
+              >
+                {{ getCartItemStockError(item) }}
+              </p>
             </li>
           </ul>
         </div>
@@ -258,11 +277,14 @@
           
           <button 
             @click="openCheckoutModal"
-            :disabled="cart.length === 0"
+            :disabled="cart.length === 0 || !!cartStockValidationError"
             class="w-full bg-primary-600 text-white hover:bg-primary-700 py-3 rounded-lg text-base font-bold shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2"
           >
             <i class="ti ti-credit-card"></i> Charge {{ formatCurrency(total) }}
           </button>
+          <p v-if="cartStockValidationError" class="mt-2 text-xs font-medium text-red-600">
+            {{ cartStockValidationError }}
+          </p>
         </div>
       </div>
     </div>
@@ -1031,6 +1053,8 @@ const canCompletePayment = computed(() => {
   return true
 })
 
+const cartStockValidationError = computed(() => validateCartStockConstraints())
+
 const openProductLightbox = (product: Product) => {
   const images = product.images && product.images.length > 0
     ? product.images
@@ -1113,6 +1137,29 @@ const getMaxAllowedQuantity = (product: Product, quantityType: SaleQuantityType)
   return getAvailableStockForType(product, quantityType)
 }
 
+const getCartItemStockError = (item: CartItem): string | null => {
+  if (!item.product.trackStock) {
+    return null
+  }
+
+  const availableStock = getAvailableStockForType(item.product, item.quantityType)
+  const quantityLabel = item.quantityType === 'BOX' ? 'boxes' : 'units'
+
+  if (availableStock <= 0) {
+    return `No ${quantityLabel} left for ${item.product.name}. Switch quantity type or remove this item.`
+  }
+
+  if (item.quantity > availableStock) {
+    return `${item.product.name} only has ${availableStock} ${quantityLabel} in stock.`
+  }
+
+  return null
+}
+
+const isCartItemStockInvalid = (item: CartItem): boolean => {
+  return getCartItemStockError(item) !== null
+}
+
 const getAvailableBulkPrices = (item: CartItem) => {
   const maxQuantity = getMaxAllowedQuantity(item.product, item.quantityType)
   return (item.product.bulkPrices ?? [])
@@ -1143,6 +1190,13 @@ const applyCartItemPricing = (item: CartItem) => {
 
 const syncCartItemState = (item: CartItem) => {
   const maxQuantity = getMaxAllowedQuantity(item.product, item.quantityType)
+
+  if (item.product.trackStock && maxQuantity <= 0) {
+    item.quantity = 1
+    item.selectedBulkPrice = undefined
+    applyCartItemPricing(item)
+    return
+  }
 
   if (item.quantity > maxQuantity) {
     item.quantity = maxQuantity
