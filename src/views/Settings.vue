@@ -179,6 +179,29 @@
               </div>
             </div>
 
+            <div>
+              <div class="flex items-start justify-between rounded-lg border border-gray-200 p-4">
+                <div class="pr-4">
+                  <label for="allow-bulk-product-image-update" class="text-sm font-medium text-gray-900">
+                    Enable Bulk Product Image Override
+                  </label>
+                  <p class="mt-1 text-sm text-gray-500">
+                    Show the bulk image action in Product Inventory so Admin can apply one generic image to selected products.
+                  </p>
+                </div>
+                <label for="allow-bulk-product-image-update" class="relative inline-flex items-center cursor-pointer">
+                  <input
+                    id="allow-bulk-product-image-update"
+                    v-model="businessForm.allowBulkProductImageUpdate"
+                    type="checkbox"
+                    class="sr-only peer"
+                    @change="markTabAsDirty('business')"
+                  />
+                  <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-blue-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:border-gray-300 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
+                </label>
+              </div>
+            </div>
+
             <!-- Address -->
             <div>
               <label for="business-address" class="block text-sm font-medium text-gray-700 mb-1">Address</label>
@@ -738,9 +761,9 @@
           Discard Changes
         </button>
         <button
-          v-if="currentTab === 'business'"
+          v-if="currentTab === 'business' || currentTab === 'appearance' || currentTab === 'receipt'"
           @click="saveBusinessSettings"
-          :disabled="!tabHasUnsavedChanges('business') || saving"
+          :disabled="!tabHasUnsavedChanges(currentTab) || saving"
           class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <i v-if="saving" class="ti ti-loader animate-spin mr-2"></i>
@@ -1074,6 +1097,7 @@ const discardTabChanges = (tabKey: string) => {
       accentColor: businessSettings.value.accentColor || '#10B981',
       receiptDesign: businessSettings.value.receiptDesign || 'modern',
       receiptNumberPrefix: businessSettings.value.receiptNumberPrefix || 'REC-',
+      allowBulkProductImageUpdate: businessSettings.value.allowBulkProductImageUpdate ?? false,
     }
     logoPreview.value = businessForm.value.logoUrl
     placeholderPreview.value = businessForm.value.defaultProductPlaceholderUrl
@@ -1119,6 +1143,7 @@ const loadBusinessSettings = async () => {
       accentColor: businessSettings.value.accentColor || '#10B981',
       receiptDesign: businessSettings.value.receiptDesign || 'modern',
       receiptNumberPrefix: businessSettings.value.receiptNumberPrefix || 'REC-',
+      allowBulkProductImageUpdate: businessSettings.value.allowBulkProductImageUpdate ?? false,
     }
     if (businessForm.value.logoUrl) {
       logoPreview.value = businessForm.value.logoUrl
