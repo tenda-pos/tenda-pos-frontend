@@ -26,6 +26,7 @@ export interface BusinessSettings {
   receiptFooter?: string;
   receiptPaperSize?: ReceiptPaperSize;
   markupCalculationMode?: MarkupCalculationMode;
+  allowBulkProductImageUpdate?: boolean;
 }
 
 export interface AppSettings {
@@ -47,6 +48,7 @@ const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
   receiptFooter: "Thank you for your business!",
   receiptPaperSize: ReceiptPaperSize.MM_80,
   markupCalculationMode: MarkupCalculationMode.FLEXIBLE,
+  allowBulkProductImageUpdate: false,
 };
 
 export const useBusinessSettingsStore = defineStore('businessSettings', () => {
@@ -80,6 +82,9 @@ export const useBusinessSettingsStore = defineStore('businessSettings', () => {
     () =>
       settings.value?.business?.markupCalculationMode ||
       DEFAULT_BUSINESS_SETTINGS.markupCalculationMode,
+  );
+  const allowBulkProductImageUpdate = computed(
+    () => settings.value?.business?.allowBulkProductImageUpdate ?? false,
   );
 
   const hasCustomBranding = computed(() => {
@@ -167,6 +172,7 @@ export const useBusinessSettingsStore = defineStore('businessSettings', () => {
     receiptFooter,
     receiptPaperSize,
     markupCalculationMode,
+    allowBulkProductImageUpdate,
     hasCustomBranding,
     // Actions
     fetchSettings,

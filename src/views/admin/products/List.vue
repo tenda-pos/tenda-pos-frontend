@@ -74,6 +74,14 @@
             Adjust Stock
           </button>
           <button
+            v-if="businessSettingsStore.allowBulkProductImageUpdate"
+            @click="openBulkImageModal"
+            class="px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50 inline-flex items-center gap-2"
+          >
+            <i class="ti ti-photo-up"></i>
+            Update Image
+          </button>
+          <button
             @click="showBulkPriceModal = true"
             class="px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50 inline-flex items-center gap-2"
           >
@@ -565,6 +573,56 @@
       </div>
     </div>
 
+    <!-- Bulk Image Update Modal -->
+    <div v-if="showBulkImageModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Bulk Image Update</h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Apply one generic image to {{ selectedProductIds.size }} selected product(s)
+        </p>
+
+        <div class="space-y-4">
+          <div>
+            <label for="bulk-image-file" class="block text-sm font-medium text-gray-700 mb-1">Image</label>
+            <input
+              id="bulk-image-file"
+              ref="bulkImageInputRef"
+              type="file"
+              accept="image/jpeg,image/jpg,image/png,image/webp"
+              class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+              @change="onBulkImageSelected"
+            />
+            <p class="mt-1 text-xs text-gray-500">Supported: JPG, PNG, WebP (max 5MB)</p>
+          </div>
+
+          <div v-if="bulkImagePreviewUrl" class="rounded-lg border border-gray-200 p-3 bg-gray-50">
+            <img
+              :src="bulkImagePreviewUrl"
+              alt="Bulk image preview"
+              class="w-full h-40 object-contain rounded"
+            />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 mt-6">
+          <button
+            @click="closeBulkImageModal"
+            class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Cancel
+          </button>
+          <button
+            @click="executeBulkImageUpdate"
+            :disabled="bulkActionProcessing || !bulkImageFile"
+            class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700 disabled:opacity-50 flex items-center gap-2"
+          >
+            <i v-if="bulkActionProcessing" class="ti ti-loader-2 animate-spin"></i>
+            {{ bulkActionProcessing ? 'Applying...' : 'Apply Image' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
     <ToastContainer />
   </DashboardLayout>
 </template>
@@ -574,6 +632,7 @@ import { ref, computed, onMounted } from 'vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { getProductPlaceholder, resolveAssetUrl } from '@/utils/placeholder'
 import { productsService } from '@/services/products'
+import { settingsService } from '@/services/settings'
 import type { Product, Category } from '@/types/product'
 import { useToast } from '@/composables/useToast'
 import ToastContainer from '@/components/ToastContainer.vue'
@@ -614,6 +673,7 @@ const showBulkStockModal = ref(false)
 const showBulkPriceModal = ref(false)
 const showBulkDeleteModal = ref(false)
 const showBulkCategoryModal = ref(false)
+const showBulkImageModal = ref(false)
 
 // Bulk action form data
 const bulkStockMode = ref<'ADJUST' | 'RESET'>('ADJUST')
@@ -627,6 +687,9 @@ const bulkPriceOperation = ref<'increase' | 'decrease'>('increase')
 const bulkPriceValue = ref(0)
 const bulkCategoryId = ref<string | null>(null)
 const bulkActionProcessing = ref(false)
+const bulkImageInputRef = ref<HTMLInputElement | null>(null)
+const bulkImageFile = ref<File | null>(null)
+const bulkImagePreviewUrl = ref<string | null>(null)
 
 const canSubmitBulkStockAction = computed(() => {
   if (bulkStockMode.value === 'ADJUST') {
@@ -648,6 +711,37 @@ const openBulkStockModal = () => {
 
 const closeBulkStockModal = () => {
   showBulkStockModal.value = false
+}
+
+const openBulkImageModal = () => {
+  bulkImageFile.value = null
+  bulkImagePreviewUrl.value = null
+  if (bulkImageInputRef.value) {
+    bulkImageInputRef.value.value = ''
+  }
+  showBulkImageModal.value = true
+}
+
+const closeBulkImageModal = () => {
+  showBulkImageModal.value = false
+  bulkImageFile.value = null
+  bulkImagePreviewUrl.value = null
+  if (bulkImageInputRef.value) {
+    bulkImageInputRef.value.value = ''
+  }
+}
+
+const onBulkImageSelected = (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0] ?? null
+  bulkImageFile.value = file
+
+  if (!file) {
+    bulkImagePreviewUrl.value = null
+    return
+  }
+
+  bulkImagePreviewUrl.value = URL.createObjectURL(file)
 }
 
 const debounceSearch = () => {
@@ -844,6 +938,37 @@ const executeBulkPriceAdjustment = async () => {
     await fetchProducts()
   } catch (error) {
     showError('Failed to adjust prices')
+  } finally {
+    bulkActionProcessing.value = false
+  }
+}
+
+const executeBulkImageUpdate = async () => {
+  if (selectedProductIds.value.size === 0 || !bulkImageFile.value) return
+
+  bulkActionProcessing.value = true
+  try {
+    const uploaded = await settingsService.uploadSingleImage(bulkImageFile.value)
+    const result = await productsService.bulkUpdateImage({
+      productIds: Array.from(selectedProductIds.value),
+      image: {
+        url: uploaded.url,
+        filename: bulkImageFile.value.name,
+        mimeType: bulkImageFile.value.type || 'image/jpeg',
+        size: bulkImageFile.value.size,
+      },
+    })
+
+    success(`Image updated for ${result.success} product(s)`)
+    if (result.failed > 0) {
+      showError(`Failed to update image for ${result.failed} product(s)`)
+    }
+
+    closeBulkImageModal()
+    clearSelection()
+    await fetchProducts()
+  } catch (error) {
+    showError('Failed to apply bulk image update')
   } finally {
     bulkActionProcessing.value = false
   }

@@ -204,6 +204,20 @@ export class ProductsService {
     return apiService.post("/products/bulk/adjust-stock", payload);
   }
 
+  async bulkUpdateImage(payload: {
+    productIds: string[];
+    image: {
+      url: string;
+      filename: string;
+      mimeType: string;
+      size: number;
+      width?: number;
+      height?: number;
+    };
+  }): Promise<BulkActionResult> {
+    return apiService.post("/products/bulk/update-image", payload);
+  }
+
   async bulkAdjustPrice(payload: {
     productIds: string[];
     adjustmentType: "fixed" | "percentage";

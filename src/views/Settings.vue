@@ -918,6 +918,7 @@ const businessSettings = ref<BusinessSettings>({
   // Receipt settings
   receiptDesign: 'modern',
   receiptNumberPrefix: 'REC-',
+  allowBulkProductImageUpdate: false,
 })
 const businessForm = ref({
   name: '',
@@ -938,6 +939,7 @@ const businessForm = ref({
   // Receipt settings
   receiptDesign: 'modern' as 'modern' | 'classic' | 'minimal',
   receiptNumberPrefix: 'REC-',
+  allowBulkProductImageUpdate: false,
 })
 const logoFile = ref<File | null>(null)
 const logoPreview = ref<string | null>(null)
