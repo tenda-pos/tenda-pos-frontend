@@ -3,9 +3,9 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Production asset URL and PWA recovery documentation reconciliation and readiness for the next approved development task (March 11, 2026)
-- **Status**: Production-ready frontend with storefront, offline sync, reporting, receipt customization, receipt re-download, dual stock quantities, product CSV round-trip import/export, and production asset URL repair documented as complete in `tasks.md`
-- **Version**: Backend v5.4.0, Frontend v5.4.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
+- **Focus**: Sprint 15 completion reconciliation and readiness for the next approved development task (March 12, 2026)
+- **Status**: Production-ready frontend with storefront, offline sync, reporting, receipt customization, receipt re-download, dual stock quantities, product CSV round-trip import/export, production asset URL repair, and Sprint 15 POS/reporting clarity improvements documented as complete in `tasks.md`
+- **Version**: Backend v5.7.0, Frontend v5.7.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
 - **Next**: Execute the next approved development task while keeping `tasks.md`, `plan.md`, and `context.md` aligned
 
 ## Current Status
@@ -110,8 +110,8 @@
 ## Reconciliation Notes
 
 - `package.json` is the canonical source of truth for project versions.
-- Backend `package.json` version confirmed as `5.4.0`.
-- Frontend `package.json` version confirmed as `5.4.0`.
+- Backend `package.json` version confirmed as `5.7.0`.
+- Frontend `package.json` version confirmed as `5.7.0`.
 - `tasks.md` is currently the most reliable source for frontend completion state; `context.md` and `plan.md` were reconciled on 2026-03-10 to remove stale version/status drift.
 - AWS S3 private-bucket image migration remains planned work and has not been marked complete in this reconciliation.
 

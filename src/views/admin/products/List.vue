@@ -397,7 +397,7 @@
           </template>
 
           <template v-else>
-            <div class="space-y-2">
+            <div class="space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
               <label class="block text-sm font-medium text-gray-700">Reset targets</label>
               <label class="flex items-center gap-2 text-sm text-gray-700">
                 <input

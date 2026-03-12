@@ -1,8 +1,8 @@
 # Tenda POS Frontend - Developer Task List
 
 **Project:** tenda-pos-frontend
-**Version:** v5.4.0 (confirmed from `package.json` on 2026-03-11)
-**Last Updated:** 2026-03-11
+**Version:** v5.7.0 (confirmed from `package.json` on 2026-03-12)
+**Last Updated:** 2026-03-12
 **Team Size:** Cross-functional
 
 ---
@@ -199,6 +199,16 @@
 
 ---
 
+## Sprint 15: POS Validation & Sales Report Clarity
+
+| Task ID | Description | Priority | Status |
+| --- | --- | --- | --- |
+| TASK-226 | Add immediate cart validation for zero-stock selected quantity type and block checkout when any cart line is invalid | High | ✅ Completed |
+| TASK-227 | Improve bulk stock adjustment reset-target controls with vertical spacing and subtle visual grouping | Medium | ✅ Completed |
+| TASK-228 | Update sales report profitability table/CSV to expose unit/box quantity breakdown for quantity-type-aware analytics | High | ✅ Completed |
+
+---
+
 ## Progress Tracking
 
 | Sprint    | Total Tasks | Completed | In Progress | Not Started |
@@ -217,7 +227,8 @@
 | Sprint 12 |           3 |         3 |           0 |           0 |
 | Sprint 13 |           4 |         4 |           0 |           0 |
 | Sprint 14 |           3 |         3 |           0 |           0 |
-| **Total** |      **79** |    **79** |       **0** |       **0** |
+| Sprint 15 |           3 |         3 |           0 |           0 |
+| **Total** |      **82** |    **82** |       **0** |       **0** |
 
 ---
 
