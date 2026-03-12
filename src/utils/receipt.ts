@@ -99,16 +99,17 @@ function buildItemsHtml(
   formatCurrency: (value: number) => string,
 ): string {
   return order.items
-    .map(
-      (item) => `
+    .map((item) => {
+      const soldType = item.quantityTypeSnapshot === "BOX" ? "boxes" : "units";
+      return `
         <tr>
           <td>${item.productName}</td>
-          <td style="text-align:center;">${item.quantity}</td>
+          <td style="text-align:center;">${item.quantity} ${soldType}</td>
           <td style="text-align:right;">${formatCurrency(item.unitPrice)}</td>
           <td style="text-align:right;">${formatCurrency(item.totalPrice)}</td>
-        </tr>`,
-    )
-    .join('')
+        </tr>`;
+    })
+    .join("");
 }
 
 function buildReceiptHtml(params: {

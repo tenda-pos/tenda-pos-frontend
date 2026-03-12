@@ -109,6 +109,16 @@ export interface PaginatedOrders {
   }
 }
 
+const shouldQueueOrderOnError = (error: any): boolean => {
+  const status = error?.response?.status as number | undefined;
+
+  if (typeof status !== "number") {
+    return true;
+  }
+
+  return status >= 500;
+};
+
 export class OrdersService {
   async getOrders(params?: OrderQuery): Promise<PaginatedOrders> {
     return apiService.get("/orders", { params });
@@ -136,6 +146,10 @@ export class OrdersService {
       const order = await this.createOrder(data);
       return { queued: false, order };
     } catch (error) {
+      if (!shouldQueueOrderOnError(error)) {
+        throw error;
+      }
+
       const record = await offlineOrdersStore.enqueue(data);
       console.warn("Order queued for sync due to network/server issue", error);
       return { queued: true, queueId: record.id };
