@@ -399,12 +399,20 @@
           <template v-else>
             <div class="space-y-2">
               <label class="block text-sm font-medium text-gray-700">Reset targets</label>
-              <label class="inline-flex items-center gap-2 text-sm text-gray-700">
-                <input v-model="bulkResetUnit" type="checkbox" class="rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
+              <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input
+                  v-model="bulkResetUnit"
+                  type="checkbox"
+                  class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                />
                 Reset Unit stock to 0
               </label>
-              <label class="inline-flex items-center gap-2 text-sm text-gray-700">
-                <input v-model="bulkResetBox" type="checkbox" class="rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
+              <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input
+                  v-model="bulkResetBox"
+                  type="checkbox"
+                  class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                />
                 Reset Box stock to 0
               </label>
               <p class="text-xs text-gray-500">Select one or both stock types to reset.</p>
