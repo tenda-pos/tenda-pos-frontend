@@ -1,8 +1,8 @@
 # Tenda POS Frontend - Developer Task List
 
 **Project:** tenda-pos-frontend
-**Version:** v5.7.0 (confirmed from `package.json` on 2026-03-12)
-**Last Updated:** 2026-03-12
+**Version:** v5.9.0 (confirmed from `package.json` on 2026-03-20)
+**Last Updated:** 2026-03-20
 **Team Size:** Cross-functional
 
 ---
@@ -209,6 +209,16 @@
 
 ---
 
+## Sprint 16: Dual-Stock Inventory Enhancements
+
+| Task ID | Description | Priority | Status |
+| --- | --- | --- | --- |
+| TASK-229 | Add stock value display to product list view showing total inventory value at top of table | High | ✅ Completed |
+| TASK-230 | Update LowStockAlerts.vue to display both unit and box stock types with UNIT/BOX badges | High | ✅ Completed |
+| TASK-231 | Consolidate low stock display to show single entry per product with both stock types (e.g., "UNIT: 3 BOX: 0") | High | ✅ Completed |
+
+---
+
 ## Progress Tracking
 
 | Sprint    | Total Tasks | Completed | In Progress | Not Started |
@@ -218,7 +228,7 @@
 | Sprint 3  |           1 |         1 |           0 |           0 |
 | Sprint 4  |          11 |        11 |           0 |           0 |
 | Sprint 5  |           6 |         6 |           0 |           0 |
-| Sprint 6  |          11 |         11 |           0 |           0 |
+| Sprint 6  |          11 |        11 |           0 |           0 |
 | Sprint 7  |           9 |         9 |           0 |           0 |
 | Sprint 8  |          14 |        14 |           0 |           0 |
 | Sprint 9  |           6 |         6 |           0 |           0 |
@@ -228,7 +238,8 @@
 | Sprint 13 |           4 |         4 |           0 |           0 |
 | Sprint 14 |           3 |         3 |           0 |           0 |
 | Sprint 15 |           3 |         3 |           0 |           0 |
-| **Total** |      **82** |    **82** |       **0** |       **0** |
+| Sprint 16 |           3 |         3 |           0 |           0 |
+| **Total** |      **85** |    **85** |       **0** |       **0** |
 
 ---
 

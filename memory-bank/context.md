@@ -3,12 +3,11 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Sprint 15 completion reconciliation and readiness for the next approved development task (March 12, 2026)
-- **Status**: Production-ready frontend with storefront, offline sync, reporting, receipt customization, receipt re-download, dual stock quantities, product CSV round-trip import/export, production asset URL repair, and Sprint 15 POS/reporting clarity improvements documented as complete in `tasks.md`
-- **Version**: Backend v5.7.0, Frontend v5.7.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
-- **Next**: Execute the next approved development task while keeping `tasks.md`, `plan.md`, and `context.md` aligned
-
-## Current Status
+- **Focus**: Sprint 16 dual-stock inventory enhancements complete (March 20, 2026)
+- **Status**: Production-ready frontend with storefront, offline sync, reporting, receipt customization, dual stock quantity support, product CSV round-trip import/export, production asset URL hardening, quantity-type-aware sales profitability analytics, stock value display, and consolidated low stock alerts
+- **Version**: Frontend v5.9.0, Backend v5.9.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
+- **Current Sprint**: Sprint 16 - Dual-Stock Inventory Enhancements (complete)
+- **Next**: AWS S3 private-bucket image migration (TASK-200 series)
 
 - Phase 1 (Foundation) is complete
 - Phase 2 (Core Features) is complete
