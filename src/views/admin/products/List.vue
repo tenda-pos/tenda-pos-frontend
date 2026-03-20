@@ -814,8 +814,13 @@ const fetchStockValue = async () => {
       },
     })
     if (response.ok) {
-      const data = await response.json()
-      stockValue.value = data
+      const contentType = response.headers.get('content-type')
+      if (contentType && contentType.includes('application/json')) {
+        const data = await response.json()
+        stockValue.value = data
+      } else {
+        console.warn('Stock value endpoint returned non-JSON response')
+      }
     }
   } catch (error) {
     console.error('Failed to fetch stock value:', error)
