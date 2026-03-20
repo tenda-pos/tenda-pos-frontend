@@ -107,6 +107,29 @@
 
       <!-- Products Table -->
       <div class="bg-white border border-gray-200 rounded-b-xl shadow-sm overflow-hidden">
+        <!-- Stock Value Summary -->
+        <div class="bg-gradient-to-r from-primary-50 to-blue-50 px-6 py-4 border-b border-gray-200">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="bg-white rounded-lg p-2 shadow-sm">
+                <i class="ti ti-cash text-2xl text-primary-600"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600">Total Inventory Value</p>
+                <p v-if="loadingStockValue" class="text-lg font-bold text-gray-400">Loading...</p>
+                <p v-else-if="stockValue" class="text-2xl font-bold text-gray-900">
+                  {{ formatCurrency(stockValue.totalValue) }}
+                </p>
+                <p v-else class="text-lg font-bold text-gray-400">—</p>
+              </div>
+            </div>
+            <div v-if="stockValue && stockValue.totalCost > 0" class="text-right">
+              <p class="text-sm text-gray-600">Cost Basis</p>
+              <p class="text-lg font-semibold text-gray-700">{{ formatCurrency(stockValue.totalCost) }}</p>
+            </div>
+          </div>
+        </div>
+
         <div class="overflow-x-auto overflow-y-hidden">
           <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -657,6 +680,8 @@ const defaultProductPlaceholderUrl = computed(
 const products = ref<Product[]>([])
 const categories = ref<Category[]>([])
 const loading = ref(true)
+const stockValue = ref<{ totalValue: number; totalCost: number } | null>(null)
+const loadingStockValue = ref(false)
 
 // Pagination & Filters
 const currentPage = ref(1)
@@ -777,6 +802,25 @@ const fetchCategories = async () => {
     categories.value = await productsService.getCategories()
   } catch (error) {
     console.error('Failed to fetch categories:', error)
+  }
+}
+
+const fetchStockValue = async () => {
+  try {
+    loadingStockValue.value = true
+    const response = await fetch('/api/v1/reports/inventory/value', {
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+      },
+    })
+    if (response.ok) {
+      const data = await response.json()
+      stockValue.value = data
+    }
+  } catch (error) {
+    console.error('Failed to fetch stock value:', error)
+  } finally {
+    loadingStockValue.value = false
   }
 }
 
@@ -1035,5 +1079,6 @@ onMounted(() => {
   businessSettingsStore.fetchBusinessSettings()
   fetchCategories()
   fetchProducts()
+  fetchStockValue()
 })
 </script>
