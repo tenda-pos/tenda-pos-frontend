@@ -248,6 +248,82 @@ export interface ExpenseBudgetAudit {
   actedAt: string;
 }
 
+export interface ExpenseReportQuery {
+  startDate: string;
+  endDate: string;
+  branchId?: string;
+  departmentId?: string;
+  expenseCategoryId?: string;
+}
+
+export interface ExpenseReportSummaryResponse {
+  period: { startDate: string; endDate: string };
+  summary: {
+    totalExpenses: number;
+    totalGross: number;
+    totalNet: number;
+    totalVat: number;
+    averageExpense: number;
+  };
+}
+
+export interface ExpenseReportTrendsResponse {
+  period: { startDate: string; endDate: string };
+  trends: Array<{
+    date: string;
+    totalGross: number;
+    totalVat: number;
+    count: number;
+  }>;
+}
+
+export interface ExpenseReportBreakdownResponse {
+  period: { startDate: string; endDate: string };
+  breakdown: {
+    byCategory: Array<{
+      id: string;
+      name: string;
+      totalGross: number;
+      count: number;
+    }>;
+    byBranch: Array<{
+      id: string;
+      name: string;
+      totalGross: number;
+      count: number;
+    }>;
+    byDepartment: Array<{
+      id: string;
+      name: string;
+      totalGross: number;
+      count: number;
+    }>;
+  };
+}
+
+export interface ExpenseReportVatResponse {
+  period: { startDate: string; endDate: string };
+  vat: {
+    totals: {
+      totalGross: number;
+      totalNet: number;
+      totalVat: number;
+    };
+    byMode: Array<{
+      mode: ExpenseVatMode;
+      totalGross: number;
+      totalNet: number;
+      totalVat: number;
+      count: number;
+    }>;
+  };
+}
+
+export interface ExpenseReportCsvResponse {
+  filename: string;
+  csv: string;
+}
+
 class ExpensesService {
   async listCategories(): Promise<ExpenseCategory[]> {
     return apiService.get("/expenses/categories");
@@ -328,6 +404,36 @@ class ExpensesService {
 
   async listBudgetAudits(budgetId: string): Promise<ExpenseBudgetAudit[]> {
     return apiService.get(`/expenses/budgets/${budgetId}/audits`);
+  }
+
+  async getReportSummary(
+    params: ExpenseReportQuery,
+  ): Promise<ExpenseReportSummaryResponse> {
+    return apiService.get("/expenses/reports/summary", { params });
+  }
+
+  async getReportTrends(
+    params: ExpenseReportQuery,
+  ): Promise<ExpenseReportTrendsResponse> {
+    return apiService.get("/expenses/reports/trends", { params });
+  }
+
+  async getReportBreakdown(
+    params: ExpenseReportQuery,
+  ): Promise<ExpenseReportBreakdownResponse> {
+    return apiService.get("/expenses/reports/breakdown", { params });
+  }
+
+  async getReportVat(
+    params: ExpenseReportQuery,
+  ): Promise<ExpenseReportVatResponse> {
+    return apiService.get("/expenses/reports/vat", { params });
+  }
+
+  async exportReportCsv(
+    params: ExpenseReportQuery,
+  ): Promise<ExpenseReportCsvResponse> {
+    return apiService.get("/expenses/reports/export.csv", { params });
   }
 
   async getExpenses(params?: ExpenseListQuery): Promise<PaginatedExpenses> {

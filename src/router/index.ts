@@ -264,6 +264,14 @@ const router = createRouter({
           },
         },
         {
+          path: "reports/expenses",
+          name: "admin-expense-reports",
+          component: () => import("../views/admin/reports/ExpenseReports.vue"),
+          meta: {
+            title: "Expense Reports - Tenda POS",
+          },
+        },
+        {
           path: "reports/inventory",
           name: "admin-inventory-reports",
           component: () =>
