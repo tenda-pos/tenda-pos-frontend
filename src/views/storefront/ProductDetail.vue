@@ -190,6 +190,7 @@ const handleAddToCart = async () => {
     toast.success(`Added ${quantity.value} to cart`)
     quantity.value = 1
   } catch (error) {
+    console.error('Failed to add to cart:', error)
     toast.error('Failed to add to cart')
   }
 }
