@@ -819,8 +819,20 @@ const fetchStockValue = async () => {
         const data = await response.json()
         stockValue.value = data
       } else {
-        console.warn('Stock value endpoint returned non-JSON response')
+        const text = await response.text()
+        console.warn('Stock value endpoint returned non-JSON response:', {
+          status: response.status,
+          contentType,
+          body: text.substring(0, 200)
+        })
       }
+    } else {
+      const text = await response.text()
+      console.warn('Stock value endpoint failed:', {
+        status: response.status,
+        statusText: response.statusText,
+        body: text.substring(0, 200)
+      })
     }
   } catch (error) {
     console.error('Failed to fetch stock value:', error)
