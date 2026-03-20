@@ -196,6 +196,58 @@ export interface RecurringReminderSummary {
   }>;
 }
 
+export type ExpensePeriodType = "MONTHLY" | "QUARTERLY" | "YEARLY";
+
+export interface ExpenseBudget {
+  id: string;
+  periodType: ExpensePeriodType;
+  periodStart: string;
+  periodEnd: string;
+  branchId?: string;
+  departmentId?: string;
+  expenseCategoryId?: string;
+  budgetAmount: number;
+  alertThresholdPercent: number;
+  isActive: boolean;
+  createdById: string;
+  updatedById: string;
+  createdAt: string;
+  updatedAt: string;
+  usage?: {
+    spentGross: number;
+    remainingAmount: number;
+    usagePercent: number;
+    thresholdPercent: number;
+    isThresholdBreached: boolean;
+    isOverBudget: boolean;
+  };
+  category?: { id: string; name: string };
+  branch?: { id: string; name: string };
+  department?: { id: string; name: string };
+}
+
+export interface CreateExpenseBudgetDto {
+  periodType: ExpensePeriodType;
+  periodStart: string;
+  periodEnd: string;
+  branchId?: string;
+  departmentId?: string;
+  expenseCategoryId?: string;
+  budgetAmount: number;
+  alertThresholdPercent?: number;
+  isActive?: boolean;
+}
+
+export interface ExpenseBudgetAudit {
+  id: string;
+  budgetId: string;
+  action: "CREATE" | "UPDATE" | "DELETE";
+  beforeJson?: Record<string, unknown>;
+  afterJson?: Record<string, unknown>;
+  actedById: string;
+  actedAt: string;
+}
+
 class ExpensesService {
   async listCategories(): Promise<ExpenseCategory[]> {
     return apiService.get("/expenses/categories");
@@ -253,6 +305,29 @@ class ExpensesService {
     return apiService.get("/expenses/reminders/recurring", {
       params: { upcomingWindowDays },
     });
+  }
+
+  async listBudgets(params?: {
+    limit?: number;
+    isActive?: boolean;
+    periodType?: ExpensePeriodType;
+  }): Promise<ExpenseBudget[]> {
+    return apiService.get("/expenses/budgets", { params });
+  }
+
+  async createBudget(payload: CreateExpenseBudgetDto): Promise<ExpenseBudget> {
+    return apiService.post("/expenses/budgets", payload);
+  }
+
+  async updateBudget(
+    id: string,
+    payload: Partial<CreateExpenseBudgetDto>,
+  ): Promise<ExpenseBudget> {
+    return apiService.patch(`/expenses/budgets/${id}`, payload);
+  }
+
+  async listBudgetAudits(budgetId: string): Promise<ExpenseBudgetAudit[]> {
+    return apiService.get(`/expenses/budgets/${budgetId}/audits`);
   }
 
   async getExpenses(params?: ExpenseListQuery): Promise<PaginatedExpenses> {

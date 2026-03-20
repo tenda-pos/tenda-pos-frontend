@@ -59,6 +59,27 @@
       </div>
 
       <div class="bg-white border border-gray-200 rounded-xl p-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-semibold text-gray-900">Budget Utilization</h3>
+          <span class="text-xs text-gray-500">Active budgets only</span>
+        </div>
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="rounded-lg bg-gray-50 border border-gray-200 p-3">
+            <p class="text-xs text-gray-600">Tracked Budgets</p>
+            <p class="text-xl font-bold text-gray-900">{{ budgetSummary.totalBudgets }}</p>
+          </div>
+          <div class="rounded-lg bg-amber-50 border border-amber-200 p-3">
+            <p class="text-xs text-amber-700">Threshold Breached</p>
+            <p class="text-xl font-bold text-amber-900">{{ budgetSummary.thresholdBreached }}</p>
+          </div>
+          <div class="rounded-lg bg-red-50 border border-red-200 p-3">
+            <p class="text-xs text-red-700">Over Budget</p>
+            <p class="text-xl font-bold text-red-900">{{ budgetSummary.overBudget }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <h3 class="text-base font-semibold text-gray-900">Recurring Reminders</h3>
@@ -254,6 +275,11 @@ const recurringSummary = reactive({
   dueTodayCount: 0,
   upcomingCount: 0,
 })
+const budgetSummary = reactive({
+  totalBudgets: 0,
+  thresholdBreached: 0,
+  overBudget: 0,
+})
 
 const filters = reactive({
   search: '',
@@ -370,6 +396,17 @@ const generateDueRecurringExpenses = async (): Promise<void> => {
   }
 }
 
+const loadBudgetSummary = async (): Promise<void> => {
+  try {
+    const budgets = await expensesService.listBudgets({ isActive: true, limit: 100 })
+    budgetSummary.totalBudgets = budgets.length
+    budgetSummary.thresholdBreached = budgets.filter((budget) => budget.usage?.isThresholdBreached).length
+    budgetSummary.overBudget = budgets.filter((budget) => budget.usage?.isOverBudget).length
+  } catch (error) {
+    console.error('Failed to load budget summary:', error)
+  }
+}
+
 const createExpense = async (): Promise<void> => {
   if (!form.title || !form.expenseDate || !form.expenseCategoryId) {
     return
@@ -435,6 +472,6 @@ const deleteExpense = async (id: string): Promise<void> => {
 onMounted(async () => {
   await loadDimensions()
   resetForm()
-  await Promise.all([loadExpenses(), loadRecurringSummary()])
+  await Promise.all([loadExpenses(), loadRecurringSummary(), loadBudgetSummary()])
 })
 </script>
