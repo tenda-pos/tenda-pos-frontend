@@ -1,16 +1,16 @@
 # Tenda POS Frontend - Implementation Plan
 
-**Last Updated:** 2026-03-12
+**Last Updated:** 2026-03-20
 
 ## Plan Linked to `tasks.md`
 
 1. Maintain documentation alignment
    - Keep `context.md`, `tasks.md`, and `plan.md` synchronized as development continues
-   - Treat frontend `package.json` (`5.7.0`) as the canonical frontend version source
-   - Reflect cross-project version references using backend `package.json` (`5.7.0`)
+   - Treat frontend `package.json` (`5.9.1`) as the canonical frontend version source
+   - Reflect cross-project version references using backend `package.json` (`5.9.1`)
 
 2. Preserve completed execution history without re-opening completed work
-   - Frontend `tasks.md` currently records completed work through Sprint 15
+   - Frontend `tasks.md` currently records completed work through Sprint 16
    - Keep completed storefront, offline sync, reporting, mobile, settings/receipt, CSV, and production asset recovery tasks closed unless a new regression is identified
    - Use future task additions rather than rewriting completed history
 
@@ -33,11 +33,13 @@
    - Preserve the completed dual stock quantity model, enriched product CSV export/import flow, and production asset URL repair as the current frontend baseline
    - Keep backend/frontend inventory, receipt, CSV, and asset URL representations aligned before closing future related tasks
    - Keep pending S3/image-storage planning explicit until implementation is approved
-   - Preserve the latest Sprint 15 outcomes as baseline:
+   - Preserve the latest Sprint 16 outcomes as baseline:
      - Immediate POS cart validation for zero-stock selected quantity type
      - Checkout prevention when any cart line is invalid
      - Bulk stock reset-target controls visual grouping improvements
      - Sales report profitability quantity breakdown (total/units/boxes) in table and CSV
+    - Product-list stock value card and consolidated low-stock unit/box display
+    - Production stabilization fixes (API base URL stock-value fetch, IndexedDB schema version alignment, favicon path correction)
 
 ## Working Rules
 

@@ -375,6 +375,7 @@ const navigationItems = computed(() => {
       { name: 'Dashboard', path: '/admin/dashboard', icon: 'ti ti-dashboard' },
       { name: 'Orders', path: '/admin/orders', icon: 'ti ti-receipt' },
       { name: 'Sales Reports', path: '/admin/reports/sales', icon: 'ti ti-report-money' },
+      { name: 'Expenses', path: '/admin/expenses', icon: 'ti ti-wallet' },
       { name: 'Shoppers', path: '/admin/shoppers', icon: 'ti ti-users-group' },
       { name: 'Low Stock', path: '/admin/inventory/low-stock', icon: 'ti ti-alert-triangle' },
       { name: 'Discounts', path: '/admin/discounts', icon: 'ti ti-ticket' },
@@ -386,6 +387,7 @@ const navigationItems = computed(() => {
     items.push(
       { name: 'POS Register', path: '/cashier/pos', icon: 'ti ti-calculator' },
       { name: 'Orders', path: '/cashier/orders', icon: 'ti ti-receipt' },
+      { name: 'Expenses', path: '/cashier/expenses', icon: 'ti ti-wallet' },
       { name: 'Dashboard', path: '/cashier/dashboard', icon: 'ti ti-dashboard' },
     )
   } else if (authStore.isShopper) {

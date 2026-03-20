@@ -1,0 +1,188 @@
+import { apiService } from "./api";
+
+export type ExpensePaymentMethod =
+  | "CASH"
+  | "BANK_TRANSFER"
+  | "CARD"
+  | "MOBILE_MONEY"
+  | "OTHER";
+export type ExpensePaymentStatus = "PENDING" | "PARTIAL" | "PAID";
+export type ExpenseVatMode = "NONE" | "INCLUSIVE" | "EXCLUSIVE";
+export type ExpenseApprovalStatus =
+  | "DRAFT"
+  | "PENDING"
+  | "APPROVED"
+  | "REJECTED";
+
+export interface ExpenseCategory {
+  id: string;
+  name: string;
+  description?: string;
+}
+
+export interface Department {
+  id: string;
+  name: string;
+  code?: string;
+}
+
+export interface Branch {
+  id: string;
+  name: string;
+  code?: string;
+}
+
+export interface Expense {
+  id: string;
+  title: string;
+  description?: string;
+  expenseDate: string;
+  dueDate?: string;
+  vendorName?: string;
+  referenceNumber?: string;
+  branchId?: string;
+  departmentId?: string;
+  expenseCategoryId: string;
+  paymentMethod: ExpensePaymentMethod;
+  paymentStatus: ExpensePaymentStatus;
+  currencyCode: string;
+  amountNet: number;
+  vatAmount: number;
+  amountGross: number;
+  vatMode: ExpenseVatMode;
+  approvalStatus: ExpenseApprovalStatus;
+  approvedById?: string;
+  approvedAt?: string;
+  rejectionReason?: string;
+  createdById: string;
+  updatedById: string;
+  createdAt: string;
+  updatedAt: string;
+  category?: {
+    id: string;
+    name: string;
+  };
+  branch?: {
+    id: string;
+    name: string;
+  };
+  department?: {
+    id: string;
+    name: string;
+  };
+}
+
+export interface ExpenseListQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+  approvalStatus?: ExpenseApprovalStatus;
+  paymentStatus?: ExpensePaymentStatus;
+  branchId?: string;
+  departmentId?: string;
+  expenseCategoryId?: string;
+  dateFrom?: string;
+  dateTo?: string;
+}
+
+export interface PaginatedExpenses {
+  data: Expense[];
+  totals: {
+    gross: number;
+    net: number;
+    vat: number;
+  };
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
+export interface CreateExpenseDto {
+  title: string;
+  description?: string;
+  expenseDate: string;
+  dueDate?: string;
+  vendorName?: string;
+  referenceNumber?: string;
+  branchId?: string;
+  departmentId?: string;
+  expenseCategoryId: string;
+  paymentMethod: ExpensePaymentMethod;
+  paymentStatus?: ExpensePaymentStatus;
+  currencyCode?: string;
+  amountGross: number;
+  vatAmount?: number;
+  amountNet?: number;
+  vatMode?: ExpenseVatMode;
+}
+
+class ExpensesService {
+  async listCategories(): Promise<ExpenseCategory[]> {
+    return apiService.get("/expenses/categories");
+  }
+
+  async createCategory(payload: {
+    name: string;
+    description?: string;
+  }): Promise<ExpenseCategory> {
+    return apiService.post("/expenses/categories", payload);
+  }
+
+  async listDepartments(): Promise<Department[]> {
+    return apiService.get("/expenses/departments");
+  }
+
+  async createDepartment(payload: {
+    name: string;
+    code?: string;
+  }): Promise<Department> {
+    return apiService.post("/expenses/departments", payload);
+  }
+
+  async listBranches(): Promise<Branch[]> {
+    return apiService.get("/expenses/branches");
+  }
+
+  async createBranch(payload: {
+    name: string;
+    code?: string;
+  }): Promise<Branch> {
+    return apiService.post("/expenses/branches", payload);
+  }
+
+  async getExpenses(params?: ExpenseListQuery): Promise<PaginatedExpenses> {
+    return apiService.get("/expenses", { params });
+  }
+
+  async getExpense(id: string): Promise<Expense> {
+    return apiService.get(`/expenses/${id}`);
+  }
+
+  async createExpense(payload: CreateExpenseDto): Promise<Expense> {
+    return apiService.post("/expenses", payload);
+  }
+
+  async updateExpense(
+    id: string,
+    payload: Partial<CreateExpenseDto>,
+  ): Promise<Expense> {
+    return apiService.patch(`/expenses/${id}`, payload);
+  }
+
+  async approveExpense(id: string): Promise<Expense> {
+    return apiService.patch(`/expenses/${id}/approve`);
+  }
+
+  async rejectExpense(id: string, reason?: string): Promise<Expense> {
+    return apiService.patch(`/expenses/${id}/reject`, { reason });
+  }
+
+  async deleteExpense(id: string): Promise<void> {
+    await apiService.delete(`/expenses/${id}`);
+  }
+}
+
+export const expensesService = new ExpensesService();

@@ -3,9 +3,9 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Sprint 16 dual-stock inventory enhancements complete (March 20, 2026)
+- **Focus**: Sprint 16 dual-stock inventory enhancements complete with production stabilization follow-up (March 20, 2026)
 - **Status**: Production-ready frontend with storefront, offline sync, reporting, receipt customization, dual stock quantity support, product CSV round-trip import/export, production asset URL hardening, quantity-type-aware sales profitability analytics, stock value display, and consolidated low stock alerts
-- **Version**: Frontend v5.9.0, Backend v5.9.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
+- **Version**: Frontend v5.9.1, Backend v5.9.1 (confirmed from each project's `package.json`; use package.json as the version source of truth)
 - **Current Sprint**: Sprint 16 - Dual-Stock Inventory Enhancements (complete)
 - **Next**: AWS S3 private-bucket image migration (TASK-200 series)
 
@@ -109,12 +109,23 @@
 ## Reconciliation Notes
 
 - `package.json` is the canonical source of truth for project versions.
-- Backend `package.json` version confirmed as `5.7.0`.
-- Frontend `package.json` version confirmed as `5.7.0`.
+- Backend `package.json` version confirmed as `5.9.1`.
+- Frontend `package.json` version confirmed as `5.9.1`.
 - `tasks.md` is currently the most reliable source for frontend completion state; `context.md` and `plan.md` were reconciled on 2026-03-10 to remove stale version/status drift.
 - AWS S3 private-bucket image migration remains planned work and has not been marked complete in this reconciliation.
 
 ## Last Actions
+
+- **Released v5.9.1 documentation/version reconciliation** (March 20, 2026):
+  - Updated frontend/backend package versions to `5.9.1`
+  - Reconciled memory-bank task/context metadata to maintain package.json source-of-truth alignment
+  - Preserved Sprint 16 completion and pending S3 migration status
+
+- **Completed production stability follow-up for inventory/admin flows** (March 20, 2026):
+  - Fixed stock-value fetch to resolve API base URL in production instead of relying on relative `/api` route fallback
+  - Added IndexedDB schema version bump (`v3`) to guarantee `sync-metadata` store exists during login sync bootstrap
+  - Fixed favicon 404 by switching to existing PNG app icon path
+  - Cleaned admin/storefront lint findings (label associations, explicit catch-block handling, alt/globalThis updates)
 
 - **Hardened production asset URL handling and confirmed PWA stale-asset recovery path** (March 11, 2026):
   - Updated the shared frontend asset resolver to repair stored localhost image URLs against the configured API origin
