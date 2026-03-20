@@ -40,7 +40,8 @@
      - Sales report profitability quantity breakdown (total/units/boxes) in table and CSV
    - Product-list stock value card and consolidated low-stock unit/box display
    - Production stabilization fixes (API base URL stock-value fetch, IndexedDB schema version alignment, favicon path correction)
-   - Expense module foundation progress: routes/navigation wired, initial expense list/create UI delivered, frontend expense service scaffolded, receipt upload flow integrated with expense creation, and recurring reminder summary cards + due-generation action wired
+   - Expense module foundation progress: routes/navigation wired, initial expense list/create UI delivered, frontend expense service scaffolded, receipt upload flow integrated with expense creation, recurring reminder summary cards + due-generation action wired, and budget utilization summary cards wired.
+   - Expense reports dashboard with date/dimension filters, summary/trends/breakdown/VAT tables, and CSV export.
 
 ## Working Rules
 

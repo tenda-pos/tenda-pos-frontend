@@ -230,7 +230,7 @@
 | TASK-236 | Build receipt attachment UI (upload/preview/remove) integrated with expense form details | Medium | 🟡 In Progress |
 | TASK-237 | Build recurring expense templates UI and reminders view (due/upcoming/overdue) | Medium | 🟡 In Progress |
 | TASK-238 | Build budget management UI with threshold alerts, overrun indicators, and actor audit visibility | High | � In Progress |
-| TASK-239 | Build separate expense reports dashboard and CSV export controls | High | 🔴 Not Started |
+| TASK-239 | Build separate expense reports dashboard and CSV export controls | High | ✅ Completed |
 | TASK-240 | Wire expense frontend services/types for all expense/budget/report APIs | High | ✅ Completed |
 | TASK-241 | Add frontend tests for forms, approval states, budget alerts, and report filtering workflows | Medium | 🔴 Not Started |
 | TASK-242 | Apply UX simplification pass (reduced-click workflows, progressive disclosure, sensible defaults) | High | 🔴 Not Started |
@@ -258,8 +258,8 @@
 | Sprint 14 |           3 |         3 |           0 |           0 |
 | Sprint 15 |           3 |         3 |           0 |           0 |
 | Sprint 16 |           3 |         3 |           0 |           0 |
-| Sprint 17 |          12 |         2 |           6 |           4 |
-| **Total** |      **97** |    **87** |       **6** |       **4** |
+| Sprint 17 |          12 |         3 |           6 |           3 |
+| **Total** |      **97** |    **88** |       **6** |       **3** |
 
 ---
 
