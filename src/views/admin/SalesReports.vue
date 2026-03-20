@@ -216,7 +216,7 @@
             <thead>
               <tr class="border-b border-gray-200 text-left text-gray-500">
                 <th class="py-2 pr-4">Product</th>
-                <th class="py-2 pr-4">Qty</th>
+                <th class="py-2 pr-4">Qty (Total / U / B)</th>
                 <th class="py-2 pr-4">Revenue</th>
                 <th class="py-2 pr-4">Cost</th>
                 <th class="py-2 pr-4">Profit</th>
@@ -226,7 +226,12 @@
             <tbody>
               <tr v-for="product in stats.topProducts" :key="`profit-${product.productId}`" class="border-b border-gray-100">
                 <td class="py-2 pr-4 font-medium text-gray-900">{{ product.productName }}</td>
-                <td class="py-2 pr-4 text-gray-700">{{ product.quantitySold }}</td>
+                <td class="py-2 pr-4 text-gray-700">
+                  {{ product.quantitySold }}
+                  <span class="text-xs text-gray-500">
+                    ({{ product.quantitySoldUnits ?? 0 }}U / {{ product.quantitySoldBoxes ?? 0 }}B)
+                  </span>
+                </td>
                 <td class="py-2 pr-4 text-gray-700">{{ formatCurrency(product.revenue) }}</td>
                 <td class="py-2 pr-4 text-gray-700">{{ formatCurrency(product.cost) }}</td>
                 <td class="py-2 pr-4" :class="product.profit >= 0 ? 'text-emerald-600' : 'text-red-600'">
@@ -365,10 +370,12 @@ const resetFilters = async (): Promise<void> => {
 const exportToCSV = () => {
   if (stats.value.topProducts.length === 0) return
 
-  const headers = ['Product', 'Quantity Sold', 'Revenue', 'Cost', 'Profit', 'Markup %']
+  const headers = ['Product', 'Quantity Sold (Total)', 'Quantity Sold (Units)', 'Quantity Sold (Boxes)', 'Revenue', 'Cost', 'Profit', 'Markup %']
   const rows = stats.value.topProducts.map(p => [
     p.productName,
     p.quantitySold,
+    p.quantitySoldUnits ?? 0,
+    p.quantitySoldBoxes ?? 0,
     p.revenue,
     p.cost,
     p.profit,

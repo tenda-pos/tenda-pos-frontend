@@ -74,6 +74,8 @@ export interface OrderStats {
     productId: string;
     productName: string;
     quantitySold: number;
+    quantitySoldUnits?: number;
+    quantitySoldBoxes?: number;
     revenue: number;
     cost: number;
     profit: number;

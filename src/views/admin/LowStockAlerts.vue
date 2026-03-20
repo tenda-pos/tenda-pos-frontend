@@ -37,7 +37,42 @@
               </td>
               <td class="px-6 py-4 text-sm text-gray-600">{{ item.category?.name ?? '-' }}</td>
               <td class="px-6 py-4">
-                <span class="inline-flex px-2 py-1 rounded text-xs font-semibold bg-red-100 text-red-700">{{ item.stockQuantity }}</span>
+                <div class="flex flex-col gap-1">
+                  <template v-if="item.stockTypes">
+                    <!-- Show both stock types -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span
+                        v-if="item.stockTypes.unit"
+                        :class="[
+                          'inline-flex px-2 py-1 rounded text-xs font-semibold',
+                          item.unitStock === 0 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
+                        ]"
+                      >
+                        <span class="mr-1 text-blue-600">UNIT:</span> {{ item.unitStock }}
+                      </span>
+                      <span
+                        v-if="item.stockTypes.box"
+                        :class="[
+                          'inline-flex px-2 py-1 rounded text-xs font-semibold',
+                          item.boxStock === 0 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
+                        ]"
+                      >
+                        <span class="mr-1 text-purple-600">BOX:</span> {{ item.boxStock }}
+                      </span>
+                    </div>
+                  </template>
+                  <template v-else>
+                    <!-- Fallback for old format -->
+                    <span
+                      :class="[
+                        'inline-flex px-2 py-1 rounded text-xs font-semibold',
+                        item.stockQuantity === 0 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
+                      ]"
+                    >
+                      {{ item.stockQuantity }}
+                    </span>
+                  </template>
+                </div>
               </td>
               <td class="px-6 py-4 text-sm text-gray-700">{{ item.lowStockThreshold }}</td>
             </tr>
@@ -58,6 +93,9 @@ interface LowStockProduct {
   name: string
   sku: string
   stockQuantity: number
+  unitStock?: number
+  boxStock?: number
+  stockTypes?: { unit: boolean; box: boolean }
   lowStockThreshold: number
   category?: { name?: string }
 }
