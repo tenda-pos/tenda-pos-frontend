@@ -32,6 +32,16 @@ export interface Branch {
   code?: string;
 }
 
+export interface ExpenseAttachment {
+  id: string;
+  expenseId: string;
+  url: string;
+  filename: string;
+  mimeType: string;
+  size: number;
+  createdAt: string;
+}
+
 export interface Expense {
   id: string;
   title: string;
@@ -70,6 +80,7 @@ export interface Expense {
     id: string;
     name: string;
   };
+  attachments?: ExpenseAttachment[];
 }
 
 export interface ExpenseListQuery {
@@ -159,6 +170,26 @@ class ExpensesService {
 
   async getExpense(id: string): Promise<Expense> {
     return apiService.get(`/expenses/${id}`);
+  }
+
+  async listAttachments(expenseId: string): Promise<ExpenseAttachment[]> {
+    return apiService.get(`/expenses/${expenseId}/attachments`);
+  }
+
+  async uploadAttachment(
+    expenseId: string,
+    file: File,
+  ): Promise<ExpenseAttachment> {
+    return apiService.upload(`/expenses/${expenseId}/attachments`, file);
+  }
+
+  async deleteAttachment(
+    expenseId: string,
+    attachmentId: string,
+  ): Promise<void> {
+    await apiService.delete(
+      `/expenses/${expenseId}/attachments/${attachmentId}`,
+    );
   }
 
   async createExpense(payload: CreateExpenseDto): Promise<Expense> {

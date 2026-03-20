@@ -173,6 +173,18 @@
 
         <input v-model.number="form.amountGross" type="number" min="0" step="0.01" placeholder="Gross amount" class="w-full border-gray-300 rounded-md text-sm" />
 
+        <div>
+          <label for="expense-receipt" class="block text-sm font-medium text-gray-700 mb-1">Receipt (optional)</label>
+          <input
+            id="expense-receipt"
+            type="file"
+            accept="image/*,.pdf"
+            class="w-full border border-gray-300 rounded-md text-sm p-2"
+            @change="handleReceiptFileChange"
+          />
+          <p v-if="selectedReceiptFile" class="text-xs text-gray-500 mt-1">Selected: {{ selectedReceiptFile.name }}</p>
+        </div>
+
         <div class="flex justify-end gap-3 pt-2">
           <button @click="showCreateDrawer = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm">Cancel</button>
           <button @click="createExpense" :disabled="creating" class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm disabled:opacity-60">
@@ -198,6 +210,7 @@ const isAdmin = computed(() => authStore.user?.role === 'ADMIN')
 const loading = ref(false)
 const creating = ref(false)
 const showCreateDrawer = ref(false)
+const selectedReceiptFile = ref<File | null>(null)
 
 const expenses = ref<Expense[]>([])
 const categories = ref<Array<{ id: string; name: string }>>([])
@@ -261,7 +274,13 @@ const resetForm = (): void => {
 
 const openCreateDrawer = (): void => {
   resetForm()
+  selectedReceiptFile.value = null
   showCreateDrawer.value = true
+}
+
+const handleReceiptFileChange = (event: Event): void => {
+  const target = event.target as HTMLInputElement
+  selectedReceiptFile.value = target.files?.[0] || null
 }
 
 const loadDimensions = async (): Promise<void> => {
@@ -296,7 +315,7 @@ const createExpense = async (): Promise<void> => {
 
   creating.value = true
   try {
-    await expensesService.createExpense({
+    const expense = await expensesService.createExpense({
       title: form.title,
       description: form.description || undefined,
       expenseDate: form.expenseDate,
@@ -310,6 +329,11 @@ const createExpense = async (): Promise<void> => {
       vatAmount: form.vatAmount || undefined,
       vatMode: form.vatMode,
     })
+
+    if (selectedReceiptFile.value) {
+      await expensesService.uploadAttachment(expense.id, selectedReceiptFile.value)
+    }
+
     showCreateDrawer.value = false
     await loadExpenses()
   } catch (error) {
