@@ -224,11 +224,11 @@
 | Task ID | Description | Priority | Status |
 | --- | --- | --- | --- |
 | TASK-232 | Add admin routes and sidebar navigation for expense management and expense reports | High | ✅ Completed |
-| TASK-233 | Build expense list page with filters (date/status/branch/department/category/vendor/payment) and totals cards | High | � In Progress |
-| TASK-234 | Build expense create/edit form with VAT inclusive/exclusive handling and payment tracking fields | High | � In Progress |
-| TASK-235 | Build admin approval queue UI with approve/reject actions and clear status badges | High | � In Progress |
-| TASK-236 | Build receipt attachment UI (upload/preview/remove) integrated with expense form details | Medium | � In Progress |
-| TASK-237 | Build recurring expense templates UI and reminders view (due/upcoming/overdue) | Medium | 🔴 Not Started |
+| TASK-233 | Build expense list page with filters (date/status/branch/department/category/vendor/payment) and totals cards | High | 🟡 In Progress |
+| TASK-234 | Build expense create/edit form with VAT inclusive/exclusive handling and payment tracking fields | High | 🟡 In Progress |
+| TASK-235 | Build admin approval queue UI with approve/reject actions and clear status badges | High | 🟡 In Progress |
+| TASK-236 | Build receipt attachment UI (upload/preview/remove) integrated with expense form details | Medium | 🟡 In Progress |
+| TASK-237 | Build recurring expense templates UI and reminders view (due/upcoming/overdue) | Medium | � In Progress |
 | TASK-238 | Build budget management UI with threshold alerts, overrun indicators, and actor audit visibility | High | 🔴 Not Started |
 | TASK-239 | Build separate expense reports dashboard and CSV export controls | High | 🔴 Not Started |
 | TASK-240 | Wire expense frontend services/types for all expense/budget/report APIs | High | ✅ Completed |
@@ -258,8 +258,8 @@
 | Sprint 14 |           3 |         3 |           0 |           0 |
 | Sprint 15 |           3 |         3 |           0 |           0 |
 | Sprint 16 |           3 |         3 |           0 |           0 |
-| Sprint 17 |          12 |         2 |           4 |           6 |
-| **Total** |      **97** |    **87** |       **4** |       **6** |
+| Sprint 17 |          12 |         2 |           5 |           5 |
+| **Total** |      **97** |    **87** |       **5** |       **5** |
 
 ---
 

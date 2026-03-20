@@ -58,6 +58,37 @@
         </div>
       </div>
 
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h3 class="text-base font-semibold text-gray-900">Recurring Reminders</h3>
+            <p class="text-xs text-gray-500">Upcoming window: {{ recurringSummary.upcomingWindowDays }} days</p>
+          </div>
+          <button
+            v-if="isAdmin"
+            @click="generateDueRecurringExpenses"
+            :disabled="generatingRecurring"
+            class="px-3 py-2 text-xs font-medium rounded-md bg-gray-900 text-white disabled:opacity-60"
+          >
+            {{ generatingRecurring ? 'Generating...' : 'Generate Due Expenses' }}
+          </button>
+        </div>
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="rounded-lg bg-red-50 border border-red-200 p-3">
+            <p class="text-xs text-red-700">Overdue</p>
+            <p class="text-xl font-bold text-red-900">{{ recurringSummary.overdueCount }}</p>
+          </div>
+          <div class="rounded-lg bg-amber-50 border border-amber-200 p-3">
+            <p class="text-xs text-amber-700">Due Today</p>
+            <p class="text-xl font-bold text-amber-900">{{ recurringSummary.dueTodayCount }}</p>
+          </div>
+          <div class="rounded-lg bg-blue-50 border border-blue-200 p-3">
+            <p class="text-xs text-blue-700">Upcoming</p>
+            <p class="text-xl font-bold text-blue-900">{{ recurringSummary.upcomingCount }}</p>
+          </div>
+        </div>
+      </div>
+
       <div class="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table class="min-w-full text-sm">
           <thead>
@@ -211,11 +242,18 @@ const loading = ref(false)
 const creating = ref(false)
 const showCreateDrawer = ref(false)
 const selectedReceiptFile = ref<File | null>(null)
+const generatingRecurring = ref(false)
 
 const expenses = ref<Expense[]>([])
 const categories = ref<Array<{ id: string; name: string }>>([])
 
 const totals = reactive({ gross: 0, net: 0, vat: 0 })
+const recurringSummary = reactive({
+  upcomingWindowDays: 7,
+  overdueCount: 0,
+  dueTodayCount: 0,
+  upcomingCount: 0,
+})
 
 const filters = reactive({
   search: '',
@@ -308,6 +346,30 @@ const loadExpenses = async (): Promise<void> => {
   }
 }
 
+const loadRecurringSummary = async (): Promise<void> => {
+  try {
+    const summary = await expensesService.getRecurringRemindersSummary(7)
+    recurringSummary.upcomingWindowDays = summary.upcomingWindowDays
+    recurringSummary.overdueCount = summary.overdueCount
+    recurringSummary.dueTodayCount = summary.dueTodayCount
+    recurringSummary.upcomingCount = summary.upcomingCount
+  } catch (error) {
+    console.error('Failed to load recurring reminders summary:', error)
+  }
+}
+
+const generateDueRecurringExpenses = async (): Promise<void> => {
+  generatingRecurring.value = true
+  try {
+    await expensesService.generateDueRecurringExpenses()
+    await Promise.all([loadExpenses(), loadRecurringSummary()])
+  } catch (error) {
+    console.error('Failed to generate due recurring expenses:', error)
+  } finally {
+    generatingRecurring.value = false
+  }
+}
+
 const createExpense = async (): Promise<void> => {
   if (!form.title || !form.expenseDate || !form.expenseCategoryId) {
     return
@@ -373,6 +435,6 @@ const deleteExpense = async (id: string): Promise<void> => {
 onMounted(async () => {
   await loadDimensions()
   resetForm()
-  await loadExpenses()
+  await Promise.all([loadExpenses(), loadRecurringSummary()])
 })
 </script>

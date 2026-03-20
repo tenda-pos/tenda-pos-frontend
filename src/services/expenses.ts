@@ -13,6 +13,12 @@ export type ExpenseApprovalStatus =
   | "PENDING"
   | "APPROVED"
   | "REJECTED";
+export type ExpenseRecurrenceType =
+  | "DAILY"
+  | "WEEKLY"
+  | "MONTHLY"
+  | "QUARTERLY"
+  | "YEARLY";
 
 export interface ExpenseCategory {
   id: string;
@@ -130,6 +136,66 @@ export interface CreateExpenseDto {
   vatMode?: ExpenseVatMode;
 }
 
+export interface RecurringExpenseTemplate {
+  id: string;
+  title: string;
+  description?: string;
+  vendorName?: string;
+  referenceNumber?: string;
+  branchId?: string;
+  departmentId?: string;
+  expenseCategoryId: string;
+  paymentMethod: ExpensePaymentMethod;
+  paymentStatus: ExpensePaymentStatus;
+  currencyCode: string;
+  amountGross: number;
+  amountNet: number;
+  vatAmount: number;
+  vatMode: ExpenseVatMode;
+  recurrence: ExpenseRecurrenceType;
+  nextRunAt: string;
+  lastGeneratedAt?: string;
+  dueDaysOffset: number;
+  isActive: boolean;
+  createdById: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateRecurringExpenseTemplateDto {
+  title: string;
+  description?: string;
+  vendorName?: string;
+  referenceNumber?: string;
+  branchId?: string;
+  departmentId?: string;
+  expenseCategoryId: string;
+  paymentMethod: ExpensePaymentMethod;
+  paymentStatus?: ExpensePaymentStatus;
+  currencyCode?: string;
+  amountGross: number;
+  amountNet?: number;
+  vatAmount?: number;
+  vatMode?: ExpenseVatMode;
+  recurrence: ExpenseRecurrenceType;
+  firstRunAt: string;
+  dueDaysOffset?: number;
+}
+
+export interface RecurringReminderSummary {
+  asOf: string;
+  upcomingWindowDays: number;
+  overdueCount: number;
+  dueTodayCount: number;
+  upcomingCount: number;
+  dueTemplates: Array<{
+    id: string;
+    title: string;
+    nextRunAt: string;
+    recurrence: ExpenseRecurrenceType;
+  }>;
+}
+
 class ExpensesService {
   async listCategories(): Promise<ExpenseCategory[]> {
     return apiService.get("/expenses/categories");
@@ -162,6 +228,31 @@ class ExpensesService {
     code?: string;
   }): Promise<Branch> {
     return apiService.post("/expenses/branches", payload);
+  }
+
+  async createRecurringTemplate(
+    payload: CreateRecurringExpenseTemplateDto,
+  ): Promise<RecurringExpenseTemplate> {
+    return apiService.post("/expenses/recurring-templates", payload);
+  }
+
+  async listRecurringTemplates(): Promise<RecurringExpenseTemplate[]> {
+    return apiService.get("/expenses/recurring-templates");
+  }
+
+  async generateDueRecurringExpenses(): Promise<{
+    generatedCount: number;
+    generatedExpenseIds: string[];
+  }> {
+    return apiService.post("/expenses/recurring-templates/generate-due");
+  }
+
+  async getRecurringRemindersSummary(
+    upcomingWindowDays = 7,
+  ): Promise<RecurringReminderSummary> {
+    return apiService.get("/expenses/reminders/recurring", {
+      params: { upcomingWindowDays },
+    });
   }
 
   async getExpenses(params?: ExpenseListQuery): Promise<PaginatedExpenses> {
