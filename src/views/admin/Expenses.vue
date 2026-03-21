@@ -110,6 +110,25 @@
         </div>
       </div>
 
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-semibold text-gray-900">Expense Categories</h3>
+          <button
+            v-if="isAdmin"
+            @click="showCategoryModal = true"
+            class="px-3 py-2 text-xs font-medium rounded-md bg-primary-600 text-white"
+          >
+            <i class="ti ti-plus mr-1"></i> Add Category
+          </button>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <span v-for="cat in categories" :key="cat.id" class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
+            {{ cat.name }}
+          </span>
+          <span v-if="categories.length === 0" class="text-gray-500 text-sm">No categories created yet</span>
+        </div>
+      </div>
+
       <div class="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table class="min-w-full text-sm">
           <thead>
@@ -163,6 +182,13 @@
                   >
                     Reject
                   </button>
+                  <button
+                    v-if="isAdmin && (expense.paymentStatus === 'PENDING' || expense.paymentStatus === 'PARTIAL')"
+                    @click="openPaymentModal(expense)"
+                    class="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded"
+                  >
+                    Update Payment
+                  </button>
                   <button @click="deleteExpense(expense.id)" class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded">
                     Delete
                   </button>
@@ -178,69 +204,281 @@
       <div class="w-full max-w-xl bg-white h-full overflow-y-auto p-6 space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-semibold text-gray-900">New Expense</h2>
-          <button @click="showCreateDrawer = false" class="text-gray-500 hover:text-gray-700">
+          <button @click="closeCreateDrawer" class="text-gray-500 hover:text-gray-700">
             <i class="ti ti-x text-xl"></i>
           </button>
         </div>
 
-        <input v-model="form.title" type="text" placeholder="Expense title" class="w-full border-gray-300 rounded-md text-sm" />
-        <textarea v-model="form.description" rows="2" placeholder="Description (optional)" class="w-full border-gray-300 rounded-md text-sm"></textarea>
-
-        <div class="grid grid-cols-2 gap-3">
-          <input v-model="form.expenseDate" type="date" class="border-gray-300 rounded-md text-sm" />
-          <input v-model="form.dueDate" type="date" class="border-gray-300 rounded-md text-sm" />
+        <div v-if="formError" class="bg-red-50 border border-red-200 rounded-md p-3">
+          <p class="text-sm text-red-700">{{ formError }}</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <input v-model="form.vendorName" type="text" placeholder="Vendor" class="border-gray-300 rounded-md text-sm" />
-          <input v-model="form.referenceNumber" type="text" placeholder="Reference" class="border-gray-300 rounded-md text-sm" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <select v-model="form.expenseCategoryId" class="border-gray-300 rounded-md text-sm">
-            <option value="">Select Category</option>
-            <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
-          </select>
-          <select v-model="form.paymentMethod" class="border-gray-300 rounded-md text-sm">
-            <option value="CASH">Cash</option>
-            <option value="BANK_TRANSFER">Bank Transfer</option>
-            <option value="CARD">Card</option>
-            <option value="MOBILE_MONEY">Mobile Money</option>
-            <option value="OTHER">Other</option>
-          </select>
-        </div>
-
-        <details class="rounded-md border border-gray-200 p-3">
-          <summary class="cursor-pointer text-sm font-medium text-gray-700">Advanced VAT fields</summary>
-          <div class="grid grid-cols-3 gap-3 mt-3">
-            <select v-model="form.vatMode" class="border-gray-300 rounded-md text-sm">
-              <option value="NONE">No VAT</option>
-              <option value="INCLUSIVE">VAT Inclusive</option>
-              <option value="EXCLUSIVE">VAT Exclusive</option>
-            </select>
-            <input v-model.number="form.vatAmount" type="number" min="0" step="0.01" placeholder="VAT Amount" class="border-gray-300 rounded-md text-sm" />
-            <input v-model.number="form.amountNet" type="number" min="0" step="0.01" placeholder="Net Amount" class="border-gray-300 rounded-md text-sm" />
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Title <span class="text-red-500">*</span>
+            </label>
+            <input 
+              v-model="form.title" 
+              type="text" 
+              placeholder="Expense title" 
+              :class="['w-full border-gray-300 rounded-md text-sm', { 'border-red-500': !form.title && formSubmitted }]" 
+            />
           </div>
-        </details>
 
-        <input v-model.number="form.amountGross" type="number" min="0" step="0.01" placeholder="Gross amount" class="w-full border-gray-300 rounded-md text-sm" />
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Description (optional)</label>
+            <textarea v-model="form.description" rows="2" placeholder="Description (optional)" class="w-full border-gray-300 rounded-md text-sm"></textarea>
+          </div>
 
-        <div>
-          <label for="expense-receipt" class="block text-sm font-medium text-gray-700 mb-1">Receipt (optional)</label>
-          <input
-            id="expense-receipt"
-            type="file"
-            accept="image/*,.pdf"
-            class="w-full border border-gray-300 rounded-md text-sm p-2"
-            @change="handleReceiptFileChange"
-          />
-          <p v-if="selectedReceiptFile" class="text-xs text-gray-500 mt-1">Selected: {{ selectedReceiptFile.name }}</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                Expense Date <span class="text-red-500">*</span>
+              </label>
+              <input 
+                v-model="form.expenseDate" 
+                type="date" 
+                :class="['border-gray-300 rounded-md text-sm', { 'border-red-500': !form.expenseDate && formSubmitted }]" 
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Due Date (optional)</label>
+              <input v-model="form.dueDate" type="date" class="border-gray-300 rounded-md text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Vendor (optional)</label>
+              <input v-model="form.vendorName" type="text" placeholder="Vendor" class="border-gray-300 rounded-md text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Reference (optional)</label>
+              <input v-model="form.referenceNumber" type="text" placeholder="Reference" class="border-gray-300 rounded-md text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                Category <span class="text-red-500">*</span>
+              </label>
+              <select 
+                v-model="form.expenseCategoryId" 
+                :class="['border-gray-300 rounded-md text-sm', { 'border-red-500': !form.expenseCategoryId && formSubmitted }]"
+              >
+                <option value="">Select Category</option>
+                <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Payment Method</label>
+              <select v-model="form.paymentMethod" class="border-gray-300 rounded-md text-sm">
+                <option value="CASH">Cash</option>
+                <option value="BANK_TRANSFER">Bank Transfer</option>
+                <option value="CARD">Card</option>
+                <option value="MOBILE_MONEY">Mobile Money</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <details class="rounded-md border border-gray-200 p-3">
+            <summary class="cursor-pointer text-sm font-medium text-gray-700">Advanced VAT fields</summary>
+            <div class="grid grid-cols-3 gap-3 mt-3">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">VAT Mode</label>
+                <select v-model="form.vatMode" class="border-gray-300 rounded-md text-sm">
+                  <option value="NONE">No VAT</option>
+                  <option value="INCLUSIVE">VAT Inclusive</option>
+                  <option value="EXCLUSIVE">VAT Exclusive</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">VAT Amount</label>
+                <input v-model.number="form.vatAmount" type="number" min="0" step="0.01" placeholder="VAT Amount" class="border-gray-300 rounded-md text-sm" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Net Amount</label>
+                <input v-model.number="form.amountNet" type="number" min="0" step="0.01" placeholder="Net Amount" class="border-gray-300 rounded-md text-sm" />
+              </div>
+            </div>
+          </details>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Gross Amount <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">{{ currencySymbol }}</span>
+              <input 
+                v-model.number="form.amountGross" 
+                type="number" 
+                min="0" 
+                step="0.01" 
+                placeholder="0.00" 
+                :class="['w-full pl-8 border-gray-300 rounded-md text-sm', { 'border-red-500': !form.amountGross || form.amountGross <= 0 }]" 
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="expense-receipt" class="block text-sm font-medium text-gray-700 mb-1">Receipt (optional)</label>
+            <input
+              id="expense-receipt"
+              type="file"
+              accept="image/*,.pdf"
+              class="w-full border border-gray-300 rounded-md text-sm p-2"
+              @change="handleReceiptFileChange"
+            />
+            <p v-if="selectedReceiptFile" class="text-xs text-gray-500 mt-1">Selected: {{ selectedReceiptFile.name }}</p>
+          </div>
         </div>
 
         <div class="flex justify-end gap-3 pt-2">
           <button @click="showCreateDrawer = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm">Cancel</button>
           <button @click="createExpense" :disabled="creating" class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm disabled:opacity-60">
             {{ creating ? 'Saving...' : 'Save Expense' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Creation Modal -->
+    <div v-if="showCategoryModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+      <div class="w-full max-w-md bg-white rounded-xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-gray-900">Add Expense Category</h2>
+          <button @click="showCategoryModal = false" class="text-gray-500 hover:text-gray-700">
+            <i class="ti ti-x text-xl"></i>
+          </button>
+        </div>
+
+        <div v-if="categoryError" class="bg-red-50 border border-red-200 rounded-md p-3">
+          <p class="text-sm text-red-700">{{ categoryError }}</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            Category Name <span class="text-red-500">*</span>
+          </label>
+          <input 
+            v-model="newCategory.name" 
+            type="text" 
+            placeholder="Enter category name" 
+            :class="['w-full border-gray-300 rounded-md text-sm', { 'border-red-500': !newCategory.name && categorySubmitted }]"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Description (optional)</label>
+          <textarea v-model="newCategory.description" rows="2" placeholder="Category description (optional)" class="w-full border-gray-300 rounded-md text-sm"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button @click="showCategoryModal = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm">Cancel</button>
+          <button @click="createCategory" :disabled="creatingCategory" class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm disabled:opacity-60">
+            {{ creatingCategory ? 'Creating...' : 'Create Category' }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Payment Update Modal -->
+    <div v-if="showPaymentModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+      <div class="w-full max-w-md bg-white rounded-xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-gray-900">Update Payment Status</h2>
+          <button @click="closePaymentModal" class="text-gray-500 hover:text-gray-700">
+            <i class="ti ti-x text-xl"></i>
+          </button>
+        </div>
+
+        <div v-if="paymentError" class="bg-red-50 border border-red-200 rounded-md p-3">
+          <p class="text-sm text-red-700">{{ paymentError }}</p>
+        </div>
+
+        <div class="bg-gray-50 border border-gray-200 rounded-md p-3">
+          <div class="flex justify-between items-center">
+            <span class="text-sm text-gray-600">Expense:</span>
+            <span class="text-sm font-medium text-gray-900">{{ selectedExpense?.title }}</span>
+          </div>
+          <div class="flex justify-between items-center mt-1">
+            <span class="text-sm text-gray-600">Total Amount:</span>
+            <span class="text-sm font-medium text-gray-900">{{ formatCurrency(selectedExpense?.amountGross || 0) }}</span>
+          </div>
+          <div class="flex justify-between items-center mt-1">
+            <span class="text-sm text-gray-600">Current Status:</span>
+            <span class="px-2 py-1 text-xs rounded-full" :class="paymentClass(selectedExpense?.paymentStatus || '')">
+              {{ selectedExpense?.paymentStatus }}
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            Amount Paid <span class="text-red-500">*</span>
+          </label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">{{ currencySymbol }}</span>
+            <input 
+              v-model.number="paymentForm.amountPaid" 
+              type="number" 
+              min="0" 
+              step="0.01" 
+              placeholder="0.00" 
+              :class="['w-full pl-8 border-gray-300 rounded-md text-sm', { 'border-red-500': paymentSubmitted && (paymentForm.amountPaid === undefined || paymentForm.amountPaid < 0) }]"
+              @input="calculatePaymentStatus"
+            />
+          </div>
+          <p v-if="paymentForm.amountPaid !== undefined && paymentForm.amountPaid > 0" class="text-xs text-gray-500 mt-1">
+            {{ formatCurrency(paymentForm.amountPaid) }} of {{ formatCurrency(selectedExpense?.amountGross || 0) }}
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Payment Date</label>
+          <input 
+            v-model="paymentForm.paymentDate" 
+            type="date" 
+            class="w-full border-gray-300 rounded-md text-sm"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Notes (optional)</label>
+          <textarea 
+            v-model="paymentForm.notes" 
+            rows="2" 
+            placeholder="Payment notes or reference" 
+            class="w-full border-gray-300 rounded-md text-sm"
+          />
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-md p-3">
+          <div class="flex items-center">
+            <i class="ti ti-info-circle text-blue-600 mr-2"></i>
+            <div class="text-sm">
+              <p class="font-medium text-blue-900">Payment Status:</p>
+              <p class="text-blue-700">
+                <span v-if="paymentForm.amountPaid === undefined || paymentForm.amountPaid === 0">
+                  No amount entered → <strong>PENDING</strong>
+                </span>
+                <span v-else-if="paymentForm.amountPaid < (selectedExpense?.amountGross || 0)">
+                  Partial payment → <strong>PARTIAL</strong>
+                </span>
+                <span v-else>
+                  Full payment → <strong>PAID</strong>
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button @click="closePaymentModal" class="px-4 py-2 border border-gray-300 rounded-md text-sm">Cancel</button>
+          <button @click="updatePaymentStatus" :disabled="updatingPayment" class="px-4 py-2 bg-blue-600 text-white rounded-md text-sm disabled:opacity-60">
+            {{ updatingPayment ? 'Updating...' : 'Update Payment' }}
           </button>
         </div>
       </div>
@@ -255,7 +493,7 @@ import { expensesService, type Expense } from '@/services/expenses'
 import { useCurrency } from '@/composables/useCurrency'
 import { useAuthStore } from '@/stores/auth'
 
-const { formatCurrency } = useCurrency()
+const { formatCurrency, currencySymbol } = useCurrency()
 const authStore = useAuthStore()
 const isAdmin = computed(() => authStore.user?.role === 'ADMIN')
 
@@ -264,6 +502,12 @@ const creating = ref(false)
 const showCreateDrawer = ref(false)
 const selectedReceiptFile = ref<File | null>(null)
 const generatingRecurring = ref(false)
+const showCategoryModal = ref(false)
+const creatingCategory = ref(false)
+const formSubmitted = ref(false)
+const categorySubmitted = ref(false)
+const formError = ref('')
+const categoryError = ref('')
 
 const expenses = ref<Expense[]>([])
 const categories = ref<Array<{ id: string; name: string }>>([])
@@ -304,6 +548,11 @@ const form = reactive({
   vatMode: 'NONE' as const,
 })
 
+const newCategory = reactive({
+  name: '',
+  description: '',
+})
+
 const formatDate = (value: string): string => {
   if (!value) return '-'
   return new Date(value).toLocaleDateString('en-TZ')
@@ -336,9 +585,17 @@ const resetForm = (): void => {
   form.vatMode = 'NONE'
 }
 
+const closeCreateDrawer = (): void => {
+  showCreateDrawer.value = false
+  formSubmitted.value = false
+  formError.value = ''
+}
+
 const openCreateDrawer = (): void => {
   resetForm()
   selectedReceiptFile.value = null
+  formSubmitted.value = false
+  formError.value = ''
   showCreateDrawer.value = true
 }
 
@@ -408,7 +665,24 @@ const loadBudgetSummary = async (): Promise<void> => {
 }
 
 const createExpense = async (): Promise<void> => {
-  if (!form.title || !form.expenseDate || !form.expenseCategoryId) {
+  formSubmitted.value = true
+  formError.value = ''
+
+  // Validation
+  if (!form.title) {
+    formError.value = 'Title is required'
+    return
+  }
+  if (!form.expenseDate) {
+    formError.value = 'Expense date is required'
+    return
+  }
+  if (!form.expenseCategoryId) {
+    formError.value = 'Category is required'
+    return
+  }
+  if (!form.amountGross || form.amountGross <= 0) {
+    formError.value = 'Gross amount must be greater than 0'
     return
   }
 
@@ -433,12 +707,45 @@ const createExpense = async (): Promise<void> => {
       await expensesService.uploadAttachment(expense.id, selectedReceiptFile.value)
     }
 
-    showCreateDrawer.value = false
+    closeCreateDrawer()
     await loadExpenses()
   } catch (error) {
     console.error('Failed to create expense:', error)
+    formError.value = 'Failed to create expense. Please try again.'
   } finally {
     creating.value = false
+  }
+}
+
+const createCategory = async (): Promise<void> => {
+  categorySubmitted.value = true
+  categoryError.value = ''
+
+  if (!newCategory.name) {
+    categoryError.value = 'Category name is required'
+    return
+  }
+
+  creatingCategory.value = true
+  try {
+    await expensesService.createCategory({
+      name: newCategory.name,
+      description: newCategory.description || undefined,
+    })
+    
+    // Reset and close modal
+    newCategory.name = ''
+    newCategory.description = ''
+    categorySubmitted.value = false
+    showCategoryModal.value = false
+    
+    // Reload categories
+    await loadDimensions()
+  } catch (error) {
+    console.error('Failed to create category:', error)
+    categoryError.value = 'Failed to create category. Please try again.'
+  } finally {
+    creatingCategory.value = false
   }
 }
 
