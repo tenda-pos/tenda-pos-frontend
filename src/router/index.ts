@@ -321,6 +321,14 @@ const router = createRouter({
           },
         },
         {
+          path: "expenses/:id",
+          name: "admin-expense-detail",
+          component: () => import("../views/admin/ExpenseDetail.vue"),
+          meta: {
+            title: "Expense Details - Tenda POS",
+          },
+        },
+        {
           path: "settings",
           name: "admin-settings",
           component: () => import("../views/Settings.vue"),
@@ -388,6 +396,14 @@ const router = createRouter({
           component: () => import("../views/admin/Expenses.vue"),
           meta: {
             title: "Expenses - Tenda POS",
+          },
+        },
+        {
+          path: "expenses/:id",
+          name: "cashier-expense-detail",
+          component: () => import("../views/admin/ExpenseDetail.vue"),
+          meta: {
+            title: "Expense Details - Tenda POS",
           },
         },
       ],

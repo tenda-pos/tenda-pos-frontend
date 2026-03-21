@@ -129,6 +129,44 @@
         </div>
       </div>
 
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-semibold text-gray-900">Branches</h3>
+          <button
+            v-if="isAdmin"
+            @click="showBranchModal = true"
+            class="px-3 py-2 text-xs font-medium rounded-md bg-primary-600 text-white"
+          >
+            <i class="ti ti-plus mr-1"></i> Add Branch
+          </button>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <span v-for="branch in branches" :key="branch.id" class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
+            {{ branch.name }}
+          </span>
+          <span v-if="branches.length === 0" class="text-gray-500 text-sm">No branches created yet</span>
+        </div>
+      </div>
+
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-semibold text-gray-900">Departments</h3>
+          <button
+            v-if="isAdmin"
+            @click="showDepartmentModal = true"
+            class="px-3 py-2 text-xs font-medium rounded-md bg-primary-600 text-white"
+          >
+            <i class="ti ti-plus mr-1"></i> Add Department
+          </button>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <span v-for="dept in departments" :key="dept.id" class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
+            {{ dept.name }}
+          </span>
+          <span v-if="departments.length === 0" class="text-gray-500 text-sm">No departments created yet</span>
+        </div>
+      </div>
+
       <div class="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table class="min-w-full text-sm">
           <thead>
@@ -138,6 +176,7 @@
               <th class="py-3 px-4">Category</th>
               <th class="py-3 px-4">Vendor</th>
               <th class="py-3 px-4">Amount</th>
+              <th class="py-3 px-4">Amount Paid</th>
               <th class="py-3 px-4">Approval</th>
               <th class="py-3 px-4">Payment</th>
               <th class="py-3 px-4 text-right">Actions</th>
@@ -145,10 +184,10 @@
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td colspan="8" class="py-10 text-center text-gray-500">Loading expenses...</td>
+              <td colspan="9" class="py-10 text-center text-gray-500">Loading expenses...</td>
             </tr>
             <tr v-else-if="expenses.length === 0">
-              <td colspan="8" class="py-10 text-center text-gray-500">No expenses found for current filters.</td>
+              <td colspan="9" class="py-10 text-center text-gray-500">No expenses found for current filters.</td>
             </tr>
             <tr v-for="expense in expenses" :key="expense.id" class="border-b border-gray-100">
               <td class="py-3 px-4 text-gray-700">{{ formatDate(expense.expenseDate) }}</td>
@@ -156,6 +195,7 @@
               <td class="py-3 px-4 text-gray-700">{{ expense.category?.name || '-' }}</td>
               <td class="py-3 px-4 text-gray-700">{{ expense.vendorName || '-' }}</td>
               <td class="py-3 px-4 text-gray-700">{{ formatCurrency(expense.amountGross) }}</td>
+              <td class="py-3 px-4 text-gray-700">{{ getAmountPaid(expense) }}</td>
               <td class="py-3 px-4">
                 <span class="px-2 py-1 text-xs rounded-full" :class="approvalClass(expense.approvalStatus)">
                   {{ expense.approvalStatus }}
@@ -182,12 +222,18 @@
                   >
                     Reject
                   </button>
-                  <button
+                  <button 
                     v-if="isAdmin && (expense.paymentStatus === 'PENDING' || expense.paymentStatus === 'PARTIAL')"
                     @click="openPaymentModal(expense)"
                     class="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded"
                   >
                     Update Payment
+                  </button>
+                  <button 
+                    @click="openExpenseDetail(expense.id)"
+                    class="px-2 py-1 text-xs bg-purple-100 text-purple-700 rounded"
+                  >
+                    View Details
                   </button>
                   <button @click="deleteExpense(expense.id)" class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded">
                     Delete
@@ -280,6 +326,23 @@
                 <option value="CARD">Card</option>
                 <option value="MOBILE_MONEY">Mobile Money</option>
                 <option value="OTHER">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Branch (optional)</label>
+              <select v-model="form.branchId" class="border-gray-300 rounded-md text-sm">
+                <option value="">Select Branch</option>
+                <option v-for="branch in branches" :key="branch.id" :value="branch.id">{{ branch.name }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Department (optional)</label>
+              <select v-model="form.departmentId" class="border-gray-300 rounded-md text-sm">
+                <option value="">Select Department</option>
+                <option v-for="dept in departments" :key="dept.id" :value="dept.id">{{ dept.name }}</option>
               </select>
             </div>
           </div>
@@ -441,8 +504,10 @@
           <input 
             v-model="paymentForm.paymentDate" 
             type="date" 
+            :max="new Date().toISOString().split('T')[0]"
             class="w-full border-gray-300 rounded-md text-sm"
           />
+          <p class="text-xs text-gray-500 mt-1">Payment date cannot be in the future</p>
         </div>
 
         <div>
@@ -483,11 +548,91 @@
         </div>
       </div>
     </div>
+  <!-- Branch Creation Modal -->
+    <div v-if="showBranchModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+      <div class="w-full max-w-md bg-white rounded-xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-gray-900">Add Branch</h2>
+          <button @click="showBranchModal = false" class="text-gray-500 hover:text-gray-700">
+            <i class="ti ti-x text-xl"></i>
+          </button>
+        </div>
+
+        <div v-if="branchError" class="bg-red-50 border border-red-200 rounded-md p-3">
+          <p class="text-sm text-red-700">{{ branchError }}</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            Branch Name <span class="text-red-500">*</span>
+          </label>
+          <input 
+            v-model="newBranch.name" 
+            type="text" 
+            placeholder="Enter branch name" 
+            :class="['w-full border-gray-300 rounded-md text-sm', { 'border-red-500': !newBranch.name && branchSubmitted }]"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Branch Code (optional)</label>
+          <input v-model="newBranch.code" type="text" placeholder="Enter branch code" class="w-full border-gray-300 rounded-md text-sm" />
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button @click="showBranchModal = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm">Cancel</button>
+          <button @click="createBranch" :disabled="creatingBranch" class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm disabled:opacity-60">
+            {{ creatingBranch ? 'Creating...' : 'Create Branch' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Department Creation Modal -->
+    <div v-if="showDepartmentModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+      <div class="w-full max-w-md bg-white rounded-xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-gray-900">Add Department</h2>
+          <button @click="showDepartmentModal = false" class="text-gray-500 hover:text-gray-700">
+            <i class="ti ti-x text-xl"></i>
+          </button>
+        </div>
+
+        <div v-if="departmentError" class="bg-red-50 border border-red-200 rounded-md p-3">
+          <p class="text-sm text-red-700">{{ departmentError }}</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            Department Name <span class="text-red-500">*</span>
+          </label>
+          <input 
+            v-model="newDepartment.name" 
+            type="text" 
+            placeholder="Enter department name" 
+            :class="['w-full border-gray-300 rounded-md text-sm', { 'border-red-500': !newDepartment.name && departmentSubmitted }]"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Department Code (optional)</label>
+          <input v-model="newDepartment.code" type="text" placeholder="Enter department code" class="w-full border-gray-300 rounded-md text-sm" />
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button @click="showDepartmentModal = false" class="px-4 py-2 border border-gray-300 rounded-md text-sm">Cancel</button>
+          <button @click="createDepartment" :disabled="creatingDepartment" class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm disabled:opacity-60">
+            {{ creatingDepartment ? 'Creating...' : 'Create Department' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </DashboardLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { expensesService, type Expense } from '@/services/expenses'
 import { useCurrency } from '@/composables/useCurrency'
@@ -495,6 +640,7 @@ import { useAuthStore } from '@/stores/auth'
 
 const { formatCurrency, currencySymbol } = useCurrency()
 const authStore = useAuthStore()
+const router = useRouter()
 const isAdmin = computed(() => authStore.user?.role === 'ADMIN')
 
 const loading = ref(false)
@@ -504,13 +650,28 @@ const selectedReceiptFile = ref<File | null>(null)
 const generatingRecurring = ref(false)
 const showCategoryModal = ref(false)
 const creatingCategory = ref(false)
+const showBranchModal = ref(false)
+const creatingBranch = ref(false)
+const showDepartmentModal = ref(false)
+const creatingDepartment = ref(false)
+const showPaymentModal = ref(false)
+const updatingPayment = ref(false)
+const selectedExpense = ref<Expense | null>(null)
 const formSubmitted = ref(false)
 const categorySubmitted = ref(false)
+const branchSubmitted = ref(false)
+const departmentSubmitted = ref(false)
+const paymentSubmitted = ref(false)
 const formError = ref('')
 const categoryError = ref('')
+const branchError = ref('')
+const departmentError = ref('')
+const paymentError = ref('')
 
 const expenses = ref<Expense[]>([])
 const categories = ref<Array<{ id: string; name: string }>>([])
+const branches = ref<Array<{ id: string; name: string }>>([])
+const departments = ref<Array<{ id: string; name: string }>>([])
 
 const totals = reactive({ gross: 0, net: 0, vat: 0 })
 const recurringSummary = reactive({
@@ -541,6 +702,8 @@ const form = reactive({
   vendorName: '',
   referenceNumber: '',
   expenseCategoryId: '',
+  branchId: '',
+  departmentId: '',
   paymentMethod: 'CASH' as const,
   amountGross: 0,
   amountNet: 0,
@@ -551,6 +714,22 @@ const form = reactive({
 const newCategory = reactive({
   name: '',
   description: '',
+})
+
+const newBranch = reactive({
+  name: '',
+  code: '',
+})
+
+const newDepartment = reactive({
+  name: '',
+  code: '',
+})
+
+const paymentForm = reactive({
+  amountPaid: undefined as number | undefined,
+  paymentDate: new Date().toISOString().split('T')[0],
+  notes: '',
 })
 
 const formatDate = (value: string): string => {
@@ -570,6 +749,30 @@ const paymentClass = (status: string): string => {
   return 'bg-gray-100 text-gray-700'
 }
 
+const getAmountPaid = (expense: Expense): string => {
+  if (!expense.description) return formatCurrency(0)
+  
+  // Parse payment amounts from description
+  const lines = expense.description.split('\n')
+  let totalPaid = 0
+  
+  lines.forEach(line => {
+    const paymentMatch = line.match(/\[Payment updated on (.+?) - (.+?)\]/)
+    if (paymentMatch) {
+      const [, , details] = paymentMatch
+      const amountMatch = details.match(/Amount paid: (.+?)(?:,|$)/)
+      
+      if (amountMatch) {
+        const amountStr = amountMatch[1].replace(/[^\d.-]/g, '')
+        const amount = Number.parseFloat(amountStr) || 0
+        totalPaid += amount
+      }
+    }
+  })
+  
+  return formatCurrency(totalPaid)
+}
+
 const resetForm = (): void => {
   form.title = ''
   form.description = ''
@@ -578,6 +781,8 @@ const resetForm = (): void => {
   form.vendorName = ''
   form.referenceNumber = ''
   form.expenseCategoryId = categories.value[0]?.id || ''
+  form.branchId = branches.value[0]?.id || ''
+  form.departmentId = departments.value[0]?.id || ''
   form.paymentMethod = 'CASH'
   form.amountGross = 0
   form.amountNet = 0
@@ -599,13 +804,53 @@ const openCreateDrawer = (): void => {
   showCreateDrawer.value = true
 }
 
+const openPaymentModal = (expense: Expense): void => {
+  selectedExpense.value = expense
+  paymentForm.amountPaid = undefined
+  paymentForm.paymentDate = new Date().toISOString().split('T')[0]
+  paymentForm.notes = ''
+  paymentSubmitted.value = false
+  paymentError.value = ''
+  showPaymentModal.value = true
+}
+
+const openExpenseDetail = (expenseId: string): void => {
+  // Navigate to expense detail page
+  router.push(`/admin/expenses/${expenseId}`)
+}
+
+const closePaymentModal = (): void => {
+  showPaymentModal.value = false
+  paymentSubmitted.value = false
+  paymentError.value = ''
+  selectedExpense.value = null
+}
+
+const calculatePaymentStatus = (): string => {
+  if (!selectedExpense.value) return 'PENDING'
+  
+  const amount = paymentForm.amountPaid
+  const total = selectedExpense.value.amountGross || 0
+  
+  if (!amount || amount === 0) return 'PENDING'
+  if (amount < total) return 'PARTIAL'
+  return 'PAID'
+}
+
 const handleReceiptFileChange = (event: Event): void => {
   const target = event.target as HTMLInputElement
   selectedReceiptFile.value = target.files?.[0] || null
 }
 
 const loadDimensions = async (): Promise<void> => {
-  categories.value = await expensesService.listCategories()
+  const [categoriesData, branchesData, departmentsData] = await Promise.all([
+    expensesService.listCategories(),
+    expensesService.listBranches(),
+    expensesService.listDepartments(),
+  ])
+  categories.value = categoriesData
+  branches.value = branchesData
+  departments.value = departmentsData
 }
 
 const loadExpenses = async (): Promise<void> => {
@@ -696,6 +941,8 @@ const createExpense = async (): Promise<void> => {
       vendorName: form.vendorName || undefined,
       referenceNumber: form.referenceNumber || undefined,
       expenseCategoryId: form.expenseCategoryId,
+      branchId: form.branchId || undefined,
+      departmentId: form.departmentId || undefined,
       paymentMethod: form.paymentMethod,
       amountGross: form.amountGross,
       amountNet: form.amountNet || undefined,
@@ -746,6 +993,125 @@ const createCategory = async (): Promise<void> => {
     categoryError.value = 'Failed to create category. Please try again.'
   } finally {
     creatingCategory.value = false
+  }
+}
+
+const createBranch = async (): Promise<void> => {
+  branchSubmitted.value = true
+  branchError.value = ''
+
+  if (!newBranch.name) {
+    branchError.value = 'Branch name is required'
+    return
+  }
+
+  creatingBranch.value = true
+  try {
+    await expensesService.createBranch({
+      name: newBranch.name,
+      code: newBranch.code || undefined,
+    })
+    
+    // Reset and close modal
+    newBranch.name = ''
+    newBranch.code = ''
+    branchSubmitted.value = false
+    showBranchModal.value = false
+    
+    // Reload dimensions
+    await loadDimensions()
+  } catch (error) {
+    console.error('Failed to create branch:', error)
+    branchError.value = 'Failed to create branch. Please try again.'
+  } finally {
+    creatingBranch.value = false
+  }
+}
+
+const createDepartment = async (): Promise<void> => {
+  departmentSubmitted.value = true
+  departmentError.value = ''
+
+  if (!newDepartment.name) {
+    departmentError.value = 'Department name is required'
+    return
+  }
+
+  creatingDepartment.value = true
+  try {
+    await expensesService.createDepartment({
+      name: newDepartment.name,
+      code: newDepartment.code || undefined,
+    })
+    
+    // Reset and close modal
+    newDepartment.name = ''
+    newDepartment.code = ''
+    departmentSubmitted.value = false
+    showDepartmentModal.value = false
+    
+    // Reload dimensions
+    await loadDimensions()
+  } catch (error) {
+    console.error('Failed to create department:', error)
+    departmentError.value = 'Failed to create department. Please try again.'
+  } finally {
+    creatingDepartment.value = false
+  }
+}
+
+const updatePaymentStatus = async (): Promise<void> => {
+  if (!selectedExpense.value) return
+  
+  paymentSubmitted.value = true
+  paymentError.value = ''
+
+  // Validation
+  if (paymentForm.amountPaid === undefined || paymentForm.amountPaid < 0) {
+    paymentError.value = 'Please enter a valid amount paid'
+    return
+  }
+
+  updatingPayment.value = true
+  try {
+    const newPaymentStatus = calculatePaymentStatus()
+    
+    // Prepare update payload
+    const updatePayload: any = {
+      paymentStatus: newPaymentStatus as any,
+    }
+
+    // Append payment information to description if payment date or notes provided
+    let updatedDescription = selectedExpense.value.description || ''
+    const paymentInfo = []
+    
+    if (paymentForm.paymentDate) {
+      paymentInfo.push(`Payment date: ${paymentForm.paymentDate}`)
+    }
+    
+    if (paymentForm.notes) {
+      paymentInfo.push(`Payment notes: ${paymentForm.notes}`)
+    }
+    
+    if (paymentForm.amountPaid !== undefined && paymentForm.amountPaid > 0) {
+      paymentInfo.push(`Amount paid: ${formatCurrency(paymentForm.amountPaid)}`)
+    }
+    
+    if (paymentInfo.length > 0) {
+      const paymentText = `[Payment updated on ${new Date().toLocaleDateString()} - ${paymentInfo.join(', ')}]`
+      updatedDescription = updatedDescription ? `${updatedDescription}\n\n${paymentText}` : paymentText
+      updatePayload.description = updatedDescription
+    }
+    
+    await expensesService.updateExpense(selectedExpense.value.id, updatePayload)
+
+    closePaymentModal()
+    await loadExpenses()
+  } catch (error) {
+    console.error('Failed to update payment status:', error)
+    paymentError.value = 'Failed to update payment status. Please try again.'
+  } finally {
+    updatingPayment.value = false
   }
 }
 
