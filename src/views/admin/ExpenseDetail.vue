@@ -316,46 +316,127 @@
 
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1"
-              >Title</label
-            >
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Title <span class="text-red-500">*</span>
+            </label>
             <input
               v-model="editForm.title"
               type="text"
-              class="w-full border-gray-300 rounded-md text-sm"
+              :class="['w-full border-gray-300 rounded-md text-sm', { 'border-red-500': !editForm.title && editSubmitted }]"
             />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1"
-                >Vendor</label
-              >
-              <input
-                v-model="editForm.vendorName"
-                type="text"
-                class="border-gray-300 rounded-md text-sm"
-              />
+              <label class="block text-sm font-medium text-gray-700 mb-1">Expense Date</label>
+              <input v-model="editForm.expenseDate" type="date" class="w-full border-gray-300 rounded-md text-sm" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1"
-                >Reference</label
+              <label class="block text-sm font-medium text-gray-700 mb-1">Due Date (optional)</label>
+              <input v-model="editForm.dueDate" type="date" class="w-full border-gray-300 rounded-md text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Vendor (optional)</label>
+              <input v-model="editForm.vendorName" type="text" placeholder="Vendor" class="w-full border-gray-300 rounded-md text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Reference (optional)</label>
+              <input v-model="editForm.referenceNumber" type="text" placeholder="Reference" class="w-full border-gray-300 rounded-md text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                Category <span class="text-red-500">*</span>
+              </label>
+              <select 
+                v-model="editForm.expenseCategoryId" 
+                :class="['w-full border-gray-300 rounded-md text-sm', { 'border-red-500': !editForm.expenseCategoryId && editSubmitted }]"
               >
-              <input
-                v-model="editForm.referenceNumber"
-                type="text"
-                class="border-gray-300 rounded-md text-sm"
-              />
+                <option value="">Select Category</option>
+                <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Payment Method</label>
+              <select v-model="editForm.paymentMethod" class="w-full border-gray-300 rounded-md text-sm">
+                <option value="CASH">Cash</option>
+                <option value="BANK_TRANSFER">Bank Transfer</option>
+                <option value="CARD">Card</option>
+                <option value="MOBILE_MONEY">Mobile Money</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Branch (optional)</label>
+              <select v-model="editForm.branchId" class="w-full border-gray-300 rounded-md text-sm">
+                <option value="">Select Branch</option>
+                <option v-for="branch in branches" :key="branch.id" :value="branch.id">{{ branch.name }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Department (optional)</label>
+              <select v-model="editForm.departmentId" class="w-full border-gray-300 rounded-md text-sm">
+                <option value="">Select Department</option>
+                <option v-for="dept in departments" :key="dept.id" :value="dept.id">{{ dept.name }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                Gross Amount <span class="text-red-500">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">{{ currencySymbol }}</span>
+                <input
+                  v-model.number="editForm.amountGross"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="0.00"
+                  :class="['w-full pl-8 border-gray-300 rounded-md text-sm', { 'border-red-500': !editForm.amountGross || editForm.amountGross <= 0 }]"
+                />
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">VAT Mode</label>
+              <select v-model="editForm.vatMode" class="w-full border-gray-300 rounded-md text-sm">
+                <option value="NONE">No VAT</option>
+                <option value="INCLUSIVE">VAT Inclusive</option>
+                <option value="EXCLUSIVE">VAT Exclusive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">VAT Amount</label>
+              <div class="relative">
+                <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">{{ currencySymbol }}</span>
+                <input
+                  v-model.number="editForm.vatAmount"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="0.00"
+                  class="w-full pl-8 border-gray-300 rounded-md text-sm"
+                />
+              </div>
             </div>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1"
-              >Description</label
-            >
+            <label class="block text-sm font-medium text-gray-700 mb-1">Description (optional)</label>
             <textarea
               v-model="editForm.description"
               rows="3"
+              placeholder="Add any additional notes or details about this expense..."
               class="w-full border-gray-300 rounded-md text-sm"
             ></textarea>
           </div>
@@ -508,18 +589,32 @@ const isAdmin = computed(() => authStore.user?.role === "ADMIN");
 const loading = ref(true);
 const expense = ref<Expense | null>(null);
 const attachments = ref<ExpenseAttachment[]>([]);
+const categories = ref<Array<{ id: string; name: string }>>([]);
+const branches = ref<Array<{ id: string; name: string }>>([]);
+const departments = ref<Array<{ id: string; name: string }>>([]);
 const showEditModal = ref(false);
 const showPaymentModal = ref(false);
 const updating = ref(false);
 const updatingPayment = ref(false);
+const editSubmitted = ref(false);
 const editError = ref("");
 const paymentError = ref("");
 
 const editForm = reactive({
   title: "",
+  description: "",
+  expenseDate: "",
+  dueDate: "",
   vendorName: "",
   referenceNumber: "",
-  description: "",
+  expenseCategoryId: "",
+  branchId: "",
+  departmentId: "",
+  paymentMethod: "CASH" as const,
+  amountGross: 0,
+  amountNet: 0,
+  vatAmount: 0,
+  vatMode: "NONE" as const,
 });
 
 const paymentForm = reactive({
@@ -600,19 +695,35 @@ const paymentClass = (status: string): string => {
 const loadExpense = async (): Promise<void> => {
   try {
     const expenseId = route.params.id as string;
-    const [expenseData, attachmentData] = await Promise.all([
+    const [expenseData, attachmentData, categoriesData, branchesData, departmentsData] = await Promise.all([
       expensesService.getExpense(expenseId),
       expensesService.listAttachments(expenseId),
+      expensesService.listCategories(),
+      expensesService.listBranches(),
+      expensesService.listDepartments(),
     ]);
 
     expense.value = expenseData;
     attachments.value = attachmentData;
+    categories.value = categoriesData;
+    branches.value = branchesData;
+    departments.value = departmentsData;
 
     // Populate edit form
     editForm.title = expenseData.title;
+    editForm.description = expenseData.description || "";
+    editForm.expenseDate = expenseData.expenseDate;
+    editForm.dueDate = expenseData.dueDate || "";
     editForm.vendorName = expenseData.vendorName || "";
     editForm.referenceNumber = expenseData.referenceNumber || "";
-    editForm.description = expenseData.description || "";
+    editForm.expenseCategoryId = expenseData.expenseCategoryId || "";
+    editForm.branchId = expenseData.branchId || "";
+    editForm.departmentId = expenseData.departmentId || "";
+    editForm.paymentMethod = expenseData.paymentMethod;
+    editForm.amountGross = expenseData.amountGross;
+    editForm.amountNet = expenseData.amountNet || 0;
+    editForm.vatAmount = expenseData.vatAmount || 0;
+    editForm.vatMode = expenseData.vatMode;
   } catch (error) {
     console.error("Failed to load expense:", error);
   } finally {
@@ -623,17 +734,47 @@ const loadExpense = async (): Promise<void> => {
 const updateExpense = async (): Promise<void> => {
   if (!expense.value) return;
 
+  editSubmitted.value = true;
+  editError.value = "";
+
+  // Validation
+  if (!editForm.title) {
+    editError.value = "Title is required";
+    return;
+  }
+
+  if (!editForm.expenseCategoryId) {
+    editError.value = "Category is required";
+    return;
+  }
+
+  if (!editForm.amountGross || editForm.amountGross <= 0) {
+    editError.value = "Gross amount must be greater than 0";
+    return;
+  }
+
   updating.value = true;
   try {
     await expensesService.updateExpense(expense.value.id, {
       title: editForm.title,
+      description: editForm.description || undefined,
+      expenseDate: editForm.expenseDate,
+      dueDate: editForm.dueDate || undefined,
       vendorName: editForm.vendorName || undefined,
       referenceNumber: editForm.referenceNumber || undefined,
-      description: editForm.description || undefined,
+      expenseCategoryId: editForm.expenseCategoryId,
+      branchId: editForm.branchId || undefined,
+      departmentId: editForm.departmentId || undefined,
+      paymentMethod: editForm.paymentMethod,
+      amountGross: editForm.amountGross,
+      amountNet: editForm.amountNet || undefined,
+      vatAmount: editForm.vatAmount || undefined,
+      vatMode: editForm.vatMode,
     });
 
     await loadExpense();
     showEditModal.value = false;
+    editSubmitted.value = false;
   } catch (error) {
     console.error("Failed to update expense:", error);
     editError.value = "Failed to update expense. Please try again.";
