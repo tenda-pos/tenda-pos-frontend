@@ -329,6 +329,22 @@ const router = createRouter({
           },
         },
         {
+          path: "budgets",
+          name: "admin-budgets",
+          component: () => import("../views/admin/Budgets.vue"),
+          meta: {
+            title: "Budgets - Tenda POS",
+          },
+        },
+        {
+          path: "recurring-expenses",
+          name: "admin-recurring-expenses",
+          component: () => import("../views/admin/RecurringTemplates.vue"),
+          meta: {
+            title: "Recurring Expenses - Tenda POS",
+          },
+        },
+        {
           path: "settings",
           name: "admin-settings",
           component: () => import("../views/Settings.vue"),

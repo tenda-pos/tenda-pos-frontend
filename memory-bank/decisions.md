@@ -143,6 +143,24 @@
 - Keeps product payload extensible versus a single `image` string field
 **Status**: Implemented in code; local DB migration application still required in some environments
 
+### Decision 17: Dual Pricing Display in POS and Admin
+**Decision**: Display unitPrice and boxPrice separately in POS product cards and admin product list; resolve cart prices based on quantityType selection
+**Rationale**:
+- Clear visibility of pricing options for cashiers during checkout
+- Admin can see both pricing tiers at a glance in product list
+- Cart shows resolved price (unit or box) with visual badge indicator
+- Legacy single price shown as reference when dual prices exist
+**Status**: Implemented (Sprint 18)
+
+### Decision 18: Inventory Stats with Dual Value Breakdown
+**Decision**: Show Total Inventory Value, Unit Value, Box Value, and Cost Basis in a 4-card grid layout
+**Rationale**:
+- Clear breakdown of inventory value by quantity type
+- Helps identify which stock segment (units vs boxes) holds more value
+- Cost basis breakdown shows cost allocation across quantity types
+- Compact grid layout fits existing UI design patterns
+**Status**: Implemented (Sprint 18)
+
 ## 2026-03-06 - AWS S3 Storage Migration
 
 ### Decision 17: AWS S3 Private Bucket for Image Storage

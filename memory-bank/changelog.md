@@ -1,5 +1,40 @@
 # Tenda POS Changelog
 
+## [5.14.0] - 2026-04-08
+
+### Added - Sprint 18: Dual Pricing UI, Marketer System & Customer Management
+
+**Dual Pricing Display**:
+- Added unitPrice/boxPrice fields to Product and CreateProductDto TypeScript interfaces
+- Added unitPrice/boxPrice input fields in product form with validation
+- Updated admin product list to show dual pricing with colored badges (Unit: blue, Box: green)
+- Updated inventory stats to show 4-card grid layout (Total, Unit Value, Box Value, Cost Basis)
+- Updated POS product cards to show both unit and box prices
+- Added price resolution in cart based on quantityType selection
+- Added price type badge (Unit/Box) in cart items
+- Updated pricing tier selector to show quantityType-specific default price
+
+**Marketer System**:
+- Added marketer verification landing page
+- Added registration form for marketers
+- Added password set flow after verification
+- Added resend verification email functionality
+
+**Customer Management**:
+- Added customer list view in admin panel
+- Added customer detail view with order history
+- Added customer search and filter functionality
+
+### Changed
+- Updated cart `addToCart()` to resolve prices based on quantityType
+- Updated cart `applyCartItemPricing()` to use dual pricing
+- Updated product list price column to show dual pricing breakdown
+- Reconciled package.json version to `v5.14.0`
+
+### Verified
+- `vue-tsc --noEmit` - All TypeScript builds pass
+- `npm run build` - Production build succeeds
+
 ## [Unreleased] - 2026-03-11
 
 ### Added - Product CSV Round-Trip Admin UX

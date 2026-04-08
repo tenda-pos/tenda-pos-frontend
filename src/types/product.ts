@@ -35,6 +35,8 @@ export interface Product {
   sku: string;
   barcode?: string;
   price: number;
+  unitPrice?: number; // Price for individual units
+  boxPrice?: number;  // Price for boxes
   costPrice?: number;
   markupType?: "percentage" | "fixed";
   markupValue?: number;
@@ -64,6 +66,8 @@ export interface CreateProductDto {
   sku?: string;
   barcode?: string;
   price: number;
+  unitPrice?: number; // Price for individual units
+  boxPrice?: number;  // Price for boxes
   costPrice?: number;
   markupType?: "percentage" | "fixed";
   markupValue?: number;

@@ -109,7 +109,8 @@
       <div class="bg-white border border-gray-200 rounded-b-xl shadow-sm overflow-hidden">
         <!-- Stock Value Summary -->
         <div class="bg-gradient-to-r from-primary-50 to-blue-50 px-6 py-4 border-b border-gray-200">
-          <div class="flex items-center justify-between">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <!-- Total Inventory Value -->
             <div class="flex items-center gap-3">
               <div class="bg-white rounded-lg p-2 shadow-sm">
                 <i class="ti ti-cash text-2xl text-primary-600"></i>
@@ -117,15 +118,48 @@
               <div>
                 <p class="text-sm text-gray-600">Total Inventory Value</p>
                 <p v-if="loadingStockValue" class="text-lg font-bold text-gray-400">Loading...</p>
-                <p v-else-if="stockValue" class="text-2xl font-bold text-gray-900">
+                <p v-else-if="stockValue" class="text-xl font-bold text-gray-900">
                   {{ formatCurrency(stockValue.totalValue) }}
                 </p>
                 <p v-else class="text-lg font-bold text-gray-400">—</p>
               </div>
             </div>
-            <div v-if="stockValue && stockValue.totalCost > 0" class="text-right">
-              <p class="text-sm text-gray-600">Cost Basis</p>
-              <p class="text-lg font-semibold text-gray-700">{{ formatCurrency(stockValue.totalCost) }}</p>
+
+            <!-- Unit Value -->
+            <div class="flex items-center gap-3" v-if="stockValue && stockValue.unitValue > 0">
+              <div class="bg-white rounded-lg p-2 shadow-sm">
+                <i class="ti ti-box-seam text-xl text-blue-600"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600">Unit Value</p>
+                <p class="text-lg font-semibold text-gray-700">{{ formatCurrency(stockValue.unitValue) }}</p>
+              </div>
+            </div>
+
+            <!-- Box Value -->
+            <div class="flex items-center gap-3" v-if="stockValue && stockValue.boxValue > 0">
+              <div class="bg-white rounded-lg p-2 shadow-sm">
+                <i class="ti ti-package text-xl text-green-600"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600">Box Value</p>
+                <p class="text-lg font-semibold text-gray-700">{{ formatCurrency(stockValue.boxValue) }}</p>
+              </div>
+            </div>
+
+            <!-- Cost Basis -->
+            <div v-if="stockValue && stockValue.totalCost > 0" class="flex items-center gap-3">
+              <div class="bg-white rounded-lg p-2 shadow-sm">
+                <i class="ti ti-calculator text-xl text-orange-600"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600">Cost Basis</p>
+                <p class="text-lg font-semibold text-gray-700">{{ formatCurrency(stockValue.totalCost) }}</p>
+                <div class="flex gap-2 text-xs text-gray-500 mt-1">
+                  <span>Units: {{ formatCurrency(stockValue.unitCost) }}</span>
+                  <span>Boxes: {{ formatCurrency(stockValue.boxCost) }}</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -206,8 +240,23 @@
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                   {{ product.category?.name || 'Uncategorized' }}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                  {{ formatCurrency(product.price) }}
+                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                  <div v-if="product.unitPrice != null || product.boxPrice != null" class="space-y-0.5">
+                    <div v-if="product.unitPrice != null" class="flex items-center gap-1">
+                      <span class="text-[10px] px-1 py-0.5 bg-blue-100 text-blue-700 rounded font-medium">Unit</span>
+                      <span class="font-medium text-gray-900">{{ formatCurrency(product.unitPrice) }}</span>
+                    </div>
+                    <div v-if="product.boxPrice != null" class="flex items-center gap-1">
+                      <span class="text-[10px] px-1 py-0.5 bg-green-100 text-green-700 rounded font-medium">Box</span>
+                      <span class="font-medium text-gray-900">{{ formatCurrency(product.boxPrice) }}</span>
+                    </div>
+                    <div class="text-[10px] text-gray-400 mt-1">
+                      Legacy: {{ formatCurrency(product.price) }}
+                    </div>
+                  </div>
+                  <div v-else class="font-medium text-gray-900">
+                    {{ formatCurrency(product.price) }}
+                  </div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                   <div v-if="product.trackStock" class="flex flex-col gap-1">
@@ -688,7 +737,14 @@ const defaultProductPlaceholderUrl = computed(
 const products = ref<Product[]>([])
 const categories = ref<Category[]>([])
 const loading = ref(true)
-const stockValue = ref<{ totalValue: number; totalCost: number } | null>(null)
+const stockValue = ref<{
+  totalValue: number;
+  totalCost: number;
+  unitValue: number;
+  boxValue: number;
+  unitCost: number;
+  boxCost: number;
+} | null>(null)
 const loadingStockValue = ref(false)
 
 // Pagination & Filters

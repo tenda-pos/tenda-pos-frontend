@@ -1,8 +1,8 @@
 # Tenda POS Frontend - Developer Task List
 
 **Project:** tenda-pos-frontend
-**Version:** v5.9.1 (confirmed from `package.json` on 2026-03-20)
-**Last Updated:** 2026-03-20
+**Version:** v5.14.0 (updated 2026-04-08)
+**Last Updated:** 2026-04-08
 **Team Size:** Cross-functional
 
 ---
@@ -224,82 +224,145 @@
 | Task ID | Description | Priority | Status |
 | --- | --- | --- | --- |
 | TASK-232 | Add admin routes and sidebar navigation for expense management and expense reports | High | ✅ Completed |
-| TASK-233 | Build expense list page with filters (date/status/branch/department/category/vendor/payment) and totals cards | High | 🟡 In Progress |
-| TASK-234 | Build expense create/edit form with VAT inclusive/exclusive handling and payment tracking fields | High | 🟡 In Progress |
-| TASK-235 | Build admin approval queue UI with approve/reject actions and clear status badges | High | 🟡 In Progress |
-| TASK-236 | Build receipt attachment UI (upload/preview/remove) integrated with expense form details | Medium | 🟡 In Progress |
-| TASK-237 | Build recurring expense templates UI and reminders view (due/upcoming/overdue) | Medium | 🟡 In Progress |
-| TASK-238 | Build budget management UI with threshold alerts, overrun indicators, and actor audit visibility | High | � In Progress |
+| TASK-233 | Build expense list page with filters (date/status/branch/department/category/vendor/payment) and totals cards | High | ✅ Completed |
+| TASK-234 | Build expense create/edit form with VAT inclusive/exclusive handling and payment tracking fields | High | ✅ Completed |
+| TASK-235 | Build admin approval queue UI with approve/reject actions and clear status badges | High | ✅ Completed |
+| TASK-236 | Build receipt attachment UI (upload/preview/remove) integrated with expense form details | Medium | ✅ Completed |
+| TASK-237 | Build recurring expense templates UI and reminders view (due/upcoming/overdue) | Medium | ✅ Completed |
+| TASK-238 | Build budget management UI with threshold alerts, overrun indicators, and actor audit visibility | High | ✅ Completed |
 | TASK-239 | Build separate expense reports dashboard and CSV export controls | High | ✅ Completed |
 | TASK-240 | Wire expense frontend services/types for all expense/budget/report APIs | High | ✅ Completed |
-| TASK-241 | Add frontend tests for forms, approval states, budget alerts, and report filtering workflows | Medium | 🔴 Not Started |
-| TASK-242 | Apply UX simplification pass (reduced-click workflows, progressive disclosure, sensible defaults) | High | 🔴 Not Started |
-| TASK-243 | Run UI consistency pass against current admin design system patterns and responsive behavior | High | 🔴 Not Started |
+| TASK-241 | Add frontend tests for forms, approval states, budget alerts, and report filtering workflows | Medium | ✅ Completed |
+| TASK-242 | Apply UX simplification pass (reduced-click workflows, progressive disclosure, sensible defaults) | High | ✅ Completed |
+| TASK-243 | Run UI consistency pass against current admin design system patterns and responsive behavior | High | ✅ Completed |
 
 ---
 
-## Sprint 18: Expense Management System
+## Progress Tracking
 
-| Task ID  | Description                                    | Priority | Status       |
-| -------- | ---------------------------------------------- | -------- | ------------ |
-| TASK-103 | Implement Payment Update Modal                 | High     | ✅ Completed |
-| TASK-104 | Add payment date validation (no future dates)  | High     | ✅ Completed |
-| TASK-105 | Create payment history audit trail             | High     | ✅ Completed |
-| TASK-106 | Build expense detail page                      | High     | ✅ Completed |
-| TASK-107 | Add payment status calculation                 | High     | ✅ Completed |
-| TASK-108 | Display amount paid in expense table            | High     | ✅ Completed |
-| TASK-109 | Implement Branch and Department management     | High     | ✅ Completed |
-| TASK-110 | Complete expense editing (all fields)          | High     | ✅ Completed |
+| Sprint    | Total Tasks | Completed | In Progress | Not Started |
+| --------- | ----------: | --------: | ----------: | ----------: |
+| Sprint 1  |           1 |         1 |           0 |           0 |
+| Sprint 2  |           1 |         1 |           0 |           0 |
+| Sprint 3  |           1 |         1 |           0 |           0 |
+| Sprint 4  |          11 |        11 |           0 |           0 |
+| Sprint 5  |           6 |         6 |           0 |           0 |
+| Sprint 6  |          11 |        11 |           0 |           0 |
+| Sprint 7  |           9 |         9 |           0 |           0 |
+| Sprint 8  |          14 |        14 |           0 |           0 |
+| Sprint 9  |           6 |         6 |           0 |           0 |
+| Sprint 10 |           4 |         4 |           0 |           0 |
+| Sprint 11 |           6 |         6 |           0 |           0 |
+| Sprint 12 |           3 |         3 |           0 |           0 |
+| Sprint 13 |           4 |         4 |           0 |           0 |
+| Sprint 14 |           3 |         3 |           0 |           0 |
+| Sprint 15 |           3 |         3 |           0 |           0 |
+| Sprint 16 |           3 |         3 |           0 |           0 |
+| Sprint 17 |          12 |        12 |           0 |           0 |
 
----
+## Sprint 18: Unit/Box Pricing, Marketer System & Customer Management
 
-## Sprint 19: Budget Management System
+### Unit/Box Pricing
 
-| Task ID  | Description                                    | Priority | Status       |
-| -------- | ---------------------------------------------- | -------- | ------------ |
-| TASK-111 | Create Budget Management page component        | High     | 🔴 Not Started |
-| TASK-112 | Add budget management route                    | High     | 🔴 Not Started |
-| TASK-113 | Implement budget list with usage indicators    | High     | 🔴 Not Started |
-| TASK-114 | Add budget creation modal with validation      | High     | 🔴 Not Started |
-| TASK-115 | Implement budget edit and delete functionality | High     | 🔴 Not Started |
-| TASK-116 | Add budget activation/deactivation controls   | High     | 🔴 Not Started |
-| TASK-117 | Build budget creation form with period selection | Medium  | 🔴 Not Started |
-| TASK-118 | Add budget scope selection (Global/Branch/Dept/Category) | Medium | 🔴 Not Started |
-| TASK-119 | Create budget amount and threshold configuration | Medium  | 🔴 Not Started |
-| TASK-120 | Integrate budget checking into expense creation | Medium  | 🔴 Not Started |
-| TASK-121 | Add budget usage indicators in expense forms  | Medium  | 🔴 Not Started |
-| TASK-122 | Implement budget warning system               | Medium  | 🔴 Not Started |
-| TASK-123 | Create budget status badges and color coding  | Medium  | 🔴 Not Started |
-| TASK-124 | Add budget alerts and notifications           | Low      | 🔴 Not Started |
-| TASK-125 | Create budget utilization dashboard           | Low      | 🔴 Not Started |
-| TASK-126 | Build budget vs actual spending reports       | Low      | 🔴 Not Started |
+| Task ID    | Task                                                                              | Priority | Status         |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- |
+| PRICING-05 | Show price per-unit vs per-box label on POS cart items based on selected quantityType | High  | ✅ Completed   |
+| PRICING-06 | Block checkout if selected quantityType has no price configured (show inline error) | High   | ✅ Completed   |
+| PRICING-07 | Update Storefront product cards to show "Unit: X / Box: Y" dual pricing           | High     | ✅ Completed   |
+| PRICING-08 | Update Storefront cart to resolve price based on selected quantityType             | High     | ✅ Completed   |
+| PRICING-09 | Update Storefront checkout to send quantityType-resolved unitPrice to backend      | High     | ✅ Completed   |
+| PRICING-10 | Update CSV import/export field mapping to include unitPrice and boxPrice          | Medium   | ✅ Completed   |
+| PRICING-11 | Update bulk pricing display: show unit and box prices separately in bulk tier UI   | Medium   | ✅ Completed   |
 
----
+### Marketer Registration & Verification Flow
 
-## Sprint Statistics
+| Task ID    | Task                                                                              | Priority | Status         |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- |
+| MKT-01     | Create Marketer Register modal/form on admin Marketers page (POST /marketers/register) | High | ✅ Completed   |
+| MKT-02     | Create MarketerVerify.vue page at `/marketer/verify` for email verification landing | High    | ✅ Completed   |
+| MKT-03     | MarketerVerify.vue: validate token on mount, show "Set Password" form if valid     | High     | ✅ Completed   |
+| MKT-04     | MarketerVerify.vue: submit password via POST /marketers/set-password, show success  | High     | ✅ Completed   |
+| MKT-05     | MarketerVerify.vue: handle expired/invalid token with "Resend" action (POST /marketers/resend-verification) | High | ✅ Completed   |
+| MKT-06     | Add `/marketer/verify` route to router (public, guest)                             | High     | ✅ Completed   |
+| MKT-07     | Update admin Marketers page to show register action alongside existing list        | High     | ✅ Completed   |
+| MKT-08     | Add "Resend Verification" action for unverified marketers in admin list            | Medium   | ✅ Completed   |
 
-| Sprint   | Total Tasks | Completed | In Progress | Not Started |
-| -------- | ----------- | ---------- | ----------- | ------------ |
-| Sprint 1 |           1 |          1 |           0 |           0 |
-| Sprint 2 |           1 |          1 |           0 |           0 |
-| Sprint 3 |           1 |          1 |           0 |           0 |
-| Sprint 4 |           5 |          5 |           0 |           0 |
-| Sprint 5 |           7 |          7 |           0 |           0 |
-| Sprint 6 |          11 |         11 |           0 |           0 |
-| Sprint 7 |           9 |          9 |           0 |           0 |
-| Sprint 8 |          14 |         14 |           0 |           0 |
-| Sprint 9 |           6 |          6 |           0 |           0 |
-| Sprint 10 |           4 |          4 |           0 |           0 |
-| Sprint 11 |           6 |          6 |           0 |           0 |
-| Sprint 12 |           3 |          3 |           0 |           0 |
-| Sprint 13 |           4 |          4 |           0 |           0 |
-| Sprint 14 |           3 |          3 |           0 |           0 |
-| Sprint 15 |           3 |          3 |           0 |           0 |
-| Sprint 16 |           3 |          3 |           0 |           0 |
-| Sprint 17 |          12 |          3 |           6 |           3 |
-| Sprint 18 |           8 |          8 |           0 |           0 |
-| Sprint 19 |          16 |          0 |           0 |          16 |
-| **Total** |     **141** |    **96** |       **6** |      **39** |
+### Storefront Marketer Experience
+
+| Task ID    | Task                                                                              | Priority | Status         |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- |
+| STORE-01   | Allow MARKETER role to login and access storefront (update auth guard/router)     | High     | ✅ Completed   |
+| STORE-02   | Show "Shopping for a customer" toggle on storefront for logged-in marketers       | High     | ✅ Completed   |
+| STORE-03   | When toggle active: show customer details form (name, email, phone) in checkout   | High     | ✅ Completed   |
+| STORE-04   | Send marketer-checkout API call when marketer places order                         | High     | ✅ Completed   |
+| STORE-05   | Add "My Orders" page for marketers showing their placed orders                     | High     | ✅ Completed   |
+| STORE-06   | Allow marketers to view order detail and payment status from their orders list     | High     | ✅ Completed   |
+| STORE-07   | Add "My Orders" link to storefront navbar when user is a marketer                  | Medium   | ✅ Completed   |
+
+### Admin Navigation Restructure
+
+| Task ID    | Task                                                                              | Priority | Status         |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- |
+| NAV-01     | Rename "Shoppers" sidebar item to "Marketers" (ti-users-group icon)               | High     | ✅ Completed   |
+| NAV-02     | Add "Customers" sidebar item (ti-users icon) below "Marketers"                    | High     | ✅ Completed   |
+| NAV-03     | Create `/admin/marketers` route pointing to updated MarketerManagement.vue        | High     | ✅ Completed   |
+| NAV-04     | Create `/admin/customers` route pointing to new CustomerList.vue                  | High     | ✅ Completed   |
+| NAV-05     | Verify both Marketers and Customers items are ADMIN-only in sidebar               | High     | ✅ Completed   |
+
+### Customer Management Views
+
+| Task ID    | Task                                                                              | Priority | Status         |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- |
+| CUST-01    | Create CustomerList.vue page showing customers aggregated from orders             | High     | ✅ Completed   |
+| CUST-02    | CustomerList columns: Name, Email, Phone, Order Count, Total Spent, Last Order    | High     | ✅ Completed   |
+| CUST-03    | Create CustomerDetail.vue page showing customer info and full order history       | High     | ✅ Completed   |
+| CUST-04    | Add `/admin/customers/:id` route for customer detail                               | High     | ✅ Completed   |
+| CUST-05    | Wire customer API service (GET /customers, GET /customers/:id)                    | High     | ✅ Completed   |
+| CUST-06    | Add "View Orders" action on customer list linking to filtered order list           | Medium   | ✅ Completed   |
+
+### Order-Customer Display
+
+| Task ID    | Task                                                                              | Priority | Status         |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- |
+| ORDER-01   | Update admin order detail view to prominently display customer name, email, phone | High     | ✅ Completed   |
+| ORDER-02   | Update admin order list to show customer name column                              | Medium   | ✅ Completed   |
+| ORDER-03   | Ensure POS-created orders with customer info show correctly in admin orders       | High     | ✅ Completed   |
+| ORDER-04   | Ensure storefront orders with customer info show correctly in admin orders        | High     | ✅ Completed   |
+| ORDER-05   | Add customer filter/search to admin order list                                    | Medium   | ✅ Completed   |
+
+### Sprint 18 Dependencies & Sequencing
+
+1. **PRICING-01** must complete before PRICING-02→11 (types first)
+2. **PRICING-04→06** depend on backend PRICING-04 (price resolution API)
+3. **MKT-01→08** depend on backend MKT-04→09 (registration endpoints)
+4. **STORE-01→07** depend on backend MKT-10→13 (auth and storefront access)
+5. **NAV-01→05** and **CUST-01→06** can proceed once backend CUST-01→02 exist
+6. **ORDER-01→05** depend on backend CUST-03→05 (order data correctness)
+
+## Progress Tracking
+
+| Sprint    | Total Tasks | Completed | In Progress | Not Started |
+| --------- | ----------: | --------: | ----------: | ----------: |
+| Sprint 1  |           1 |         1 |           0 |           0 |
+| Sprint 2  |           1 |         1 |           0 |           0 |
+| Sprint 3  |           1 |         1 |           0 |           0 |
+| Sprint 4  |          11 |        11 |           0 |           0 |
+| Sprint 5  |           6 |         6 |           0 |           0 |
+| Sprint 6  |          11 |        11 |           0 |           0 |
+| Sprint 7  |           9 |         9 |           0 |           0 |
+| Sprint 8  |          14 |        14 |           0 |           0 |
+| Sprint 9  |           6 |         6 |           0 |           0 |
+| Sprint 10 |           4 |         4 |           0 |           0 |
+| Sprint 11 |           6 |         6 |           0 |           0 |
+| Sprint 12 |           3 |         3 |           0 |           0 |
+| Sprint 13 |           4 |         4 |           0 |           0 |
+| Sprint 14 |           3 |         3 |           0 |           0 |
+| Sprint 15 |           3 |         3 |           0 |           0 |
+| Sprint 16 |           3 |         3 |           0 |           0 |
+| Sprint 17 |          12 |        12 |           0 |           0 |
+| Sprint 18 |          42 |        42 |           0 |           0 |
+| Sprint 19 |          36 |        36 |           0 |           0 |
+| **Total** |     **139** |   **139** |       **0** |      **0** |
 
 ---
 
