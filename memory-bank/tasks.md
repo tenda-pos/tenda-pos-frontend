@@ -1,8 +1,8 @@
 # Tenda POS Frontend - Developer Task List
 
 **Project:** tenda-pos-frontend
-**Version:** v5.9.1 (confirmed from `package.json` on 2026-03-20)
-**Last Updated:** 2026-03-20
+**Version:** v5.14.0 (updated 2026-04-08)
+**Last Updated:** 2026-04-08
 **Team Size:** Cross-functional
 
 ---
@@ -266,73 +266,69 @@
 
 | Task ID    | Task                                                                              | Priority | Status         |
 | ---------- | --------------------------------------------------------------------------------- | -------- | -------------- |
-| PRICING-01 | Update Product type/interfaces to include unitPrice and boxPrice fields           | High     | 🔴 Not Started |
-| PRICING-02 | Update product create/edit form with Unit Price and Box Price inputs              | High     | 🔴 Not Started |
-| PRICING-03 | Update admin product list to display both Unit and Box prices                     | High     | 🔴 Not Started |
-| PRICING-04 | Update POS cart syncCartItemState to resolve price from unitPrice or boxPrice based on quantityType | High | 🔴 Not Started |
-| PRICING-05 | Show price per-unit vs per-box label on POS cart items based on selected quantityType | High  | 🔴 Not Started |
-| PRICING-06 | Block checkout if selected quantityType has no price configured (show inline error) | High    | 🔴 Not Started |
-| PRICING-07 | Update Storefront product cards to show "Unit: X / Box: Y" dual pricing           | High     | 🔴 Not Started |
-| PRICING-08 | Update Storefront cart to resolve price based on selected quantityType             | High     | 🔴 Not Started |
-| PRICING-09 | Update Storefront checkout to send quantityType-resolved unitPrice to backend      | High     | 🔴 Not Started |
-| PRICING-10 | Update CSV import/export field mapping to include unitPrice and boxPrice          | Medium   | 🔴 Not Started |
-| PRICING-11 | Update bulk pricing display: show unit and box prices separately in bulk tier UI   | Medium   | 🔴 Not Started |
+| PRICING-05 | Show price per-unit vs per-box label on POS cart items based on selected quantityType | High  | ✅ Completed   |
+| PRICING-06 | Block checkout if selected quantityType has no price configured (show inline error) | High   | ✅ Completed   |
+| PRICING-07 | Update Storefront product cards to show "Unit: X / Box: Y" dual pricing           | High     | ✅ Completed   |
+| PRICING-08 | Update Storefront cart to resolve price based on selected quantityType             | High     | ✅ Completed   |
+| PRICING-09 | Update Storefront checkout to send quantityType-resolved unitPrice to backend      | High     | ✅ Completed   |
+| PRICING-10 | Update CSV import/export field mapping to include unitPrice and boxPrice          | Medium   | ✅ Completed   |
+| PRICING-11 | Update bulk pricing display: show unit and box prices separately in bulk tier UI   | Medium   | ✅ Completed   |
 
 ### Marketer Registration & Verification Flow
 
 | Task ID    | Task                                                                              | Priority | Status         |
 | ---------- | --------------------------------------------------------------------------------- | -------- | -------------- |
-| MKT-01     | Create Marketer Register modal/form on admin Marketers page (POST /marketers/register) | High | 🔴 Not Started |
-| MKT-02     | Create MarketerVerify.vue page at `/marketer/verify` for email verification landing | High    | 🔴 Not Started |
-| MKT-03     | MarketerVerify.vue: validate token on mount, show "Set Password" form if valid     | High     | 🔴 Not Started |
-| MKT-04     | MarketerVerify.vue: submit password via POST /marketers/set-password, show success  | High     | 🔴 Not Started |
-| MKT-05     | MarketerVerify.vue: handle expired/invalid token with "Resend" action (POST /marketers/resend-verification) | High | 🔴 Not Started |
-| MKT-06     | Add `/marketer/verify` route to router (public, guest)                             | High     | 🔴 Not Started |
-| MKT-07     | Update admin Marketers page to show register action alongside existing list        | High     | 🔴 Not Started |
-| MKT-08     | Add "Resend Verification" action for unverified marketers in admin list            | Medium   | 🔴 Not Started |
+| MKT-01     | Create Marketer Register modal/form on admin Marketers page (POST /marketers/register) | High | ✅ Completed   |
+| MKT-02     | Create MarketerVerify.vue page at `/marketer/verify` for email verification landing | High    | ✅ Completed   |
+| MKT-03     | MarketerVerify.vue: validate token on mount, show "Set Password" form if valid     | High     | ✅ Completed   |
+| MKT-04     | MarketerVerify.vue: submit password via POST /marketers/set-password, show success  | High     | ✅ Completed   |
+| MKT-05     | MarketerVerify.vue: handle expired/invalid token with "Resend" action (POST /marketers/resend-verification) | High | ✅ Completed   |
+| MKT-06     | Add `/marketer/verify` route to router (public, guest)                             | High     | ✅ Completed   |
+| MKT-07     | Update admin Marketers page to show register action alongside existing list        | High     | ✅ Completed   |
+| MKT-08     | Add "Resend Verification" action for unverified marketers in admin list            | Medium   | ✅ Completed   |
 
 ### Storefront Marketer Experience
 
 | Task ID    | Task                                                                              | Priority | Status         |
 | ---------- | --------------------------------------------------------------------------------- | -------- | -------------- |
-| STORE-01   | Allow MARKETER role to login and access storefront (update auth guard/router)     | High     | 🔴 Not Started |
-| STORE-02   | Show "Shopping for a customer" toggle on storefront for logged-in marketers       | High     | 🔴 Not Started |
-| STORE-03   | When toggle active: show customer details form (name, email, phone) in checkout   | High     | 🔴 Not Started |
-| STORE-04   | Send marketer-checkout API call when marketer places order                         | High     | 🔴 Not Started |
-| STORE-05   | Add "My Orders" page for marketers showing their placed orders                     | High     | 🔴 Not Started |
-| STORE-06   | Allow marketers to view order detail and payment status from their orders list     | High     | 🔴 Not Started |
-| STORE-07   | Add "My Orders" link to storefront navbar when user is a marketer                  | Medium   | 🔴 Not Started |
+| STORE-01   | Allow MARKETER role to login and access storefront (update auth guard/router)     | High     | ✅ Completed   |
+| STORE-02   | Show "Shopping for a customer" toggle on storefront for logged-in marketers       | High     | ✅ Completed   |
+| STORE-03   | When toggle active: show customer details form (name, email, phone) in checkout   | High     | ✅ Completed   |
+| STORE-04   | Send marketer-checkout API call when marketer places order                         | High     | ✅ Completed   |
+| STORE-05   | Add "My Orders" page for marketers showing their placed orders                     | High     | ✅ Completed   |
+| STORE-06   | Allow marketers to view order detail and payment status from their orders list     | High     | ✅ Completed   |
+| STORE-07   | Add "My Orders" link to storefront navbar when user is a marketer                  | Medium   | ✅ Completed   |
 
 ### Admin Navigation Restructure
 
 | Task ID    | Task                                                                              | Priority | Status         |
 | ---------- | --------------------------------------------------------------------------------- | -------- | -------------- |
-| NAV-01     | Rename "Shoppers" sidebar item to "Marketers" (ti-users-group icon)               | High     | 🔴 Not Started |
-| NAV-02     | Add "Customers" sidebar item (ti-users icon) below "Marketers"                    | High     | 🔴 Not Started |
-| NAV-03     | Create `/admin/marketers` route pointing to updated MarketerManagement.vue        | High     | 🔴 Not Started |
-| NAV-04     | Create `/admin/customers` route pointing to new CustomerList.vue                  | High     | 🔴 Not Started |
-| NAV-05     | Verify both Marketers and Customers items are ADMIN-only in sidebar               | High     | 🔴 Not Started |
+| NAV-01     | Rename "Shoppers" sidebar item to "Marketers" (ti-users-group icon)               | High     | ✅ Completed   |
+| NAV-02     | Add "Customers" sidebar item (ti-users icon) below "Marketers"                    | High     | ✅ Completed   |
+| NAV-03     | Create `/admin/marketers` route pointing to updated MarketerManagement.vue        | High     | ✅ Completed   |
+| NAV-04     | Create `/admin/customers` route pointing to new CustomerList.vue                  | High     | ✅ Completed   |
+| NAV-05     | Verify both Marketers and Customers items are ADMIN-only in sidebar               | High     | ✅ Completed   |
 
 ### Customer Management Views
 
 | Task ID    | Task                                                                              | Priority | Status         |
 | ---------- | --------------------------------------------------------------------------------- | -------- | -------------- |
-| CUST-01    | Create CustomerList.vue page showing customers aggregated from orders             | High     | 🔴 Not Started |
-| CUST-02    | CustomerList columns: Name, Email, Phone, Order Count, Total Spent, Last Order    | High     | 🔴 Not Started |
-| CUST-03    | Create CustomerDetail.vue page showing customer info and full order history       | High     | 🔴 Not Started |
-| CUST-04    | Add `/admin/customers/:id` route for customer detail                               | High     | 🔴 Not Started |
-| CUST-05    | Wire customer API service (GET /customers, GET /customers/:id)                    | High     | 🔴 Not Started |
-| CUST-06    | Add "View Orders" action on customer list linking to filtered order list           | Medium   | 🔴 Not Started |
+| CUST-01    | Create CustomerList.vue page showing customers aggregated from orders             | High     | ✅ Completed   |
+| CUST-02    | CustomerList columns: Name, Email, Phone, Order Count, Total Spent, Last Order    | High     | ✅ Completed   |
+| CUST-03    | Create CustomerDetail.vue page showing customer info and full order history       | High     | ✅ Completed   |
+| CUST-04    | Add `/admin/customers/:id` route for customer detail                               | High     | ✅ Completed   |
+| CUST-05    | Wire customer API service (GET /customers, GET /customers/:id)                    | High     | ✅ Completed   |
+| CUST-06    | Add "View Orders" action on customer list linking to filtered order list           | Medium   | ✅ Completed   |
 
 ### Order-Customer Display
 
 | Task ID    | Task                                                                              | Priority | Status         |
 | ---------- | --------------------------------------------------------------------------------- | -------- | -------------- |
-| ORDER-01   | Update admin order detail view to prominently display customer name, email, phone | High     | 🔴 Not Started |
-| ORDER-02   | Update admin order list to show customer name column                              | Medium   | 🔴 Not Started |
-| ORDER-03   | Ensure POS-created orders with customer info show correctly in admin orders       | High     | 🔴 Not Started |
-| ORDER-04   | Ensure storefront orders with customer info show correctly in admin orders        | High     | 🔴 Not Started |
-| ORDER-05   | Add customer filter/search to admin order list                                    | Medium   | 🔴 Not Started |
+| ORDER-01   | Update admin order detail view to prominently display customer name, email, phone | High     | ✅ Completed   |
+| ORDER-02   | Update admin order list to show customer name column                              | Medium   | ✅ Completed   |
+| ORDER-03   | Ensure POS-created orders with customer info show correctly in admin orders       | High     | ✅ Completed   |
+| ORDER-04   | Ensure storefront orders with customer info show correctly in admin orders        | High     | ✅ Completed   |
+| ORDER-05   | Add customer filter/search to admin order list                                    | Medium   | ✅ Completed   |
 
 ### Sprint 18 Dependencies & Sequencing
 
@@ -364,8 +360,9 @@
 | Sprint 15 |           3 |         3 |           0 |           0 |
 | Sprint 16 |           3 |         3 |           0 |           0 |
 | Sprint 17 |          12 |        12 |           0 |           0 |
-| Sprint 18 |          42 |         0 |           0 |          42 |
-| **Total** |     **139** |    **97** |       **0** |      **42** |
+| Sprint 18 |          42 |        42 |           0 |           0 |
+| Sprint 19 |          36 |        36 |           0 |           0 |
+| **Total** |     **139** |   **139** |       **0** |      **0** |
 
 ---
 

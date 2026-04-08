@@ -83,7 +83,18 @@
                 >
               </div>
               <h3 class="text-sm font-medium text-gray-900 line-clamp-2 mb-1">{{ product.name }}</h3>
-              <p class="text-sm font-bold text-primary-600 mt-auto">{{ formatCurrency(product.price) }}</p>
+              <!-- Dual pricing display -->
+              <div class="mt-auto w-full">
+                <div v-if="product.unitPrice != null || product.boxPrice != null" class="space-y-0.5">
+                  <p v-if="product.unitPrice != null" class="text-xs text-gray-600">
+                    Unit: <span class="font-bold text-primary-600">{{ formatCurrency(product.unitPrice) }}</span>
+                  </p>
+                  <p v-if="product.boxPrice != null" class="text-xs text-gray-600">
+                    Box: <span class="font-bold text-primary-600">{{ formatCurrency(product.boxPrice) }}</span>
+                  </p>
+                </div>
+                <p v-else class="text-sm font-bold text-primary-600">{{ formatCurrency(product.price) }}</p>
+              </div>
               
               <!-- Wholesale pricing indicator -->
               <div v-if="product.bulkPrices && product.bulkPrices.length > 0" class="mt-1">
@@ -165,7 +176,10 @@
                       @change="updateCartItemPrice(index)"
                       class="text-xs px-2 py-1 border border-gray-200 rounded focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
                     >
-                      <option :value="undefined">Retail ({{ formatCurrency(item.product.price) }})</option>
+                      <option :value="undefined">
+                        {{ item.quantityType === 'BOX' ? 'Box' : 'Unit' }} Price 
+                        ({{ formatCurrency(item.quantityType === 'BOX' && item.product.boxPrice != null ? item.product.boxPrice : (item.quantityType === 'UNIT' && item.product.unitPrice != null ? item.product.unitPrice : item.product.price)) }})
+                      </option>
                       <option 
                         v-for="bp in getAvailableBulkPrices(item)" 
                         :key="bp.quantity"
@@ -181,7 +195,12 @@
                       {{ getHiddenBulkTierCount(item) }} tier{{ getHiddenBulkTierCount(item) > 1 ? 's are' : ' is' }} hidden (insufficient stock).
                     </p>
                   </div>
-                  <p v-else class="text-xs text-gray-500">{{ formatCurrency(item.unitPrice) }}</p>
+                  <div v-else class="text-xs text-gray-500">
+                    <span class="inline-block px-1.5 py-0.5 bg-gray-200 rounded mr-1 text-[10px] font-medium">
+                      {{ item.quantityType === 'BOX' ? 'Box' : 'Unit' }}
+                    </span>
+                    {{ formatCurrency(item.unitPrice) }}
+                  </div>
                   <p class="text-xs text-gray-500 mt-1">
                     In stock: {{ getAvailableStockForType(item.product, item.quantityType) }} {{ item.quantityType === 'BOX' ? 'boxes' : 'units' }}
                   </p>
@@ -1185,6 +1204,18 @@ const applyCartItemPricing = (item: CartItem) => {
     return
   }
 
+  // Use dual pricing based on quantityType
+  if (item.quantityType === 'BOX' && item.product.boxPrice != null) {
+    item.unitPrice = item.product.boxPrice
+    return
+  }
+
+  if (item.quantityType === 'UNIT' && item.product.unitPrice != null) {
+    item.unitPrice = item.product.unitPrice
+    return
+  }
+
+  // Fallback to legacy single price
   item.unitPrice = item.product.price
 }
 
@@ -1255,11 +1286,19 @@ const addToCart = (product: Product) => {
       syncCartItemState(existing)
     }
   } else {
+    // Resolve price based on quantityType
+    let resolvedPrice = product.price
+    if (defaultQuantityType === 'BOX' && product.boxPrice != null) {
+      resolvedPrice = product.boxPrice
+    } else if (defaultQuantityType === 'UNIT' && product.unitPrice != null) {
+      resolvedPrice = product.unitPrice
+    }
+
     const newItem: CartItem = {
       product,
       quantity: 1,
       quantityType: defaultQuantityType,
-      unitPrice: product.price
+      unitPrice: resolvedPrice
     }
     syncCartItemState(newItem)
     cart.value.push(newItem)

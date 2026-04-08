@@ -3,11 +3,11 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Sprint 18 planned — Unit/Box pricing UI, Marketer verification flow, Customer management views (April 8, 2026)
-- **Status**: Production-ready frontend with all sprints 1-17 complete. Sprint 18 adds dual pricing display in POS/storefront, marketer email verification landing page, admin marketer/customer views, and order-customer display.
-- **Version**: Frontend v5.9.1, Backend v5.9.1 (confirmed from each project's `package.json`; use package.json as the version source of truth)
-- **Current Sprint**: Sprint 18 - Unit/Box Pricing, Marketer System & Customer Management (planned, 42 tasks)
-- **Next**: Sprint 18 implementation; AWS S3 migration deferred
+- **Focus**: Sprint 18 completed — Unit/Box pricing UI, Marketer verification flow, Customer management views (April 8, 2026)
+- **Status**: Production-ready frontend with all sprints 1-18 complete. Sprint 18 adds dual pricing display in POS/storefront, marketer email verification landing page, admin marketer/customer views, and order-customer display.
+- **Version**: Frontend v5.14.0, Backend v5.14.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
+- **Current Sprint**: Sprint 18 - Unit/Box Pricing, Marketer System & Customer Management ✅ COMPLETED (42 tasks)
+- **Next**: Sprint 19 planning; AWS S3 migration deferred
 
 - Phase 1 (Foundation) is complete
 - Phase 2 (Core Features) is complete
@@ -115,6 +115,18 @@
 - AWS S3 private-bucket image migration remains planned work and has not been marked complete in this reconciliation.
 
 ## Last Actions
+
+- **Completed Sprint 18: Dual Pricing UI, Marketer System & Customer Management** (April 8, 2026):
+  - Updated Product types to include unitPrice/boxPrice fields
+  - Added dual pricing display in admin product list with colored badges
+  - Updated inventory stats to show 4-card grid layout (Total, Unit, Box, Cost Basis)
+  - Added unitPrice/boxPrice input fields in product form
+  - Updated POS product cards to show both unit and box prices
+  - Updated cart to resolve prices based on quantityType selection
+  - Added price type badge (Unit/Box) in cart items
+  - Created marketer verification landing page
+  - Added customer list/detail views in admin panel
+  - Verified all TypeScript builds pass
 
 - **Completed Sprint 17: Expense Management Module** (April 8, 2026):
   - Created Budget Management page (`/admin/budgets`) with full CRUD, usage bars, threshold/over-budget indicators, and audit trail modal
