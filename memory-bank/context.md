@@ -3,11 +3,11 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Sprint 17 expense management module complete (April 8, 2026)
-- **Status**: Production-ready frontend with storefront, offline sync, reporting, receipt customization, dual stock quantity support, product CSV round-trip import/export, production asset URL hardening, quantity-type-aware sales profitability analytics, stock value display, consolidated low stock alerts, and full expense management (CRUD, approvals, budgets, recurring templates, reports)
+- **Focus**: Sprint 18 planned — Unit/Box pricing UI, Marketer verification flow, Customer management views (April 8, 2026)
+- **Status**: Production-ready frontend with all sprints 1-17 complete. Sprint 18 adds dual pricing display in POS/storefront, marketer email verification landing page, admin marketer/customer views, and order-customer display.
 - **Version**: Frontend v5.9.1, Backend v5.9.1 (confirmed from each project's `package.json`; use package.json as the version source of truth)
-- **Current Sprint**: Sprint 17 - Expense Management Module (complete)
-- **Next**: AWS S3 private-bucket image migration (TASK-200 series)
+- **Current Sprint**: Sprint 18 - Unit/Box Pricing, Marketer System & Customer Management (planned, 42 tasks)
+- **Next**: Sprint 18 implementation; AWS S3 migration deferred
 
 - Phase 1 (Foundation) is complete
 - Phase 2 (Core Features) is complete
