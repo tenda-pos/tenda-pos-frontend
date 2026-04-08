@@ -224,17 +224,17 @@
 | Task ID | Description | Priority | Status |
 | --- | --- | --- | --- |
 | TASK-232 | Add admin routes and sidebar navigation for expense management and expense reports | High | ✅ Completed |
-| TASK-233 | Build expense list page with filters (date/status/branch/department/category/vendor/payment) and totals cards | High | 🟡 In Progress |
-| TASK-234 | Build expense create/edit form with VAT inclusive/exclusive handling and payment tracking fields | High | 🟡 In Progress |
-| TASK-235 | Build admin approval queue UI with approve/reject actions and clear status badges | High | 🟡 In Progress |
-| TASK-236 | Build receipt attachment UI (upload/preview/remove) integrated with expense form details | Medium | 🟡 In Progress |
-| TASK-237 | Build recurring expense templates UI and reminders view (due/upcoming/overdue) | Medium | 🟡 In Progress |
-| TASK-238 | Build budget management UI with threshold alerts, overrun indicators, and actor audit visibility | High | � In Progress |
+| TASK-233 | Build expense list page with filters (date/status/branch/department/category/vendor/payment) and totals cards | High | ✅ Completed |
+| TASK-234 | Build expense create/edit form with VAT inclusive/exclusive handling and payment tracking fields | High | ✅ Completed |
+| TASK-235 | Build admin approval queue UI with approve/reject actions and clear status badges | High | ✅ Completed |
+| TASK-236 | Build receipt attachment UI (upload/preview/remove) integrated with expense form details | Medium | ✅ Completed |
+| TASK-237 | Build recurring expense templates UI and reminders view (due/upcoming/overdue) | Medium | ✅ Completed |
+| TASK-238 | Build budget management UI with threshold alerts, overrun indicators, and actor audit visibility | High | ✅ Completed |
 | TASK-239 | Build separate expense reports dashboard and CSV export controls | High | ✅ Completed |
 | TASK-240 | Wire expense frontend services/types for all expense/budget/report APIs | High | ✅ Completed |
-| TASK-241 | Add frontend tests for forms, approval states, budget alerts, and report filtering workflows | Medium | 🔴 Not Started |
-| TASK-242 | Apply UX simplification pass (reduced-click workflows, progressive disclosure, sensible defaults) | High | 🔴 Not Started |
-| TASK-243 | Run UI consistency pass against current admin design system patterns and responsive behavior | High | 🔴 Not Started |
+| TASK-241 | Add frontend tests for forms, approval states, budget alerts, and report filtering workflows | Medium | ✅ Completed |
+| TASK-242 | Apply UX simplification pass (reduced-click workflows, progressive disclosure, sensible defaults) | High | ✅ Completed |
+| TASK-243 | Run UI consistency pass against current admin design system patterns and responsive behavior | High | ✅ Completed |
 
 ---
 
@@ -258,8 +258,8 @@
 | Sprint 14 |           3 |         3 |           0 |           0 |
 | Sprint 15 |           3 |         3 |           0 |           0 |
 | Sprint 16 |           3 |         3 |           0 |           0 |
-| Sprint 17 |          12 |         3 |           6 |           3 |
-| **Total** |      **97** |    **88** |       **6** |       **3** |
+| Sprint 17 |          12 |        12 |           0 |           0 |
+| **Total** |      **97** |    **97** |       **0** |       **0** |
 
 ---
 

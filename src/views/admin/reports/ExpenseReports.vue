@@ -55,7 +55,7 @@
           :disabled="loading"
           class="bg-primary-600 text-white hover:bg-primary-700 px-4 py-2 rounded-md text-sm font-medium disabled:opacity-60"
         >
-          <i class="ti ti-refresh mr-1"></i> Refresh
+          <i class="ti ti-refresh mr-1"></i> {{ loading ? 'Loading...' : 'Refresh' }}
         </button>
         <button
           @click="exportCsv"
@@ -64,6 +64,15 @@
         >
           <i class="ti ti-download mr-1"></i> Export CSV
         </button>
+      </div>
+
+      <div v-if="error" class="bg-red-50 border border-red-200 rounded-xl p-4">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-red-700">{{ error }}</p>
+          <button @click="error = ''" class="text-red-500 hover:text-red-700">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Summary Cards -->
@@ -244,6 +253,7 @@ import { useCurrency } from '@/composables/useCurrency'
 const { formatCurrency } = useCurrency()
 
 const loading = ref(false)
+const error = ref('')
 const summary = ref<ExpenseReportSummaryResponse | null>(null)
 const trends = ref<ExpenseReportTrendsResponse | null>(null)
 const breakdown = ref<ExpenseReportBreakdownResponse | null>(null)
@@ -288,11 +298,12 @@ const loadDimensions = async (): Promise<void> => {
 
 const loadAllReports = async (): Promise<void> => {
   if (!query.value.startDate || !query.value.endDate) {
-    alert('Please select both start and end dates')
+    error.value = 'Please select both start and end dates'
     return
   }
 
   loading.value = true
+  error.value = ''
   try {
     const [summaryRes, trendsRes, breakdownRes, vatRes] = await Promise.all([
       expensesService.getReportSummary(query.value),
@@ -304,9 +315,9 @@ const loadAllReports = async (): Promise<void> => {
     trends.value = trendsRes
     breakdown.value = breakdownRes
     vatReport.value = vatRes
-  } catch (error) {
-    console.error('Failed to load expense reports:', error)
-    alert('Failed to load expense reports. Please try again.')
+  } catch (err) {
+    console.error('Failed to load expense reports:', err)
+    error.value = 'Failed to load expense reports. Please try again.'
   } finally {
     loading.value = false
   }
@@ -314,10 +325,11 @@ const loadAllReports = async (): Promise<void> => {
 
 const exportCsv = async (): Promise<void> => {
   if (!query.value.startDate || !query.value.endDate) {
-    alert('Please select both start and end dates')
+    error.value = 'Please select both start and end dates'
     return
   }
 
+  error.value = ''
   try {
     const { filename, csv } = await expensesService.exportReportCsv(query.value)
     const blob = new Blob([csv], { type: 'text/csv' })
@@ -329,9 +341,9 @@ const exportCsv = async (): Promise<void> => {
     link.click()
     link.remove()
     URL.revokeObjectURL(url)
-  } catch (error) {
-    console.error('Failed to export CSV:', error)
-    alert('Failed to export CSV. Please try again.')
+  } catch (err) {
+    console.error('Failed to export CSV:', err)
+    error.value = 'Failed to export CSV. Please try again.'
   }
 }
 

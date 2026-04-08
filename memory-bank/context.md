@@ -3,10 +3,10 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Sprint 16 dual-stock inventory enhancements complete with production stabilization follow-up (March 20, 2026)
-- **Status**: Production-ready frontend with storefront, offline sync, reporting, receipt customization, dual stock quantity support, product CSV round-trip import/export, production asset URL hardening, quantity-type-aware sales profitability analytics, stock value display, and consolidated low stock alerts
+- **Focus**: Sprint 17 expense management module complete (April 8, 2026)
+- **Status**: Production-ready frontend with storefront, offline sync, reporting, receipt customization, dual stock quantity support, product CSV round-trip import/export, production asset URL hardening, quantity-type-aware sales profitability analytics, stock value display, consolidated low stock alerts, and full expense management (CRUD, approvals, budgets, recurring templates, reports)
 - **Version**: Frontend v5.9.1, Backend v5.9.1 (confirmed from each project's `package.json`; use package.json as the version source of truth)
-- **Current Sprint**: Sprint 16 - Dual-Stock Inventory Enhancements (complete)
+- **Current Sprint**: Sprint 17 - Expense Management Module (complete)
 - **Next**: AWS S3 private-bucket image migration (TASK-200 series)
 
 - Phase 1 (Foundation) is complete
@@ -115,6 +115,19 @@
 - AWS S3 private-bucket image migration remains planned work and has not been marked complete in this reconciliation.
 
 ## Last Actions
+
+- **Completed Sprint 17: Expense Management Module** (April 8, 2026):
+  - Created Budget Management page (`/admin/budgets`) with full CRUD, usage bars, threshold/over-budget indicators, and audit trail modal
+  - Created Recurring Expense Templates page (`/admin/recurring-expenses`) with template list, create form, reminder summary, and generate-due action
+  - Added pagination controls to expense list with page navigation
+  - Added two-step delete confirmation on expense list
+  - Added quick date presets (Today, This Week, This Month, Last Month) and Clear All to expense filters
+  - Replaced alert() calls in ExpenseReports.vue with inline error messages
+  - Wired routes for `/admin/budgets` and `/admin/recurring-expenses`
+  - Added Budgets and Recurring sidebar navigation links for admin
+  - Set up vitest testing infrastructure (vitest + @vue/test-utils + jsdom)
+  - Wrote 18 passing unit tests for the expenses service layer
+  - Verified `vue-tsc --noEmit` and `npm run build` pass clean
 
 - **Released v5.9.1 documentation/version reconciliation** (March 20, 2026):
   - Updated frontend/backend package versions to `5.9.1`

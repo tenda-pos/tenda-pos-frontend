@@ -16,31 +16,41 @@
     </template>
 
     <div class="p-6 space-y-6">
-      <div class="bg-white border border-gray-200 rounded-xl p-4 grid grid-cols-1 md:grid-cols-6 gap-3">
-        <input
-          v-model="filters.search"
-          type="text"
-          placeholder="Search title, vendor, reference"
-          class="md:col-span-2 border-gray-300 rounded-md text-sm"
-          @input="loadExpenses"
-        />
+      <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+          <input
+            v-model="filters.search"
+            type="text"
+            placeholder="Search title, vendor, reference"
+            class="md:col-span-2 border-gray-300 rounded-md text-sm"
+            @input="loadExpenses(true)"
+          />
 
-        <select v-model="filters.approvalStatus" class="border-gray-300 rounded-md text-sm" @change="loadExpenses">
-          <option value="">All Approvals</option>
-          <option value="PENDING">Pending</option>
-          <option value="APPROVED">Approved</option>
-          <option value="REJECTED">Rejected</option>
-        </select>
+          <select v-model="filters.approvalStatus" class="border-gray-300 rounded-md text-sm" @change="loadExpenses(true)">
+            <option value="">All Approvals</option>
+            <option value="PENDING">Pending</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
 
-        <select v-model="filters.paymentStatus" class="border-gray-300 rounded-md text-sm" @change="loadExpenses">
-          <option value="">All Payment Status</option>
-          <option value="PENDING">Pending</option>
-          <option value="PARTIAL">Partial</option>
-          <option value="PAID">Paid</option>
-        </select>
+          <select v-model="filters.paymentStatus" class="border-gray-300 rounded-md text-sm" @change="loadExpenses(true)">
+            <option value="">All Payment Status</option>
+            <option value="PENDING">Pending</option>
+            <option value="PARTIAL">Partial</option>
+            <option value="PAID">Paid</option>
+          </select>
 
-        <input v-model="filters.dateFrom" type="date" class="border-gray-300 rounded-md text-sm" @change="loadExpenses" />
-        <input v-model="filters.dateTo" type="date" class="border-gray-300 rounded-md text-sm" @change="loadExpenses" />
+          <input v-model="filters.dateFrom" type="date" class="border-gray-300 rounded-md text-sm" @change="loadExpenses(true)" />
+          <input v-model="filters.dateTo" type="date" class="border-gray-300 rounded-md text-sm" @change="loadExpenses(true)" />
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-gray-500">Quick:</span>
+          <button @click="setDatePreset('today')" class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200">Today</button>
+          <button @click="setDatePreset('week')" class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200">This Week</button>
+          <button @click="setDatePreset('month')" class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200">This Month</button>
+          <button @click="setDatePreset('lastMonth')" class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200">Last Month</button>
+          <button @click="clearFilters" class="px-2 py-1 text-xs text-primary-600 hover:text-primary-700">Clear All</button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -235,14 +245,60 @@
                   >
                     View Details
                   </button>
-                  <button @click="deleteExpense(expense.id)" class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded">
+                  <button 
+                    v-if="confirmDeleteId !== expense.id"
+                    @click="deleteExpense(expense.id)" 
+                    class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded"
+                  >
                     Delete
                   </button>
+                  <template v-else>
+                    <button @click="deleteExpense(expense.id)" class="px-2 py-1 text-xs bg-red-600 text-white rounded">
+                      Confirm
+                    </button>
+                    <button @click="cancelDelete" class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded">
+                      Cancel
+                    </button>
+                  </template>
                 </div>
               </td>
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <!-- Pagination -->
+      <div v-if="pagination.totalPages > 1" class="flex items-center justify-between bg-white border border-gray-200 rounded-xl px-4 py-3">
+        <p class="text-sm text-gray-600">
+          Showing {{ ((pagination.page - 1) * pagination.limit) + 1 }}-{{ Math.min(pagination.page * pagination.limit, pagination.total) }} of {{ pagination.total }}
+        </p>
+        <div class="flex items-center gap-1">
+          <button
+            @click="goToPage(pagination.page - 1)"
+            :disabled="pagination.page <= 1"
+            class="px-3 py-1 text-sm border border-gray-300 rounded-md disabled:opacity-40 hover:bg-gray-50"
+          >
+            Prev
+          </button>
+          <template v-for="p in pagination.totalPages" :key="p">
+            <button
+              v-if="p === 1 || p === pagination.totalPages || Math.abs(p - pagination.page) <= 1"
+              @click="goToPage(p)"
+              class="px-3 py-1 text-sm border rounded-md"
+              :class="p === pagination.page ? 'bg-primary-600 text-white border-primary-600' : 'border-gray-300 hover:bg-gray-50'"
+            >
+              {{ p }}
+            </button>
+            <span v-else-if="p === 2 || p === pagination.totalPages - 1" class="px-1 text-gray-400">...</span>
+          </template>
+          <button
+            @click="goToPage(pagination.page + 1)"
+            :disabled="pagination.page >= pagination.totalPages"
+            class="px-3 py-1 text-sm border border-gray-300 rounded-md disabled:opacity-40 hover:bg-gray-50"
+          >
+            Next
+          </button>
+        </div>
       </div>
     </div>
 
@@ -667,12 +723,13 @@ const categoryError = ref('')
 const branchError = ref('')
 const departmentError = ref('')
 const paymentError = ref('')
+const confirmDeleteId = ref<string | null>(null)
 
 const expenses = ref<Expense[]>([])
 const categories = ref<Array<{ id: string; name: string }>>([])
 const branches = ref<Array<{ id: string; name: string }>>([])
 const departments = ref<Array<{ id: string; name: string }>>([])
-
+const pagination = reactive({ page: 1, limit: 20, total: 0, totalPages: 0 })
 const totals = reactive({ gross: 0, net: 0, vat: 0 })
 const recurringSummary = reactive({
   upcomingWindowDays: 7,
@@ -853,7 +910,8 @@ const loadDimensions = async (): Promise<void> => {
   departments.value = departmentsData
 }
 
-const loadExpenses = async (): Promise<void> => {
+const loadExpenses = async (resetPage = false): Promise<void> => {
+  if (resetPage) pagination.page = 1
   loading.value = true
   try {
     const response = await expensesService.getExpenses({
@@ -862,16 +920,27 @@ const loadExpenses = async (): Promise<void> => {
       paymentStatus: (filters.paymentStatus as any) || undefined,
       dateFrom: filters.dateFrom || undefined,
       dateTo: filters.dateTo || undefined,
+      page: pagination.page,
+      limit: pagination.limit,
     })
     expenses.value = response.data
     totals.gross = response.totals.gross
     totals.net = response.totals.net
     totals.vat = response.totals.vat
+    pagination.total = response.meta.total
+    pagination.totalPages = response.meta.totalPages
+    pagination.page = response.meta.page
   } catch (error) {
     console.error('Failed to load expenses:', error)
   } finally {
     loading.value = false
   }
+}
+
+const goToPage = (page: number): void => {
+  if (page < 1 || page > pagination.totalPages) return
+  pagination.page = page
+  loadExpenses()
 }
 
 const loadRecurringSummary = async (): Promise<void> => {
@@ -1134,12 +1203,59 @@ const rejectExpense = async (id: string): Promise<void> => {
 }
 
 const deleteExpense = async (id: string): Promise<void> => {
+  if (confirmDeleteId.value !== id) {
+    confirmDeleteId.value = id
+    return
+  }
   try {
     await expensesService.deleteExpense(id)
+    confirmDeleteId.value = null
     await loadExpenses()
   } catch (error) {
     console.error('Failed to delete expense:', error)
   }
+}
+
+const cancelDelete = (): void => {
+  confirmDeleteId.value = null
+}
+
+const setDatePreset = (preset: string): void => {
+  const today = new Date()
+  const todayStr = today.toISOString().split('T')[0]
+
+  switch (preset) {
+    case 'today':
+      filters.dateFrom = todayStr
+      filters.dateTo = todayStr
+      break
+    case 'week': {
+      const dayOfWeek = today.getDay()
+      const monday = new Date(today)
+      monday.setDate(today.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1))
+      filters.dateFrom = monday.toISOString().split('T')[0]
+      filters.dateTo = todayStr
+      break
+    }
+    case 'month':
+      filters.dateFrom = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0]
+      filters.dateTo = todayStr
+      break
+    case 'lastMonth':
+      filters.dateFrom = new Date(today.getFullYear(), today.getMonth() - 1, 1).toISOString().split('T')[0]
+      filters.dateTo = new Date(today.getFullYear(), today.getMonth(), 0).toISOString().split('T')[0]
+      break
+  }
+  loadExpenses(true)
+}
+
+const clearFilters = (): void => {
+  filters.search = ''
+  filters.approvalStatus = ''
+  filters.paymentStatus = ''
+  filters.dateFrom = ''
+  filters.dateTo = ''
+  loadExpenses(true)
 }
 
 onMounted(async () => {
