@@ -183,3 +183,11 @@
 - Migration: Automated script with dry-run and rollback capability
 - Security: IAM user with minimal permissions (PutObject, GetObject, DeleteObject)
 **Status**: Planning complete (25 tasks defined), awaiting approval to implement
+
+### Decision 19: CSV Import Field Picker Includes Dual-Pricing Columns
+**Decision**: Add `unitPrice` ("Unit Price") and `boxPrice` ("Box Price") to the BulkImport.vue `productFields` array so users can map CSV columns to these fields during bulk product import
+**Rationale**:
+- Backend now supports `unitPrice` and `boxPrice` in CSV import/export pipeline
+- Without frontend field picker entries, users cannot map these columns during import
+- Field order placed after `price` to match the backend CSV header order
+**Status**: Implemented

@@ -43,6 +43,11 @@
    - Expense module foundation progress: routes/navigation wired, initial expense list/create UI delivered, frontend expense service scaffolded, receipt upload flow integrated with expense creation, recurring reminder summary cards + due-generation action wired, and budget utilization summary cards wired.
    - Expense reports dashboard with date/dimension filters, summary/trends/breakdown/VAT tables, and CSV export.
 
+- **CSV Dual-Pricing Alignment** (April 8, 2026):
+  - Added unitPrice/boxPrice to BulkImport.vue field picker dropdown
+  - Aligned frontend import UI with backend CSV dual-pricing pipeline changes (unitPrice, boxPrice columns)
+  - Verified `vue-tsc --noEmit` passes
+
 ## Working Rules
 
 - Update `tasks.md` status immediately when scope state changes.

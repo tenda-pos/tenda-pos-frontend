@@ -116,6 +116,11 @@
 
 ## Last Actions
 
+- **Completed Sprint 20 (partial): CSV Dual-Pricing Field Alignment** (April 8, 2026):
+  - Added `unitPrice` and `boxPrice` entries to BulkImport.vue `productFields` dropdown for CSV field mapping
+  - Frontend already had `unitPrice`/`boxPrice` in Product/CreateProductDto types from Sprint 18
+  - Verified `vue-tsc --noEmit` passes
+
 - **Completed Sprint 18: Dual Pricing UI, Marketer System & Customer Management** (April 8, 2026):
   - Updated Product types to include unitPrice/boxPrice fields
   - Added dual pricing display in admin product list with colored badges
