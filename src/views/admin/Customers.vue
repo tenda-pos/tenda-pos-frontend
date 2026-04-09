@@ -70,13 +70,23 @@
       <div class="bg-white w-full max-w-md rounded-xl border border-gray-200 p-6">
         <h2 class="text-lg font-semibold text-gray-900 mb-4">Register Customer</h2>
         <form class="space-y-3" @submit.prevent="createCustomer">
-          <div>
-            <label for="customer-username" class="block text-sm text-gray-700 mb-1">Username</label>
-            <input id="customer-username" v-model.trim="form.username" required class="w-full border-gray-300 rounded-md" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="customer-firstname" class="block text-sm text-gray-700 mb-1">First Name</label>
+              <input id="customer-firstname" v-model.trim="form.firstName" required class="w-full border-gray-300 rounded-md" />
+            </div>
+            <div>
+              <label for="customer-lastname" class="block text-sm text-gray-700 mb-1">Last Name</label>
+              <input id="customer-lastname" v-model.trim="form.lastName" required class="w-full border-gray-300 rounded-md" />
+            </div>
           </div>
           <div>
             <label for="customer-email" class="block text-sm text-gray-700 mb-1">Email</label>
             <input id="customer-email" v-model.trim="form.email" type="email" required class="w-full border-gray-300 rounded-md" />
+          </div>
+          <div>
+            <label for="customer-phone" class="block text-sm text-gray-700 mb-1">Phone</label>
+            <input id="customer-phone" v-model.trim="form.phone" type="tel" class="w-full border-gray-300 rounded-md" />
           </div>
           <p class="text-sm text-gray-500">An activation email will be sent to the customer to set their password.</p>
           <p v-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
@@ -105,7 +115,7 @@ const submitting = ref(false)
 const showCreateModal = ref(false)
 const errorMessage = ref('')
 const customers = ref<AuthUser[]>([])
-const form = ref({ username: '', email: '' })
+const form = ref({ firstName: '', lastName: '', email: '', phone: '' })
 
 const loadCustomers = async (): Promise<void> => {
   loading.value = true
@@ -120,7 +130,7 @@ const loadCustomers = async (): Promise<void> => {
 const closeModal = (): void => {
   showCreateModal.value = false
   errorMessage.value = ''
-  form.value = { username: '', email: '' }
+  form.value = { firstName: '', lastName: '', email: '', phone: '' }
 }
 
 const createCustomer = async (): Promise<void> => {
@@ -128,8 +138,10 @@ const createCustomer = async (): Promise<void> => {
   errorMessage.value = ''
   try {
     await usersService.createCustomer({
-      username: form.value.username,
+      firstName: form.value.firstName,
+      lastName: form.value.lastName,
       email: form.value.email,
+      phone: form.value.phone || undefined,
     })
     closeModal()
     await loadCustomers()

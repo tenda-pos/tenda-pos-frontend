@@ -44,10 +44,13 @@ export class UsersService {
   }
 
   async createCustomer(data: {
-    username: string;
+    firstName: string;
+    lastName: string;
     email: string;
+    phone?: string;
+    tinNumber?: string;
   }): Promise<{ message: string }> {
-    return apiService.post("/users/customers", data);
+    return apiService.post("/users/create-customer", data);
   }
 
   async createShopper(data: {
