@@ -366,6 +366,12 @@
 
 ---
 
+## Sprint 20: CSV Dual-Pricing Alignment
+
+| Task ID    | Task                                                                              | Priority | Status         | Assigned To | Notes                                             |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- | ----------- | ------------------------------------------------- |
+| CSV-08     | Add unitPrice and boxPrice to frontend BulkImport.vue productFields dropdown      | Medium   | ✅ Completed   | Developer 1 | Two new field entries placed after price in picker     |
+
 ## Canonical Sources
 
 - Detailed sprint-aligned backlog: `docs/tasks/task_list.md`

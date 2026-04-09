@@ -1,5 +1,15 @@
 # Tenda POS Changelog
 
+## [5.14.1] - 2026-04-08
+
+### Fixed - CSV Bulk Import Dual-Pricing Field Support
+
+- Added `unitPrice` ("Unit Price") and `boxPrice` ("Box Price") to BulkImport.vue `productFields` dropdown so CSV column mapping can target dual-pricing fields
+- Aligns frontend import UI with backend CSV pipeline changes (unitPrice/boxPrice columns now supported in import/export)
+
+### Verified
+- `vue-tsc --noEmit` - All TypeScript checks pass
+
 ## [5.14.0] - 2026-04-08
 
 ### Added - Sprint 18: Dual Pricing UI, Marketer System & Customer Management

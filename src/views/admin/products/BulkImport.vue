@@ -17,6 +17,8 @@ const productFields = [
   { value: 'sku', label: 'SKU', required: false },
   { value: 'barcode', label: 'Barcode', required: false },
   { value: 'price', label: 'Price *', required: true },
+  { value: 'unitPrice', label: 'Unit Price', required: false },
+  { value: 'boxPrice', label: 'Box Price', required: false },
   { value: 'costPrice', label: 'Cost Price', required: false },
   { value: 'markupType', label: 'Markup Type', required: false },
   { value: 'markupValue', label: 'Markup Value', required: false },

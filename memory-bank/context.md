@@ -3,11 +3,11 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Sprint 18 completed — Unit/Box pricing UI, Marketer verification flow, Customer management views (April 8, 2026)
-- **Status**: Production-ready frontend with all sprints 1-18 complete. Sprint 18 adds dual pricing display in POS/storefront, marketer email verification landing page, admin marketer/customer views, and order-customer display.
+- **Focus**: Sprint 20 partial — Sidebar navigation updates (April 8, 2026)
+- **Status**: Admin sidebar renamed "Shoppers" → "Marketers" and added "Customers" menu entry.
 - **Version**: Frontend v5.14.0, Backend v5.14.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
-- **Current Sprint**: Sprint 18 - Unit/Box Pricing, Marketer System & Customer Management ✅ COMPLETED (42 tasks)
-- **Next**: Sprint 19 planning; AWS S3 migration deferred
+- **Current Sprint**: Sprint 20 - Email & Sidebar Fixes (in progress)
+- **Next**: Sprint 21 planning; AWS S3 migration deferred
 
 - Phase 1 (Foundation) is complete
 - Phase 2 (Core Features) is complete
@@ -115,6 +115,11 @@
 - AWS S3 private-bucket image migration remains planned work and has not been marked complete in this reconciliation.
 
 ## Last Actions
+
+- **Completed Sprint 20 (partial): CSV Dual-Pricing Field Alignment** (April 8, 2026):
+  - Added `unitPrice` and `boxPrice` entries to BulkImport.vue `productFields` dropdown for CSV field mapping
+  - Frontend already had `unitPrice`/`boxPrice` in Product/CreateProductDto types from Sprint 18
+  - Verified `vue-tsc --noEmit` passes
 
 - **Completed Sprint 18: Dual Pricing UI, Marketer System & Customer Management** (April 8, 2026):
   - Updated Product types to include unitPrice/boxPrice fields
