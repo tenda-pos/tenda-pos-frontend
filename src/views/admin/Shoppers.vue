@@ -3,14 +3,14 @@
     <template #header>
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-bold text-gray-900">Shoppers</h1>
-          <p class="mt-1 text-sm text-gray-500">Register and manage shopper accounts.</p>
+          <h1 class="text-2xl font-bold text-gray-900">Marketers</h1>
+          <p class="mt-1 text-sm text-gray-500">Register and manage marketer accounts.</p>
         </div>
         <button
           @click="showCreateModal = true"
           class="bg-primary-600 text-white hover:bg-primary-700 px-4 py-2 rounded-md text-sm font-medium transition-colors"
         >
-          <i class="ti ti-user-plus mr-1"></i> Register Shopper
+          <i class="ti ti-user-plus mr-1"></i> Register Marketer
         </button>
       </div>
     </template>
@@ -29,10 +29,10 @@
           </thead>
           <tbody class="divide-y divide-gray-100">
             <tr v-if="loading">
-              <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500">Loading shoppers...</td>
+              <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500">Loading marketers...</td>
             </tr>
             <tr v-else-if="shoppers.length === 0">
-              <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500">No shoppers found.</td>
+              <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500">No marketers found.</td>
             </tr>
             <tr v-for="shopper in shoppers" :key="shopper.id" class="hover:bg-gray-50">
               <td class="px-6 py-4">
@@ -88,7 +88,7 @@
     <!-- Create Modal -->
     <div v-if="showCreateModal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
       <div class="bg-white w-full max-w-md rounded-xl border border-gray-200 p-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">Register Shopper</h2>
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Register Marketer</h2>
         <form class="space-y-3" @submit.prevent="createShopper">
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -104,12 +104,12 @@
             <label for="email" class="block text-sm text-gray-700 mb-1">Email</label>
             <input id="email" v-model.trim="form.email" type="email" required class="w-full border-gray-300 rounded-md" />
           </div>
-          <p class="text-sm text-gray-500">An activation email will be sent to the shopper to set their password.</p>
+          <p class="text-sm text-gray-500">An activation email will be sent to the marketer to set their password.</p>
           <p v-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" @click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md text-sm">Cancel</button>
             <button type="submit" :disabled="submitting" class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm disabled:opacity-60">
-              {{ submitting ? 'Creating...' : 'Create Shopper' }}
+              {{ submitting ? 'Creating...' : 'Create Marketer' }}
             </button>
           </div>
         </form>
@@ -119,7 +119,7 @@
     <!-- Delete Confirmation Modal -->
     <div v-if="showDeleteModal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
       <div class="bg-white w-full max-w-md rounded-xl border border-gray-200 p-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-2">Delete Shopper</h2>
+        <h2 class="text-lg font-semibold text-gray-900 mb-2">Delete Marketer</h2>
         <p class="text-sm text-gray-600 mb-4">
           Are you sure you want to delete <strong>{{ shopperToDelete?.firstName }} {{ shopperToDelete?.lastName }}</strong>?
           This action cannot be undone, but their data will be preserved in reports and order receipts for audit purposes.
@@ -133,7 +133,7 @@
             :disabled="deleteSubmitting"
             class="px-4 py-2 bg-red-600 text-white rounded-md text-sm disabled:opacity-60 hover:bg-red-700"
           >
-            {{ deleteSubmitting ? 'Deleting...' : 'Delete Shopper' }}
+            {{ deleteSubmitting ? 'Deleting...' : 'Delete Marketer' }}
           </button>
         </div>
       </div>
@@ -142,7 +142,7 @@
     <!-- Edit Modal -->
     <div v-if="showEditModal" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
       <div class="bg-white w-full max-w-md rounded-xl border border-gray-200 p-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">Edit Shopper</h2>
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Edit Marketer</h2>
         <form class="space-y-3" @submit.prevent="updateShopper">
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -169,7 +169,7 @@
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" @click="closeEditModal" class="px-4 py-2 border border-gray-300 rounded-md text-sm">Cancel</button>
             <button type="submit" :disabled="editSubmitting" class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm disabled:opacity-60">
-              {{ editSubmitting ? 'Updating...' : 'Update Shopper' }}
+              {{ editSubmitting ? 'Updating...' : 'Update Marketer' }}
             </button>
           </div>
         </form>

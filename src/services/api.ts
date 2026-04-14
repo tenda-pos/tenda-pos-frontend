@@ -62,8 +62,8 @@ class ApiService {
           throw error
         }
 
-        // Don't add auth header for setup endpoints
-        if (config.url?.includes("/setup")) {
+        // Don't add auth header for setup endpoints or public verification endpoints
+        if (config.url?.includes("/setup") || config.url?.includes("/users/activate") || config.url?.includes("/marketer/verify") || config.url?.includes("/marketer/set-password") || config.url?.includes("/marketer/resend-verification")) {
           return config;
         }
 
@@ -89,6 +89,10 @@ class ApiService {
         // Don't attempt refresh for public endpoints or setup endpoints
         const isPublicEndpoint =
           originalRequest.url?.includes("/setup") ||
+          originalRequest.url?.includes("/users/activate") ||
+          originalRequest.url?.includes("/marketer/verify") ||
+          originalRequest.url?.includes("/marketer/set-password") ||
+          originalRequest.url?.includes("/marketer/resend-verification") ||
           originalRequest.url?.includes("/currency/settings") ||
           originalRequest.url?.includes("/payment/settings") ||
           originalRequest.url?.includes("/payment/methods/enabled") ||

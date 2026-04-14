@@ -372,6 +372,90 @@
 | ---------- | --------------------------------------------------------------------------------- | -------- | -------------- | ----------- | ------------------------------------------------- |
 | CSV-08     | Add unitPrice and boxPrice to frontend BulkImport.vue productFields dropdown      | Medium   | ✅ Completed   | Developer 1 | Two new field entries placed after price in picker     |
 
+## Sprint 21: Commission System, Marketer Admin UI & Rename Cleanup
+
+### Commission Admin UI
+
+| Task ID    | Task                                                                              | Priority | Status         | Assigned To | Notes                                             |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- | ----------- | ------------------------------------------------- |
+| COMM-UI-01 | Update MarketerSettings.vue to support commission type selector (Percentage / Fixed / Percentage + Fixed) and cap amount field for global defaults | High | ✅ Completed | Developer 1 | Commission type selector, percentage, fixed, and cap fields added |
+| COMM-UI-02 | Add per-marketer commission override UI in MarketerManagement.vue: "Set Commission" action on active marketers table with type/amount/cap fields | High | ✅ Completed | Developer 1 | Commission modal with type selector and reset to global |
+| COMM-UI-03 | Add "Performance" tab to MarketerManagement.vue showing marketer stats (orders, revenue, commission earned) with date range picker | High | ✅ Completed | Developer 1 | Performance tab with KPI cards and date filter |
+| COMM-UI-04 | Add "Orders" sub-view under Performance tab showing paginated marketer orders with commission column | Medium | ✅ Completed | Developer 1 | Orders table with commission column |
+| COMM-UI-05 | Add commission summary card to marketer detail view showing total earned, pending, and per-order breakdown | Medium | ✅ Completed | Developer 1 | Commission config card with type/values/cap in Performance tab |
+
+### Admin Marketer Registration UI
+
+| Task ID    | Task                                                                              | Priority | Status         | Assigned To | Notes                                             |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- | ----------- | ------------------------------------------------- |
+| ADMIN-01   | Add "Register Marketer" button to MarketerManagement.vue that opens a modal form (username, email, firstName, lastName, phone) calling POST /marketer/register | High | ✅ Completed | Developer 1 | Register Marketer modal with form |
+| ADMIN-02   | Show verification URL and success message after marketer registration in the modal | Medium | ✅ Completed | Developer 1 | Verification URL displayed after registration |
+
+### Rename Cleanup: Shoppers → Marketers
+
+| Task ID    | Task                                                                              | Priority | Status         | Assigned To | Notes                                             |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- | ----------- | ------------------------------------------------- |
+| RENAME-01  | Rename admin route `/admin/shoppers` to `/admin/marketers` in router config | High | ✅ Completed | Developer 1 | Route updated in router/index.ts |
+| RENAME-02  | Update page title/description from "Shoppers" to "Marketers" | Medium | ✅ Completed | Developer 1 | Page labels updated in Shoppers.vue |
+| RENAME-03  | Update `DashboardLayout.vue` sidebar path from `/admin/shoppers` to `/admin/marketers` | High | ✅ Completed | Developer 1 | Sidebar path updated |
+| RENAME-04  | Search and update all remaining "Shoppers" text references in frontend views | Low | ✅ Completed | Developer 1 | Dashboard.vue, Customers.vue updated |
+
+### Commission Frontend Service & Types
+
+| Task ID    | Task                                                                              | Priority | Status         | Assigned To | Notes                                             |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- | ----------- | ------------------------------------------------- |
+| COMM-FE-01 | Create TypeScript types for commission config (CommissionType enum, MarketerCommission interface, CommissionHistory item) | High | ✅ Completed | Developer 1 | Types defined in services/marketers.ts |
+| COMM-FE-02 | Create marketer commission service with methods: getCommission, setCommission, deleteCommission, getCommissions, getPerformance, getOrders | High | ✅ Completed | Developer 1 | marketerService class created |
+
+### Performance Dashboard UI
+
+| Task ID    | Task                                                                              | Priority | Status         | Assigned To | Notes                                             |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- | ----------- | ------------------------------------------------- |
+| PERF-UI-01 | Create MarketerPerformance.vue page showing KPI cards (total orders, revenue, commission, avg order value) | High | ✅ Completed | Developer 1 | Performance tab in MarketerManagement.vue with KPI cards |
+| PERF-UI-02 | Add marketer orders table with columns: Order #, Date, Customer, Total, Commission Earned, Status | High | ✅ Completed | Developer 1 | Orders table under Performance tab |
+| PERF-UI-03 | Add "View Performance" link on each marketer row in MarketerManagement.vue active marketers table | Medium | ✅ Completed | Developer 1 | Performance button on each marketer row |
+
+## Sprint 22: AWS S3 Private Bucket Migration
+
+### Frontend Adaptation
+
+| Task ID    | Task                                                                              | Priority | Status         | Assigned To | Notes                                             |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- | ----------- | ------------------------------------------------- |
+| S3-FE-01   | Update frontend image display components to handle presigned URLs (long URLs, CORS headers) | High | 🔴 Not Started | Developer 1 | Product images, storefront gallery, POS cards, lightbox |
+| S3-FE-02   | Add presigned URL refresh logic: detect 403/expired image responses, call refresh endpoint, retry | Medium | 🔴 Not Started | Developer 1 | Composable `usePresignedUrl` with 55min auto-refresh |
+| S3-FE-03   | Update logo display in layouts to handle presigned URL or fallback | Low | 🔴 Not Started | Developer 1 | DashboardLayout, StorefrontLayout |
+| S3-FE-04   | Verify upload flows work with S3 presigned PUT URLs or continue using server-side upload proxy | Medium | 🔴 Not Started | Developer 1 | Current flow: POST multipart → server uploads to S3 → returns key |
+
+## Progress Tracking
+
+| Sprint    | Total Tasks | Completed | In Progress | Not Started |
+| --------- | ----------: | --------: | ----------: | ----------: |
+| Sprint 1  |           1 |         1 |           0 |           0 |
+| Sprint 2  |           1 |         1 |           0 |           0 |
+| Sprint 3  |           1 |         1 |           0 |           0 |
+| Sprint 4  |          11 |        11 |           0 |           0 |
+| Sprint 5  |           6 |         6 |           0 |           0 |
+| Sprint 6  |          11 |        11 |           0 |           0 |
+| Sprint 7  |           9 |         9 |           0 |           0 |
+| Sprint 8  |          14 |        14 |           0 |           0 |
+| Sprint 9  |           6 |         6 |           0 |           0 |
+| Sprint 10 |           4 |         4 |           0 |           0 |
+| Sprint 11 |           6 |         6 |           0 |           0 |
+| Sprint 12 |           3 |         3 |           0 |           0 |
+| Sprint 13 |           4 |         4 |           0 |           0 |
+| Sprint 14 |           3 |         3 |           0 |           0 |
+| Sprint 15 |           3 |         3 |           0 |           0 |
+| Sprint 16 |           3 |         3 |           0 |           0 |
+| Sprint 17 |          12 |        12 |           0 |           0 |
+| Sprint 18 |          42 |        42 |           0 |           0 |
+| Sprint 19 |          36 |        36 |           0 |           0 |
+| Sprint 20 |           1 |         1 |           0 |           0 |
+| Sprint 21 |          16 |        16 |           0 |           0 |
+| Sprint 22 |           4 |         0 |           0 |           4 |
+| **Total** |     **159** |   **155** |       **0** |       **4** |
+
+---
+
 ## Canonical Sources
 
 - Detailed sprint-aligned backlog: `docs/tasks/task_list.md`

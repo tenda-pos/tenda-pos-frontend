@@ -140,7 +140,7 @@
                   <span class="absolute inset-0" aria-hidden="true"></span>
                   Manage Users
                 </h3>
-                <p class="mt-2 text-sm text-gray-500">Create a new admin, cashier, or shopper account.</p>
+                <p class="mt-2 text-sm text-gray-500">Create a new admin, cashier, or marketer account.</p>
               </div>
             </router-link>
 
@@ -200,7 +200,7 @@
                   <span class="absolute inset-0" aria-hidden="true"></span>
                   Customer Registration
                 </h3>
-                <p class="mt-2 text-sm text-gray-500">Register and manage shopper accounts.</p>
+                <p class="mt-2 text-sm text-gray-500">Register and manage marketer accounts.</p>
               </div>
             </router-link>
 

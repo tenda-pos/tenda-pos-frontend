@@ -3,11 +3,11 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Sprint 20 partial — Sidebar navigation updates (April 8, 2026)
-- **Status**: Admin sidebar renamed "Shoppers" → "Marketers" and added "Customers" menu entry.
-- **Version**: Frontend v5.14.0, Backend v5.14.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
-- **Current Sprint**: Sprint 20 - Email & Sidebar Fixes (in progress)
-- **Next**: Sprint 21 planning; AWS S3 migration deferred
+- **Focus**: Sprint 21 complete — Commission System, Marketer Admin UI & Rename Cleanup (April 14, 2026)
+- **Status**: All 16 frontend Sprint 21 tasks complete. Commission admin UI, register marketer modal, performance dashboard, route rename all implemented.
+- **Version**: Frontend v5.16.0, Backend v5.16.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
+- **Current Sprint**: Sprint 22 - AWS S3 Private Bucket Migration (not started, tasks defined)
+- **Next**: Await approval to begin Sprint 22 S3 migration frontend adaptation
 
 - Phase 1 (Foundation) is complete
 - Phase 2 (Core Features) is complete
@@ -76,12 +76,12 @@
   - ✅ Aligned frontend types with expanded VAT metadata and dual stock quantities
   - ✅ Verified frontend wiring with `npm run type-check`
 
-- **AWS S3 Private Bucket Migration** 🔄 IN PLANNING
-  - 📋 Planning complete (see sessions/2026-03-06-s3-storage-migration.md)
-  - 🎯 Goal: Eliminate mixed content warnings and remove dependency on local/public filesystem image delivery
-  - 🔐 Strategy: Private bucket with presigned URLs
-  - 📦 Tasks: TASK-200 to TASK-224 (25 tasks total)
-  - ⏳ Status: Awaiting approval to proceed with implementation
+- **AWS S3 Private Bucket Migration** 🔄 TASKS DEFINED
+   - 📋 Sprint 22 created with 4 frontend tasks (S3-FE-01 to S3-FE-04) and 27 backend tasks
+   - 🎯 Goal: Eliminate mixed content warnings and remove dependency on local/public filesystem image delivery
+   - 🔐 Strategy: Private bucket with presigned URLs (1hr expiry); frontend handles URL refresh
+   - 📦 Frontend tasks: image display with presigned URLs, URL refresh composable, logo handling, upload flow verification
+   - ⏳ Status: Awaiting approval to proceed with implementation
 
 - **Frontend task ledger reconciliation** ✅ COMPLETED
   - ✅ `package.json` version confirmed as `5.4.0`
@@ -109,12 +109,24 @@
 ## Reconciliation Notes
 
 - `package.json` is the canonical source of truth for project versions.
-- Backend `package.json` version confirmed as `5.9.1`.
-- Frontend `package.json` version confirmed as `5.9.1`.
-- `tasks.md` is currently the most reliable source for frontend completion state; `context.md` and `plan.md` were reconciled on 2026-03-10 to remove stale version/status drift.
-- AWS S3 private-bucket image migration remains planned work and has not been marked complete in this reconciliation.
+- Backend `package.json` version confirmed as `5.16.0`.
+- Frontend `package.json` version confirmed as `5.16.0`.
+- `tasks.md` is currently the most reliable source for frontend completion state; `context.md` and `plan.md` were reconciled on 2026-04-14 to mark Sprint 21 complete and add Sprint 22 planning.
+- AWS S3 private-bucket image migration remains planned work (Sprint 22) and has not been marked complete in this reconciliation.
 
 ## Last Actions
+
+- **Completed Sprint 21: Commission System, Marketer Admin UI & Rename Cleanup** (April 14, 2026):
+  - Created `src/services/marketers.ts` with TypeScript types (CommissionType enum, CommissionConfig, MarketerPerformance, MarketerOrder interfaces) and marketerService class
+  - Updated MarketerSettings.vue with commission type selector (Percentage / Fixed / Percentage+Fixed), conditional percentage/fixed fields, and cap amount field
+  - Added "Register Marketer" button and modal to MarketerManagement.vue with form (username, email, firstName, lastName, phone) and verification URL display
+  - Added "Commission" button per marketer row with override modal (type selector, values, cap, reset-to-global)
+  - Added "Performance" tab to MarketerManagement.vue with KPI cards (orders, revenue, commission, avg value, customers), commission config card, date range picker, and orders table
+  - Added "Performance" and "Commission" action buttons to active marketers table
+  - Renamed route `/admin/shoppers` → `/admin/marketers` in router
+  - Updated sidebar path in DashboardLayout.vue
+  - Updated all "Shoppers" labels to "Marketers" across admin pages (Shoppers.vue, Dashboard.vue, Customers.vue)
+  - Verified `vue-tsc --noEmit` passes
 
 - **Completed Sprint 20 (partial): CSV Dual-Pricing Field Alignment** (April 8, 2026):
   - Added `unitPrice` and `boxPrice` entries to BulkImport.vue `productFields` dropdown for CSV field mapping
