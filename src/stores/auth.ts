@@ -10,7 +10,7 @@ import type { CreateUserDto } from '@/types/user.types'
 import { LogoutReason } from "@/types/logout.types";
 import { authService } from '@/services/auth'
 import { tokenStorage } from '@/services/storage'
-import { clearCache, clearSessionCookies } from "@/utils/cache";
+import { clearCache, clearAllCookies, clearIndexedDB } from "@/utils/cache";
 import { useSyncManager } from "@/composables/useSyncManager";
 import router from '@/router'
 
@@ -50,7 +50,7 @@ export const useAuthStore = defineStore('auth', () => {
       } catch (err) {
         console.error("Failed to fetch current user:", err);
         // Token is invalid, clear everything
-        clearAuth();
+        await clearAuth(LogoutReason.TOKEN_INVALID);
         // Don't re-throw - initialization failure is expected for expired tokens
       }
     }
@@ -151,8 +151,8 @@ export const useAuthStore = defineStore('auth', () => {
       // Log logout error but don't prevent user from being logged out locally
       console.warn("Logout API call failed:", err);
     } finally {
-      clearAuth(reason);
-      router.push("/login");
+      await clearAuth(reason);
+      await router.push("/login");
     }
   };
 
@@ -166,7 +166,7 @@ export const useAuthStore = defineStore('auth', () => {
       accessToken.value = response.accessToken;
       tokenStorage.setTokens(response.accessToken, refreshToken.value);
     } catch (err) {
-      clearAuth(LogoutReason.SESSION_EXPIRED);
+      await clearAuth(LogoutReason.SESSION_EXPIRED);
       throw err;
     }
   };
@@ -238,7 +238,7 @@ export const useAuthStore = defineStore('auth', () => {
     await router.push(redirectPath);
   };
 
-  const clearAuth = (reason: LogoutReason = LogoutReason.USER_INITIATED) => {
+  const clearAuth = async (reason: LogoutReason = LogoutReason.USER_INITIATED) => {
     // Track logout reason
     lastLogoutReason.value = reason;
 
@@ -250,16 +250,24 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
     tokenStorage.clearTokens();
 
-    // Clear cache based on logout reason
+    // Clear ALL browser storage completely
+    // This ensures no data remains on shared computers
     clearCache(reason);
+    clearAllCookies();
 
-    // Clear session cookies
-    clearSessionCookies();
+    // Clear IndexedDB (async)
+    try {
+      await clearIndexedDB();
+    } catch (err) {
+      console.warn("Failed to clear IndexedDB:", err);
+    }
 
-    // Clear offline data on logout
-    clearOfflineData().catch((err) => {
-      console.warn("Failed to clear offline data:", err);
-    });
+    // Also call the sync manager's clearOfflineData for any additional cleanup
+    try {
+      await clearOfflineData();
+    } catch (err) {
+      console.warn("Failed to clear offline data via sync manager:", err);
+    }
   };
 
   const getDashboardPathForRole = (role: AuthUser["role"]): string => {

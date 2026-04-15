@@ -1,8 +1,8 @@
 # Tenda POS Frontend - Developer Task List
 
 **Project:** tenda-pos-frontend
-**Version:** v5.14.0 (updated 2026-04-08)
-**Last Updated:** 2026-04-08
+**Version:** v5.17.0 (updated 2026-04-14)
+**Last Updated:** 2026-04-14
 **Team Size:** Cross-functional
 
 ---
@@ -452,7 +452,23 @@
 | Sprint 20 |           1 |         1 |           0 |           0 |
 | Sprint 21 |          16 |        16 |           0 |           0 |
 | Sprint 22 |           4 |         0 |           0 |           4 |
-| **Total** |     **159** |   **155** |       **0** |       **4** |
+| Sprint 23 |           8 |         8 |           0 |           0 |
+| **Total** |     **167** |   **163** |       **0** |       **4** |
+
+## Sprint 23: Security - Complete Browser Data Cleanup on Logout
+
+### Logout Data Sanitization
+
+| Task ID    | Task                                                                              | Priority | Status         | Assigned To | Notes                                             |
+| ---------- | --------------------------------------------------------------------------------- | -------- | -------------- | ----------- | ------------------------------------------------- |
+| SEC-001    | Remove selective cache preservation logic from cache.ts                           | High     | ✅ Completed   | Developer 1 | No more preserving cart/preferences on session expiry |
+| SEC-002    | Enhance localStorage/sessionStorage clearing to iterate all keys                  | High     | ✅ Completed   | Developer 1 | Ensures complete removal even with dynamic keys   |
+| SEC-003    | Implement comprehensive cookie clearing with all path/domain combinations         | High     | ✅ Completed   | Developer 1 | Clears cookies with SameSite, Secure, HttpOnly flags |
+| SEC-004    | Add IndexedDB database deletion for tendapos-offline                              | High     | ✅ Completed   | Developer 1 | Deletes entire DB to remove products, orders, sync metadata |
+| SEC-005    | Update auth store clearAuth function to be async and await all cleanup            | High     | ✅ Completed   | Developer 1 | Ensures proper async handling of IndexedDB cleanup |
+| SEC-006    | Update all clearAuth call sites to await properly                                 | High     | ✅ Completed   | Developer 1 | initialize, logout, refreshTokenAction updated    |
+| SEC-007    | Run TypeScript type-check to verify no compilation errors                         | Medium   | ✅ Completed   | Developer 1 | `vue-tsc --noEmit` passes                          |
+| SEC-008    | Fix logout redirect to login page for all user roles                             | High     | ✅ Completed   | Developer 1 | Added `await` to `router.push("/login")` in logout |
 
 ---
 

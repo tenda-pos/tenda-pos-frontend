@@ -11,7 +11,7 @@
 
 2. Preserve completed execution history without re-opening completed work
    - Frontend `tasks.md` currently records completed work through Sprint 21
-   - Keep completed storefront, offline sync, reporting, mobile, settings/receipt, CSV, production asset recovery, commission system, and rename cleanup tasks closed unless a new regression is identified
+   - Keep completed storefront, offline sync, reporting, mobile, settings/receipt, CSV, production asset recovery, commission system, rename cleanup, and activation flow fix tasks closed unless a new regression is identified
    - Use future task additions rather than rewriting completed history
 
 3. Keep planned-but-unfinished work explicit
@@ -29,7 +29,7 @@
    - Serve `index.html`, manifest, and service-worker entry files with no-cache headers while keeping hashed assets immutable
 
 6. Current approved implementation focus
-   - Preserve the completed Sprint 21 commission system, marketer admin UI, and rename cleanup work as the current frontend baseline
+   - Preserve the completed Sprint 21 commission system, marketer admin UI, rename cleanup, and activation flow fix as the current frontend baseline
    - Keep pending S3/image-storage tasks explicit until implementation is approved
 
 - **CSV Dual-Pricing Alignment** (April 8, 2026):

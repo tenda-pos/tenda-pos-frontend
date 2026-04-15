@@ -3,9 +3,9 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Sprint 21 complete — Commission System, Marketer Admin UI & Rename Cleanup (April 14, 2026)
-- **Status**: All 16 frontend Sprint 21 tasks complete. Commission admin UI, register marketer modal, performance dashboard, route rename all implemented.
-- **Version**: Frontend v5.16.0, Backend v5.16.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
+- **Focus**: Sprint 23 complete — Security Enhancement: Complete Browser Data Cleanup on Logout (April 14, 2026)
+- **Status**: All browser storage (localStorage, sessionStorage, cookies, IndexedDB) is now completely cleared on logout/session expiry to prevent data leakage on shared computers.
+- **Version**: Frontend v5.17.0, Backend v5.16.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
 - **Current Sprint**: Sprint 22 - AWS S3 Private Bucket Migration (not started, tasks defined)
 - **Next**: Await approval to begin Sprint 22 S3 migration frontend adaptation
 
@@ -61,6 +61,13 @@
 - **Cosofo Tanzania deployment workflow implemented with GitHub Actions**
 - **Successful deployment to cosofo-server environment via SSH with automated Docker updates**
 - **Fixed CI/CD deployment issues: image tag resolution and automated rollback functionality added**
+- **Security Enhancement: Complete browser data cleanup on logout/session expiry** ✅ COMPLETED (April 14, 2026)
+  - Removed selective cache preservation logic - ALL data is now cleared on logout
+  - Enhanced localStorage/sessionStorage clearing with key iteration
+  - Comprehensive cookie clearing with all path/domain/SameSite combinations
+  - IndexedDB database deletion for offline data (products, orders, sync metadata)
+  - Updated auth store for proper async cleanup handling
+  - Verified with `npm run type-check`
 
 ## Current Focus
 
@@ -110,11 +117,31 @@
 
 - `package.json` is the canonical source of truth for project versions.
 - Backend `package.json` version confirmed as `5.16.0`.
-- Frontend `package.json` version confirmed as `5.16.0`.
-- `tasks.md` is currently the most reliable source for frontend completion state; `context.md` and `plan.md` were reconciled on 2026-04-14 to mark Sprint 21 complete and add Sprint 22 planning.
+- Frontend `package.json` version confirmed as `5.17.0` (bumped with Sprint 23 security enhancement).
+- `tasks.md` is currently the most reliable source for frontend completion state; `context.md` and `plan.md` were reconciled on 2026-04-14 to mark Sprint 23 (security enhancement) complete.
 - AWS S3 private-bucket image migration remains planned work (Sprint 22) and has not been marked complete in this reconciliation.
 
 ## Last Actions
+
+- **Security Enhancement: Complete Browser Data Cleanup on Logout** (April 14, 2026):
+  - Modified `src/utils/cache.ts` to remove selective preservation logic - now clears ALL data
+  - Updated `clearAllCache()` to iterate through all localStorage/sessionStorage keys for complete removal
+  - Added `clearAllCookies()` with comprehensive path/domain/SameSite/Secure/HttpOnly combinations
+  - Added `clearIndexedDB()` async function to delete the entire `tendapos-offline` database
+  - Updated `src/stores/auth.ts` `clearAuth()` function to be async and await all cleanup operations
+  - Updated all call sites (initialize, logout, refreshTokenAction) to properly await `clearAuth()`
+  - Added `LogoutReason.TOKEN_INVALID` to initialization failure path for consistency
+  - Fixed logout redirect bug: added `await` to `router.push("/login")` to ensure navigation completes
+  - Verified `npm run type-check` passes with no errors
+  - This ensures no user data remains on shared/public computers after logout or session expiry
+
+- **Fixed Marketer Activation Flow** (April 14, 2026):
+  - Created `MarketerVerify.vue` page and `/marketer/verify` route for marketer-specific activation
+  - Reverted `ActivateAccount.vue` to simple single-endpoint approach (backend now handles both token types)
+  - Added `/users/activate` to auth interceptor's public endpoints list (request header exclusion + response 401 refresh exclusion)
+  - Added `/marketer/verify-email`, `/marketer/set-password`, `/marketer/resend-verification` to public endpoints list
+  - The auth interceptor no longer adds Authorization headers or triggers 401 logout loop for activation endpoints
+  - Frontend type-check ✅
 
 - **Completed Sprint 21: Commission System, Marketer Admin UI & Rename Cleanup** (April 14, 2026):
   - Created `src/services/marketers.ts` with TypeScript types (CommissionType enum, CommissionConfig, MarketerPerformance, MarketerOrder interfaces) and marketerService class
