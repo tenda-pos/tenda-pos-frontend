@@ -72,15 +72,33 @@
 
       <!-- Commission Settings Card -->
       <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
-        <h2 class="text-lg font-semibold mb-4">Commission Settings</h2>
-        
+        <h2 class="text-lg font-semibold mb-4">Global Commission Settings</h2>
+        <p class="text-sm text-gray-500 mb-4">Default commission applied to all marketers unless overridden individually.</p>
+
         <div class="space-y-4">
           <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Commission Type
+            </label>
+            <select
+              v-model="settings.commissionType"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="PERCENTAGE">Percentage of order total</option>
+              <option value="FIXED">Fixed amount per order</option>
+              <option value="PERCENTAGE_AND_FIXED">Percentage + Fixed amount</option>
+            </select>
+            <p class="mt-1 text-sm text-gray-600">
+              How commission is calculated for each order
+            </p>
+          </div>
+
+          <div v-if="settings.commissionType === 'PERCENTAGE' || settings.commissionType === 'PERCENTAGE_AND_FIXED'">
             <label class="block text-sm font-medium text-gray-700 mb-1">
               Commission Rate (%)
             </label>
             <input
-              v-model.number="settings.commissionRate"
+              v-model.number="settings.commissionPercentage"
               type="number"
               min="0"
               max="100"
@@ -90,6 +108,40 @@
             />
             <p class="mt-1 text-sm text-gray-600">
               Percentage of order total that marketers earn as commission
+            </p>
+          </div>
+
+          <div v-if="settings.commissionType === 'FIXED' || settings.commissionType === 'PERCENTAGE_AND_FIXED'">
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Fixed Amount
+            </label>
+            <input
+              v-model.number="settings.commissionFixedAmount"
+              type="number"
+              min="0"
+              step="0.01"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="0.00"
+            />
+            <p class="mt-1 text-sm text-gray-600">
+              Fixed amount earned per order
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Commission Cap (optional)
+            </label>
+            <input
+              v-model.number="settings.commissionCapAmount"
+              type="number"
+              min="0"
+              step="0.01"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="No cap"
+            />
+            <p class="mt-1 text-sm text-gray-600">
+              Maximum commission per order (leave empty for no cap)
             </p>
           </div>
 
@@ -227,7 +279,10 @@ const settings = ref({
   autoApprove: false,
   requireExperience: false,
   emailNotifications: true,
-  commissionRate: 5.0,
+  commissionType: 'PERCENTAGE' as string,
+  commissionPercentage: 5.0,
+  commissionFixedAmount: 0,
+  commissionCapAmount: null as number | null,
   minOrderForCommission: 0,
   maxCustomersPerMarketer: 0,
   autoAssignNewCustomers: true,
@@ -243,7 +298,10 @@ const defaultSettings = {
   autoApprove: false,
   requireExperience: false,
   emailNotifications: true,
-  commissionRate: 5.0,
+  commissionType: 'PERCENTAGE' as string,
+  commissionPercentage: 5.0,
+  commissionFixedAmount: 0,
+  commissionCapAmount: null as number | null,
   minOrderForCommission: 0,
   maxCustomersPerMarketer: 0,
   autoAssignNewCustomers: true,

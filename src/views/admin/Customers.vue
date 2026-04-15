@@ -4,7 +4,7 @@
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 class="text-2xl font-bold text-gray-900">Customers</h1>
-          <p class="mt-1 text-sm text-gray-500">Register and manage shopper accounts.</p>
+          <p class="mt-1 text-sm text-gray-500">View and manage customer accounts.</p>
         </div>
         <button
           @click="showCreateModal = true"

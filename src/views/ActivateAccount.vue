@@ -113,7 +113,6 @@ const form = ref({
 const token = ref('')
 
 onMounted(() => {
-  // Get token from URL query parameter
   const queryToken = route.query.token as string
   if (!queryToken) {
     error.value = 'Activation token is missing'
@@ -127,13 +126,11 @@ onMounted(() => {
 const activateAccount = async () => {
   formError.value = ''
 
-  // Validate passwords match
   if (form.value.password !== form.value.confirmPassword) {
     formError.value = 'Passwords do not match'
     return
   }
 
-  // Validate password length
   if (form.value.password.length < 8) {
     formError.value = 'Password must be at least 8 characters'
     return

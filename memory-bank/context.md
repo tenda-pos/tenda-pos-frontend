@@ -3,11 +3,11 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Sprint 20 partial — Sidebar navigation updates (April 8, 2026)
-- **Status**: Admin sidebar renamed "Shoppers" → "Marketers" and added "Customers" menu entry.
-- **Version**: Frontend v5.14.0, Backend v5.14.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
-- **Current Sprint**: Sprint 20 - Email & Sidebar Fixes (in progress)
-- **Next**: Sprint 21 planning; AWS S3 migration deferred
+- **Focus**: Sprint 23 complete — Security Enhancement: Complete Browser Data Cleanup on Logout (April 14, 2026)
+- **Status**: All browser storage (localStorage, sessionStorage, cookies, IndexedDB) is now completely cleared on logout/session expiry to prevent data leakage on shared computers.
+- **Version**: Frontend v5.17.0, Backend v5.16.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
+- **Current Sprint**: Sprint 22 - AWS S3 Private Bucket Migration (not started, tasks defined)
+- **Next**: Await approval to begin Sprint 22 S3 migration frontend adaptation
 
 - Phase 1 (Foundation) is complete
 - Phase 2 (Core Features) is complete
@@ -61,6 +61,13 @@
 - **Cosofo Tanzania deployment workflow implemented with GitHub Actions**
 - **Successful deployment to cosofo-server environment via SSH with automated Docker updates**
 - **Fixed CI/CD deployment issues: image tag resolution and automated rollback functionality added**
+- **Security Enhancement: Complete browser data cleanup on logout/session expiry** ✅ COMPLETED (April 14, 2026)
+  - Removed selective cache preservation logic - ALL data is now cleared on logout
+  - Enhanced localStorage/sessionStorage clearing with key iteration
+  - Comprehensive cookie clearing with all path/domain/SameSite combinations
+  - IndexedDB database deletion for offline data (products, orders, sync metadata)
+  - Updated auth store for proper async cleanup handling
+  - Verified with `npm run type-check`
 
 ## Current Focus
 
@@ -76,12 +83,12 @@
   - ✅ Aligned frontend types with expanded VAT metadata and dual stock quantities
   - ✅ Verified frontend wiring with `npm run type-check`
 
-- **AWS S3 Private Bucket Migration** 🔄 IN PLANNING
-  - 📋 Planning complete (see sessions/2026-03-06-s3-storage-migration.md)
-  - 🎯 Goal: Eliminate mixed content warnings and remove dependency on local/public filesystem image delivery
-  - 🔐 Strategy: Private bucket with presigned URLs
-  - 📦 Tasks: TASK-200 to TASK-224 (25 tasks total)
-  - ⏳ Status: Awaiting approval to proceed with implementation
+- **AWS S3 Private Bucket Migration** 🔄 TASKS DEFINED
+   - 📋 Sprint 22 created with 4 frontend tasks (S3-FE-01 to S3-FE-04) and 27 backend tasks
+   - 🎯 Goal: Eliminate mixed content warnings and remove dependency on local/public filesystem image delivery
+   - 🔐 Strategy: Private bucket with presigned URLs (1hr expiry); frontend handles URL refresh
+   - 📦 Frontend tasks: image display with presigned URLs, URL refresh composable, logo handling, upload flow verification
+   - ⏳ Status: Awaiting approval to proceed with implementation
 
 - **Frontend task ledger reconciliation** ✅ COMPLETED
   - ✅ `package.json` version confirmed as `5.4.0`
@@ -109,12 +116,44 @@
 ## Reconciliation Notes
 
 - `package.json` is the canonical source of truth for project versions.
-- Backend `package.json` version confirmed as `5.9.1`.
-- Frontend `package.json` version confirmed as `5.9.1`.
-- `tasks.md` is currently the most reliable source for frontend completion state; `context.md` and `plan.md` were reconciled on 2026-03-10 to remove stale version/status drift.
-- AWS S3 private-bucket image migration remains planned work and has not been marked complete in this reconciliation.
+- Backend `package.json` version confirmed as `5.16.0`.
+- Frontend `package.json` version confirmed as `5.17.0` (bumped with Sprint 23 security enhancement).
+- `tasks.md` is currently the most reliable source for frontend completion state; `context.md` and `plan.md` were reconciled on 2026-04-14 to mark Sprint 23 (security enhancement) complete.
+- AWS S3 private-bucket image migration remains planned work (Sprint 22) and has not been marked complete in this reconciliation.
 
 ## Last Actions
+
+- **Security Enhancement: Complete Browser Data Cleanup on Logout** (April 14, 2026):
+  - Modified `src/utils/cache.ts` to remove selective preservation logic - now clears ALL data
+  - Updated `clearAllCache()` to iterate through all localStorage/sessionStorage keys for complete removal
+  - Added `clearAllCookies()` with comprehensive path/domain/SameSite/Secure/HttpOnly combinations
+  - Added `clearIndexedDB()` async function to delete the entire `tendapos-offline` database
+  - Updated `src/stores/auth.ts` `clearAuth()` function to be async and await all cleanup operations
+  - Updated all call sites (initialize, logout, refreshTokenAction) to properly await `clearAuth()`
+  - Added `LogoutReason.TOKEN_INVALID` to initialization failure path for consistency
+  - Fixed logout redirect bug: added `await` to `router.push("/login")` to ensure navigation completes
+  - Verified `npm run type-check` passes with no errors
+  - This ensures no user data remains on shared/public computers after logout or session expiry
+
+- **Fixed Marketer Activation Flow** (April 14, 2026):
+  - Created `MarketerVerify.vue` page and `/marketer/verify` route for marketer-specific activation
+  - Reverted `ActivateAccount.vue` to simple single-endpoint approach (backend now handles both token types)
+  - Added `/users/activate` to auth interceptor's public endpoints list (request header exclusion + response 401 refresh exclusion)
+  - Added `/marketer/verify-email`, `/marketer/set-password`, `/marketer/resend-verification` to public endpoints list
+  - The auth interceptor no longer adds Authorization headers or triggers 401 logout loop for activation endpoints
+  - Frontend type-check ✅
+
+- **Completed Sprint 21: Commission System, Marketer Admin UI & Rename Cleanup** (April 14, 2026):
+  - Created `src/services/marketers.ts` with TypeScript types (CommissionType enum, CommissionConfig, MarketerPerformance, MarketerOrder interfaces) and marketerService class
+  - Updated MarketerSettings.vue with commission type selector (Percentage / Fixed / Percentage+Fixed), conditional percentage/fixed fields, and cap amount field
+  - Added "Register Marketer" button and modal to MarketerManagement.vue with form (username, email, firstName, lastName, phone) and verification URL display
+  - Added "Commission" button per marketer row with override modal (type selector, values, cap, reset-to-global)
+  - Added "Performance" tab to MarketerManagement.vue with KPI cards (orders, revenue, commission, avg value, customers), commission config card, date range picker, and orders table
+  - Added "Performance" and "Commission" action buttons to active marketers table
+  - Renamed route `/admin/shoppers` → `/admin/marketers` in router
+  - Updated sidebar path in DashboardLayout.vue
+  - Updated all "Shoppers" labels to "Marketers" across admin pages (Shoppers.vue, Dashboard.vue, Customers.vue)
+  - Verified `vue-tsc --noEmit` passes
 
 - **Completed Sprint 20 (partial): CSV Dual-Pricing Field Alignment** (April 8, 2026):
   - Added `unitPrice` and `boxPrice` entries to BulkImport.vue `productFields` dropdown for CSV field mapping

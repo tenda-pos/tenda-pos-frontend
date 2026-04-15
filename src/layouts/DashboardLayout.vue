@@ -379,7 +379,7 @@ const navigationItems = computed(() => {
       { name: 'Expenses', path: '/admin/expenses', icon: 'ti ti-wallet' },
       { name: 'Budgets', path: '/admin/budgets', icon: 'ti ti-chart-pie' },
       { name: 'Recurring', path: '/admin/recurring-expenses', icon: 'ti ti-repeat' },
-      { name: 'Marketers', path: '/admin/shoppers', icon: 'ti ti-users-group' },
+      { name: 'Marketers', path: '/admin/marketers', icon: 'ti ti-users-group' },
       { name: 'Customers', path: '/admin/customers', icon: 'ti ti-users' },
       { name: 'Low Stock', path: '/admin/inventory/low-stock', icon: 'ti ti-alert-triangle' },
       { name: 'Discounts', path: '/admin/discounts', icon: 'ti ti-ticket' },

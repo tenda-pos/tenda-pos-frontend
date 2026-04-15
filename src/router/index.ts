@@ -71,6 +71,15 @@ const router = createRouter({
       },
     },
     {
+      path: "/marketer/verify",
+      name: "marketer-verify",
+      component: () => import("../views/MarketerVerify.vue"),
+      meta: {
+        guest: true,
+        title: "Verify Marketer Account - Tenda POS",
+      },
+    },
+    {
       path: "/register-shopper",
       name: "register-shopper",
       component: () => import("../views/RegisterShopper.vue"),
@@ -281,11 +290,11 @@ const router = createRouter({
           },
         },
         {
-          path: "shoppers",
-          name: "admin-shoppers",
+          path: "marketers",
+          name: "admin-marketers",
           component: () => import("../views/admin/Shoppers.vue"),
           meta: {
-            title: "Shoppers - Tenda POS",
+            title: "Marketers - Tenda POS",
           },
         },
         {
