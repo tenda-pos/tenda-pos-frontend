@@ -3,9 +3,9 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Sprint 23 complete — Security Enhancement: Complete Browser Data Cleanup on Logout (April 14, 2026)
-- **Status**: All browser storage (localStorage, sessionStorage, cookies, IndexedDB) is now completely cleared on logout/session expiry to prevent data leakage on shared computers.
-- **Version**: Frontend v5.17.0, Backend v5.16.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
+- **Focus**: Login stability fixes — IndexedDB sync-metadata, logout redirect, background sync lock, missing Prisma migration (April 16, 2026)
+- **Status**: Four bugs fixed: (1) stale IndexedDB singleton after logout, (2) slow logout redirect, (3) stuck `isSyncing` lock, (4) missing `commissionEarned` DB column causing 500 on orders endpoint
+- **Version**: Frontend v5.19.0, Backend v5.19.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
 - **Current Sprint**: Sprint 22 - AWS S3 Private Bucket Migration (not started, tasks defined)
 - **Next**: Await approval to begin Sprint 22 S3 migration frontend adaptation
 
@@ -116,12 +116,19 @@
 ## Reconciliation Notes
 
 - `package.json` is the canonical source of truth for project versions.
-- Backend `package.json` version confirmed as `5.16.0`.
-- Frontend `package.json` version confirmed as `5.17.0` (bumped with Sprint 23 security enhancement).
-- `tasks.md` is currently the most reliable source for frontend completion state; `context.md` and `plan.md` were reconciled on 2026-04-14 to mark Sprint 23 (security enhancement) complete.
+- Backend `package.json` version confirmed as `5.19.0`.
+- Frontend `package.json` version confirmed as `5.19.0`.
+- `tasks.md` is currently the most reliable source for frontend completion state; `context.md` and `plan.md` were reconciled on 2026-04-16 to mark login stability fixes complete.
 - AWS S3 private-bucket image migration remains planned work (Sprint 22) and has not been marked complete in this reconciliation.
 
 ## Last Actions
+
+- **Fixed Login Stability: IndexedDB, Logout Redirect, Sync Lock, Orders 500** (April 16, 2026):
+  - **IndexedDB sync-metadata fix**: The `db` singleton in `useSyncManager.ts` was stale after `clearIndexedDB()` deleted the database on logout. Added `resetDBConnection()` export. Made `getDB()` defensive — checks all required stores exist after opening; if missing, bumps DB version to force `upgrade` callback and create them. `cache.ts` calls `resetDBConnection()` after `deleteDatabase()`.
+  - **Logout redirect fix**: `logout()` was awaiting `clearAuth()` (heavy IndexedDB cleanup) before `router.push("/login")`, causing the page to freeze on the old screen. Fixed by clearing auth state synchronously, navigating immediately, then running IndexedDB cleanup in the background.
+  - **Background sync lock fix**: `isSyncing.value` (module-level ref) got stuck at `true` when a previous `syncAll()` threw at the guard check (line 292) before entering the try/finally block. Added `{ force: true }` to the `syncAll()` call in `handleAuthResponse` to bypass the stale lock.
+  - **Missing Prisma migration**: Sprint 21 added `commissionEarned` column to `Order` model and `MarketerCommission` model to the Prisma schema but no migration file was created. Created migration `20260416000000_add_commission_system` and applied it. Backend now serves `/api/v1/orders` without 500 error.
+  - Verified `vue-tsc --noEmit` passes for all frontend changes.
 
 - **Security Enhancement: Complete Browser Data Cleanup on Logout** (April 14, 2026):
   - Modified `src/utils/cache.ts` to remove selective preservation logic - now clears ALL data
