@@ -292,7 +292,8 @@ const router = createRouter({
         {
           path: "marketers",
           name: "admin-marketers",
-          component: () => import("../views/admin/Shoppers.vue"),
+          component: () =>
+            import("../views/admin/marketers/MarketerManagement.vue"),
           meta: {
             title: "Marketers - Tenda POS",
           },
@@ -489,12 +490,12 @@ const router = createRouter({
         },
       ],
     },
-    // Marketer routes (approved shoppers with marketerStatus = APPROVED)
+    // Marketer routes
     {
       path: "/marketer",
       meta: {
         requiresAuth: true,
-        roles: ["SHOPPER"], // Only approved marketers (SHOPPER role with APPROVED status) will have access
+        roles: ["MARKETER"],
       },
       children: [
         {

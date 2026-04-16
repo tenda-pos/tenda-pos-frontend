@@ -3,10 +3,7 @@ import { useAuthStore } from "@/stores/auth";
 const isApprovedMarketer = (
   user: { role?: string; marketerStatus?: string } | null | undefined,
 ): boolean => {
-  return (
-    user?.role === "SHOPPER" &&
-    (user?.marketerStatus ?? "").toUpperCase() === "APPROVED"
-  );
+  return user?.role === "MARKETER";
 };
 
 const getHomeRouteForUser = (
@@ -23,6 +20,8 @@ const getHomeRouteForUser = (
       return "/cashier/dashboard";
     case "SHOPPER":
       return "/shopper/dashboard";
+    case "MARKETER":
+      return "/marketer/dashboard";
     default:
       return "/dashboard";
   }

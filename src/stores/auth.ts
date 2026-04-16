@@ -36,16 +36,9 @@ export const useAuthStore = defineStore("auth", () => {
   const isAdmin = computed(() => user.value?.role === "ADMIN");
   const isCashier = computed(() => user.value?.role === "CASHIER");
   const isShopper = computed(() => user.value?.role === "SHOPPER");
-  const isMarketer = computed(
-    () =>
-      user.value?.role === "SHOPPER" &&
-      isApprovedMarketerStatus(user.value?.marketerStatus),
-  );
+  const isMarketer = computed(() => user.value?.role === "MARKETER");
   const dashboardPath = computed(() => {
-    if (
-      user.value?.role === "SHOPPER" &&
-      isApprovedMarketerStatus(user.value?.marketerStatus)
-    ) {
+    if (user.value?.role === "MARKETER") {
       return "/marketer/dashboard";
     }
     return getDashboardPathForRole(user.value?.role);
@@ -313,7 +306,10 @@ export const useAuthStore = defineStore("auth", () => {
     role: AuthUser["role"],
     marketerStatus?: AuthUser["marketerStatus"],
   ): string => {
-    if (role === "SHOPPER" && isApprovedMarketerStatus(marketerStatus)) {
+    if (
+      (role === "SHOPPER" && isApprovedMarketerStatus(marketerStatus)) ||
+      role === "MARKETER"
+    ) {
       return "/marketer/dashboard";
     }
     switch (role) {
@@ -323,6 +319,8 @@ export const useAuthStore = defineStore("auth", () => {
         return "/cashier/dashboard";
       case "SHOPPER":
         return "/shopper/dashboard";
+      case "MARKETER":
+        return "/marketer/dashboard";
       default:
         return "/dashboard";
     }
