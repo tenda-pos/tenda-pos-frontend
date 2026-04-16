@@ -68,7 +68,25 @@ export interface MarketerOrdersResponse {
   total: number;
 }
 
+export interface MarketerSettings {
+  approvalMode: "AUTOMATIC" | "MANUAL";
+  commissionType?: "PERCENTAGE" | "FIXED" | "PERCENTAGE_AND_FIXED";
+  commissionPercentage?: number;
+  commissionFixedAmount?: number;
+  commissionCapAmount?: number;
+}
+
 class MarketerService {
+  async getSettings(): Promise<MarketerSettings> {
+    const response = await apiService.get("/marketer/settings");
+    return response as MarketerSettings;
+  }
+
+  async updateSettings(settings: MarketerSettings): Promise<MarketerSettings> {
+    const response = await apiService.put("/marketer/settings", settings);
+    return response as MarketerSettings;
+  }
+
   async getCommissionConfig(marketerId: string): Promise<CommissionConfig> {
     if (!marketerId) {
       throw new Error("marketerId is required to fetch commission config");
@@ -181,8 +199,10 @@ class MarketerService {
       email: string;
       firstName?: string;
       lastName?: string;
+      phone?: string;
       marketerStatus: string;
       customerCount: number;
+      totalOrders: number;
     }>
   > {
     const response = await apiService.get("/marketer/list");
@@ -192,8 +212,10 @@ class MarketerService {
       email: string;
       firstName?: string;
       lastName?: string;
+      phone?: string;
       marketerStatus: string;
       customerCount: number;
+      totalOrders: number;
     }>;
   }
 

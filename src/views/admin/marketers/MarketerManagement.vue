@@ -67,14 +67,80 @@
       </div>
 
       <!-- Header actions -->
-      <div class="flex justify-end mb-4">
-        <button
-          @click="showRegisterModal = true"
-          class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium flex items-center gap-2"
-        >
-          <i class="ti ti-user-plus"></i>
-          Register Marketer
-        </button>
+      <div
+        class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between"
+      >
+        <div class="rounded-lg border border-gray-200 bg-white p-4">
+          <div
+            class="text-xs font-medium uppercase tracking-wide text-gray-500"
+          >
+            Global Commission Settings
+          </div>
+          <div
+            v-if="globalSettingsCardLoading"
+            class="mt-2 text-sm text-gray-500"
+          >
+            Loading settings...
+          </div>
+          <div
+            v-else-if="globalSettingsCardError"
+            class="mt-2 text-sm text-red-600"
+          >
+            {{ globalSettingsCardError }}
+          </div>
+          <div
+            v-else-if="currentGlobalSettings"
+            class="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 text-sm text-gray-700 md:grid-cols-2"
+          >
+            <div>
+              <span class="text-gray-500">Approval:</span>
+              {{ currentGlobalSettings.approvalMode }}
+            </div>
+            <div>
+              <span class="text-gray-500">Type:</span>
+              {{
+                commissionTypeLabel(
+                  currentGlobalSettings.commissionType || "PERCENTAGE",
+                )
+              }}
+            </div>
+            <div>
+              <span class="text-gray-500">Percentage:</span>
+              {{ currentGlobalSettings.commissionPercentage ?? 0 }}%
+            </div>
+            <div>
+              <span class="text-gray-500">Fixed:</span>
+              {{
+                formatCurrency(currentGlobalSettings.commissionFixedAmount ?? 0)
+              }}
+            </div>
+            <div>
+              <span class="text-gray-500">Cap:</span>
+              {{
+                currentGlobalSettings.commissionCapAmount != null
+                  ? formatCurrency(currentGlobalSettings.commissionCapAmount)
+                  : "No cap"
+              }}
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3">
+          <button
+            @click="openGlobalCommissionModal"
+            class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium flex items-center gap-2"
+          >
+            <i class="ti ti-settings"></i>
+            Global Commission
+          </button>
+          <button
+            @click="showRegisterModal = true"
+            class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium flex items-center gap-2"
+          >
+            <i class="ti ti-user-plus"></i>
+            Register Marketer
+          </button>
+        </div>
       </div>
 
       <!-- Applications Tab -->
@@ -235,7 +301,7 @@
                   {{ marketer.customerCount || 0 }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                  —
+                  {{ marketer.totalOrders || 0 }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm">
                   <div class="flex items-center gap-3">
@@ -703,6 +769,193 @@
         </div>
       </div>
 
+      <!-- Global Commission Settings Modal -->
+      <TransitionRoot appear :show="showGlobalCommissionModal" as="template">
+        <Dialog
+          as="div"
+          @close="showGlobalCommissionModal = false"
+          class="relative z-50"
+        >
+          <TransitionChild
+            as="template"
+            enter="duration-300 ease-out"
+            enter-from="opacity-0"
+            enter-to="opacity-100"
+            leave="duration-200 ease-in"
+            leave-from="opacity-100"
+            leave-to="opacity-0"
+          >
+            <div class="fixed inset-0 bg-black bg-opacity-25" />
+          </TransitionChild>
+          <div class="fixed inset-0 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+              <TransitionChild
+                as="template"
+                enter="duration-300 ease-out"
+                enter-from="opacity-0 scale-95"
+                enter-to="opacity-100 scale-100"
+                leave="duration-200 ease-in"
+                leave-from="opacity-100 scale-100"
+                leave-to="opacity-0 scale-95"
+              >
+                <DialogPanel
+                  class="w-full max-w-lg transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all"
+                >
+                  <DialogTitle
+                    as="h3"
+                    class="text-lg font-medium leading-6 text-gray-900 mb-4"
+                  >
+                    Global Marketer Settings
+                  </DialogTitle>
+
+                  <div v-if="globalSettingsLoading" class="text-center py-8">
+                    <div
+                      class="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600"
+                    ></div>
+                  </div>
+
+                  <form
+                    v-else
+                    @submit.prevent="saveGlobalCommissionSettings"
+                    class="space-y-4"
+                  >
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Approval Mode</label
+                      >
+                      <select
+                        v-model="globalCommissionForm.approvalMode"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                      >
+                        <option value="MANUAL">Manual Approval</option>
+                        <option value="AUTOMATIC">Automatic Approval</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Commission Type</label
+                      >
+                      <select
+                        v-model="globalCommissionForm.commissionType"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                      >
+                        <option value="PERCENTAGE">Percentage</option>
+                        <option value="FIXED">Fixed Amount</option>
+                        <option value="PERCENTAGE_AND_FIXED">
+                          Percentage + Fixed
+                        </option>
+                      </select>
+                    </div>
+
+                    <div
+                      v-if="
+                        globalCommissionForm.commissionType === 'PERCENTAGE' ||
+                        globalCommissionForm.commissionType ===
+                          'PERCENTAGE_AND_FIXED'
+                      "
+                    >
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Default Percentage (%)</label
+                      >
+                      <input
+                        v-model.number="
+                          globalCommissionForm.commissionPercentage
+                        "
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                      />
+                    </div>
+
+                    <div
+                      v-if="
+                        globalCommissionForm.commissionType === 'FIXED' ||
+                        globalCommissionForm.commissionType ===
+                          'PERCENTAGE_AND_FIXED'
+                      "
+                    >
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Default Fixed Amount</label
+                      >
+                      <input
+                        v-model.number="
+                          globalCommissionForm.commissionFixedAmount
+                        "
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Default Cap Amount (optional)</label
+                      >
+                      <input
+                        v-model.number="
+                          globalCommissionForm.commissionCapAmount
+                        "
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="No cap"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                      />
+                    </div>
+
+                    <div
+                      v-if="globalSettingsError"
+                      class="p-3 bg-red-50 border border-red-200 rounded-lg"
+                    >
+                      <p class="text-sm text-red-600">
+                        {{ globalSettingsError }}
+                      </p>
+                    </div>
+
+                    <div
+                      v-if="globalSettingsSuccess"
+                      class="p-3 bg-green-50 border border-green-200 rounded-lg"
+                    >
+                      <p class="text-sm text-green-700">
+                        {{ globalSettingsSuccess }}
+                      </p>
+                    </div>
+
+                    <div class="flex gap-3">
+                      <button
+                        type="button"
+                        @click="showGlobalCommissionModal = false"
+                        class="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        :disabled="globalSettingsSaving"
+                        class="flex-1 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50"
+                      >
+                        {{
+                          globalSettingsSaving ? "Saving..." : "Save Settings"
+                        }}
+                      </button>
+                    </div>
+                  </form>
+                </DialogPanel>
+              </TransitionChild>
+            </div>
+          </div>
+        </Dialog>
+      </TransitionRoot>
+
       <!-- Register Marketer Modal -->
       <TransitionRoot appear :show="showRegisterModal" as="template">
         <Dialog
@@ -1001,6 +1254,7 @@ import apiService from "@/services/apiService";
 import {
   marketerService,
   type CommissionConfig,
+  type MarketerSettings,
   type MarketerPerformance,
   type MarketerOrder,
 } from "@/services/marketers";
@@ -1162,6 +1416,95 @@ const removeAssignment = async (assignmentId: string) => {
     console.error("Error removing assignment:", error);
   } finally {
     processing.value = false;
+  }
+};
+
+// ─── Global Commission Settings ───
+const showGlobalCommissionModal = ref(false);
+const globalSettingsLoading = ref(false);
+const globalSettingsSaving = ref(false);
+const globalSettingsError = ref("");
+const globalSettingsSuccess = ref("");
+const globalSettingsCardLoading = ref(false);
+const globalSettingsCardError = ref("");
+const currentGlobalSettings = ref<MarketerSettings | null>(null);
+const globalCommissionForm = ref<MarketerSettings>({
+  approvalMode: "MANUAL",
+  commissionType: "PERCENTAGE",
+  commissionPercentage: 5,
+  commissionFixedAmount: 0,
+  commissionCapAmount: undefined,
+});
+
+const fetchGlobalSettingsSummary = async () => {
+  globalSettingsCardLoading.value = true;
+  globalSettingsCardError.value = "";
+
+  try {
+    const settings = await marketerService.getSettings();
+    currentGlobalSettings.value = settings;
+  } catch (error: any) {
+    globalSettingsCardError.value =
+      error.response?.data?.message || "Failed to load global settings";
+  } finally {
+    globalSettingsCardLoading.value = false;
+  }
+};
+
+const openGlobalCommissionModal = async () => {
+  showGlobalCommissionModal.value = true;
+  globalSettingsLoading.value = true;
+  globalSettingsError.value = "";
+  globalSettingsSuccess.value = "";
+
+  try {
+    const settings = await marketerService.getSettings();
+    globalCommissionForm.value = {
+      approvalMode: settings.approvalMode,
+      commissionType: settings.commissionType ?? "PERCENTAGE",
+      commissionPercentage: settings.commissionPercentage ?? 5,
+      commissionFixedAmount: settings.commissionFixedAmount ?? 0,
+      commissionCapAmount: settings.commissionCapAmount ?? undefined,
+    };
+  } catch (error: any) {
+    globalSettingsError.value =
+      error.response?.data?.message || "Failed to load global settings";
+  } finally {
+    globalSettingsLoading.value = false;
+  }
+};
+
+const saveGlobalCommissionSettings = async () => {
+  globalSettingsSaving.value = true;
+  globalSettingsError.value = "";
+  globalSettingsSuccess.value = "";
+
+  try {
+    const payload: MarketerSettings = {
+      approvalMode: globalCommissionForm.value.approvalMode,
+      commissionType: globalCommissionForm.value.commissionType,
+      commissionPercentage:
+        globalCommissionForm.value.commissionType === "FIXED"
+          ? 0
+          : (globalCommissionForm.value.commissionPercentage ?? 0),
+      commissionFixedAmount:
+        globalCommissionForm.value.commissionType === "PERCENTAGE"
+          ? 0
+          : (globalCommissionForm.value.commissionFixedAmount ?? 0),
+      commissionCapAmount:
+        globalCommissionForm.value.commissionCapAmount != null
+          ? globalCommissionForm.value.commissionCapAmount
+          : undefined,
+    };
+
+    const updatedSettings = await marketerService.updateSettings(payload);
+    currentGlobalSettings.value = updatedSettings;
+    globalSettingsSuccess.value = "Global commission settings updated.";
+  } catch (error: any) {
+    globalSettingsError.value =
+      error.response?.data?.message || "Failed to save global settings";
+  } finally {
+    globalSettingsSaving.value = false;
   }
 };
 
@@ -1338,8 +1681,11 @@ const fetchPerformance = async () => {
 };
 
 onMounted(async () => {
-  await fetchApplications();
-  await fetchActiveMarketers();
-  await fetchCustomers();
+  await Promise.all([
+    fetchApplications(),
+    fetchActiveMarketers(),
+    fetchCustomers(),
+    fetchGlobalSettingsSummary(),
+  ]);
 });
 </script>
