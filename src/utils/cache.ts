@@ -1,4 +1,5 @@
 import { LogoutReason } from '@/types/logout.types'
+import { resetDBConnection } from '@/composables/useSyncManager'
 
 /**
  * Cache clearing utility for managing localStorage, sessionStorage, IndexedDB, and cookies.
@@ -87,6 +88,9 @@ export async function clearIndexedDB(): Promise<void> {
         resolve(); // Resolve anyway to not block logout
       };
     });
+
+    // Reset the cached DB connection in useSyncManager so getDB() creates a fresh one
+    resetDBConnection();
 
     // Also attempt to get and clear all object stores if DB exists
     try {

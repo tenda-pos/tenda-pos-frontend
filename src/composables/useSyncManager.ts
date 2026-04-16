@@ -25,54 +25,70 @@ const syncProgress = ref(0);
 
 let db: IDBPDatabase | null = null;
 
+export function resetDBConnection(): void {
+  if (db) {
+    db.close();
+    db = null;
+  }
+}
+
+const REQUIRED_STORES = ["products", "categories", "settings", "orders-queue", "sync-metadata"];
+
+function createObjectStores(database: IDBPDatabase): void {
+  if (!database.objectStoreNames.contains("products")) {
+    const productsStore = database.createObjectStore("products", { keyPath: "id" });
+    productsStore.createIndex("updatedAt", "updatedAt");
+    productsStore.createIndex("syncedAt", "syncedAt");
+  }
+
+  if (!database.objectStoreNames.contains("categories")) {
+    const categoriesStore = database.createObjectStore("categories", { keyPath: "id" });
+    categoriesStore.createIndex("updatedAt", "updatedAt");
+    categoriesStore.createIndex("syncedAt", "syncedAt");
+  }
+
+  if (!database.objectStoreNames.contains("settings")) {
+    const settingsStore = database.createObjectStore("settings", { keyPath: "key" });
+    settingsStore.createIndex("updatedAt", "updatedAt");
+    settingsStore.createIndex("syncedAt", "syncedAt");
+  }
+
+  if (!database.objectStoreNames.contains("orders-queue")) {
+    const ordersStore = database.createObjectStore("orders-queue", {
+      keyPath: "id",
+      autoIncrement: true,
+    });
+    ordersStore.createIndex("createdAt", "createdAt");
+    ordersStore.createIndex("syncAttempts", "syncAttempts");
+  }
+
+  if (!database.objectStoreNames.contains("sync-metadata")) {
+    database.createObjectStore("sync-metadata", { keyPath: "key" });
+  }
+}
+
+function hasAllStores(database: IDBPDatabase): boolean {
+  return REQUIRED_STORES.every((name) => database.objectStoreNames.contains(name));
+}
+
 async function getDB(): Promise<IDBPDatabase> {
   if (db) return db;
 
   db = await openDB(DB_NAME, DB_VERSION, {
     upgrade(database: IDBPDatabase) {
-      // Products store
-      if (!database.objectStoreNames.contains("products")) {
-        const productsStore = database.createObjectStore("products", {
-          keyPath: "id",
-        });
-        productsStore.createIndex("updatedAt", "updatedAt");
-        productsStore.createIndex("syncedAt", "syncedAt");
-      }
-
-      // Categories store
-      if (!database.objectStoreNames.contains("categories")) {
-        const categoriesStore = database.createObjectStore("categories", {
-          keyPath: "id",
-        });
-        categoriesStore.createIndex("updatedAt", "updatedAt");
-        categoriesStore.createIndex("syncedAt", "syncedAt");
-      }
-
-      // Settings store
-      if (!database.objectStoreNames.contains("settings")) {
-        const settingsStore = database.createObjectStore("settings", {
-          keyPath: "key",
-        });
-        settingsStore.createIndex("updatedAt", "updatedAt");
-        settingsStore.createIndex("syncedAt", "syncedAt");
-      }
-
-      // Orders queue store
-      if (!database.objectStoreNames.contains("orders-queue")) {
-        const ordersStore = database.createObjectStore("orders-queue", {
-          keyPath: "id",
-          autoIncrement: true,
-        });
-        ordersStore.createIndex("createdAt", "createdAt");
-        ordersStore.createIndex("syncAttempts", "syncAttempts");
-      }
-
-      // Sync metadata store
-      if (!database.objectStoreNames.contains("sync-metadata")) {
-        database.createObjectStore("sync-metadata", { keyPath: "key" });
-      }
+      createObjectStores(database);
     },
   });
+
+  if (!hasAllStores(db)) {
+    // Stale database at the same version — force an upgrade by bumping the version
+    db.close();
+    db = await openDB(DB_NAME, DB_VERSION + 1, {
+      upgrade(database: IDBPDatabase) {
+        createObjectStores(database);
+      },
+    });
+  }
 
   return db;
 }
@@ -411,5 +427,6 @@ export function useSyncManager() {
     startPeriodicSync,
     stopPeriodicSync,
     getDB,
+    resetDBConnection,
   };
 }

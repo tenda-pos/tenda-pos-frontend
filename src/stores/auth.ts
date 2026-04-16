@@ -151,8 +151,24 @@ export const useAuthStore = defineStore('auth', () => {
       // Log logout error but don't prevent user from being logged out locally
       console.warn("Logout API call failed:", err);
     } finally {
-      await clearAuth(reason);
+      // Clear auth state synchronously so the UI updates immediately
+      lastLogoutReason.value = reason;
+      user.value = null;
+      accessToken.value = null;
+      refreshToken.value = null;
+      mfaTempToken.value = null;
+      error.value = null;
+      tokenStorage.clearTokens();
+      clearCache(reason);
+      clearAllCookies();
+
+      // Navigate to login immediately — don't block on IndexedDB cleanup
       await router.push("/login");
+
+      // Do heavy IndexedDB cleanup in the background after navigation
+      clearAuth(reason).catch((err) => {
+        console.warn("Background cleanup failed:", err);
+      });
     }
   };
 
@@ -228,8 +244,8 @@ export const useAuthStore = defineStore('auth', () => {
 
     tokenStorage.setTokens(response.accessToken, response.refreshToken);
 
-    // Trigger offline data sync in background
-    syncAll().catch((err) => {
+    // Trigger offline data sync in background (force to bypass stale lock)
+    syncAll({ force: true }).catch((err) => {
       console.warn("Background sync failed:", err);
     });
 
