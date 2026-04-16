@@ -70,6 +70,9 @@ export interface MarketerOrdersResponse {
 
 class MarketerService {
   async getCommissionConfig(marketerId: string): Promise<CommissionConfig> {
+    if (!marketerId) {
+      throw new Error("marketerId is required to fetch commission config");
+    }
     const response = await apiService.get(`/marketer/${marketerId}/commission`);
     return response as CommissionConfig;
   }
@@ -110,14 +113,17 @@ class MarketerService {
   }
 
   async getPerformance(
-    marketerId: string,
+    marketerId?: string,
     params?: { startDate?: string; endDate?: string },
   ): Promise<MarketerPerformance> {
     const query = new URLSearchParams();
     if (params?.startDate) query.set("startDate", params.startDate);
     if (params?.endDate) query.set("endDate", params.endDate);
     const qs = query.toString();
-    const url = `/marketer/${marketerId}/performance${qs ? `?${qs}` : ""}`;
+    const basePath = marketerId
+      ? `/marketer/${marketerId}/performance`
+      : "/marketer/performance";
+    const url = `${basePath}${qs ? `?${qs}` : ""}`;
     const response = await apiService.get(url);
     return response as MarketerPerformance;
   }
@@ -132,6 +138,9 @@ class MarketerService {
       limit?: number;
     },
   ): Promise<MarketerOrdersResponse> {
+    if (!marketerId) {
+      throw new Error("marketerId is required to fetch marketer orders");
+    }
     const query = new URLSearchParams();
     if (params?.startDate) query.set("startDate", params.startDate);
     if (params?.endDate) query.set("endDate", params.endDate);

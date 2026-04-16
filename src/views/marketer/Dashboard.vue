@@ -339,8 +339,8 @@ const fetchPerformance = async () => {
     performance.value = {
       totalOrders: response.totalOrders || 0,
       totalRevenue: response.totalRevenue || 0,
-      totalCustomers: response.totalCustomers || 0,
-      commissionEarned: response.commissionEarned || 0,
+      totalCustomers: response.assignedCustomers || 0,
+      commissionEarned: response.totalCommissionEarned || 0,
     };
   } catch (error) {
     console.error("Failed to fetch marketer performance:", error);

@@ -1285,13 +1285,17 @@ const commissionTypeLabel = (type: string) => {
 };
 
 const viewPerformance = async (marketer: any) => {
+  if (!marketer?.id) {
+    console.warn("Cannot load performance: marketer id is missing", marketer);
+    return;
+  }
   selectedMarketer.value = marketer;
   activeTab.value = "performance";
   await fetchPerformance();
 };
 
 const fetchPerformance = async () => {
-  if (!selectedMarketer.value) return;
+  if (!selectedMarketer.value?.id) return;
   perfLoading.value = true;
   try {
     const params: { startDate?: string; endDate?: string } = {};
