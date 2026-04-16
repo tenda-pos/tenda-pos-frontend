@@ -32,7 +32,11 @@ function bumpVersion(version, bumpType) {
     return { major: version.major, minor: version.minor + 1, patch: 0 };
   }
 
-  return { major: version.major, minor: version.minor, patch: version.patch + 1 };
+  return {
+    major: version.major,
+    minor: version.minor,
+    patch: version.patch + 1,
+  };
 }
 
 function runGit(command) {
@@ -56,7 +60,10 @@ function getCommitSubjects(lastTag) {
 
   try {
     const output = runGit(`git log ${range} --pretty=format:%s`);
-    return output.split("\n").map((line) => line.trim()).filter(Boolean);
+    return output
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
   } catch {
     return [];
   }
@@ -84,8 +91,7 @@ function determineBumpType(commits) {
   if (
     commits.some(
       (commit) =>
-        commit.includes("BREAKING CHANGE") ||
-        /^[a-z]+(\(.+\))?!:/.test(commit),
+        commit.includes("BREAKING CHANGE") || /^[a-z]+(\(.+\))?!:/.test(commit),
     )
   ) {
     return "major";
@@ -100,7 +106,8 @@ function determineBumpType(commits) {
 
 const lastTag = getLastTag();
 const commits = getCommitSubjects(lastTag);
-const bumpType = determineBumpType(commits);
+const lastCommit = commits.length > 0 ? commits[0] : null;
+const bumpType = determineBumpType(lastCommit ? [lastCommit] : []);
 const nextVersion = bumpVersion(parseVersion(currentVersion), bumpType);
 
 console.log(`Project: ${packageJson.name}`);
