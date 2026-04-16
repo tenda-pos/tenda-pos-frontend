@@ -246,18 +246,21 @@
                       Details
                     </router-link>
                     <button
+                      type="button"
                       @click="viewPerformance(marketer)"
                       class="text-blue-600 hover:text-blue-900"
                     >
                       Performance
                     </button>
                     <button
+                      type="button"
                       @click="openCommissionModal(marketer)"
                       class="text-primary-600 hover:text-primary-900"
                     >
                       Commission
                     </button>
                     <button
+                      type="button"
                       @click="deactivateMarketer(marketer.id)"
                       class="text-red-600 hover:text-red-900"
                     >
@@ -986,7 +989,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted, computed, nextTick } from "vue";
 import {
   TransitionRoot,
   TransitionChild,
@@ -1002,6 +1005,9 @@ import {
   type MarketerOrder,
 } from "@/services/marketers";
 import DashboardLayout from "@/layouts/DashboardLayout.vue";
+import { useCurrency } from "@/composables/useCurrency";
+
+const { formatCurrency } = useCurrency();
 
 const activeTab = ref<
   "applications" | "active" | "assignments" | "performance"
@@ -1298,8 +1304,11 @@ const viewPerformance = async (marketer: any) => {
     console.warn("Cannot load performance: marketer id is missing", marketer);
     return;
   }
+
   selectedMarketer.value = marketer;
   activeTab.value = "performance";
+
+  await nextTick();
   await fetchPerformance();
 };
 
