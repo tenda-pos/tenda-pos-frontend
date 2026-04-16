@@ -1,4 +1,32 @@
-import { useAuthStore } from '@/stores/auth'
+import { useAuthStore } from "@/stores/auth";
+
+const isApprovedMarketer = (
+  user: { role?: string; marketerStatus?: string } | null | undefined,
+): boolean => {
+  return (
+    user?.role === "SHOPPER" &&
+    (user?.marketerStatus ?? "").toUpperCase() === "APPROVED"
+  );
+};
+
+const getHomeRouteForUser = (
+  user: { role?: string; marketerStatus?: string } | null | undefined,
+): string => {
+  if (isApprovedMarketer(user)) {
+    return "/marketer/dashboard";
+  }
+
+  switch (user?.role) {
+    case "ADMIN":
+      return "/admin/dashboard";
+    case "CASHIER":
+      return "/cashier/dashboard";
+    case "SHOPPER":
+      return "/shopper/dashboard";
+    default:
+      return "/dashboard";
+  }
+};
 
 export const authGuard = async (to, from, next) => {
   const authStore = useAuthStore();
@@ -33,44 +61,33 @@ export const authGuard = async (to, from, next) => {
     return;
   }
 
+  if (
+    authStore.isAuthenticated &&
+    isApprovedMarketer(authStore.user) &&
+    to.path.startsWith("/shopper")
+  ) {
+    if (to.path === "/shopper/orders") {
+      next("/marketer/orders");
+      return;
+    }
+
+    next("/marketer/dashboard");
+    return;
+  }
+
   // Check if route requires specific roles
   if (to.meta.roles && authStore.isAuthenticated) {
     const userRole = authStore.user?.role;
     if (!to.meta.roles.includes(userRole)) {
-      // User doesn't have required role, redirect to their dashboard
-      switch (userRole) {
-        case "ADMIN":
-          next("/admin/dashboard");
-          break;
-        case "CASHIER":
-          next("/cashier/dashboard");
-          break;
-        case "SHOPPER":
-          next("/shopper/dashboard");
-          break;
-        default:
-          next("/dashboard");
-      }
+      // User doesn't have required role, redirect to the correct home route.
+      next(getHomeRouteForUser(authStore.user));
       return;
     }
   }
 
   // Redirect authenticated users away from auth pages
   if (to.meta.guest && authStore.isAuthenticated) {
-    const userRole = authStore.user?.role;
-    switch (userRole) {
-      case "ADMIN":
-        next("/admin/dashboard");
-        break;
-      case "CASHIER":
-        next("/cashier/dashboard");
-        break;
-      case "SHOPPER":
-        next("/shopper/dashboard");
-        break;
-      default:
-        next("/dashboard");
-    }
+    next(getHomeRouteForUser(authStore.user));
     return;
   }
 
@@ -94,34 +111,34 @@ export const authGuard = async (to, from, next) => {
 };
 
 export const adminGuard = (to, from, next) => {
-  const authStore = useAuthStore()
+  const authStore = useAuthStore();
 
   if (!authStore.isAuthenticated || !authStore.isAdmin) {
-    next('/login')
-    return
+    next("/login");
+    return;
   }
 
-  next()
-}
+  next();
+};
 
 export const cashierGuard = (to, from, next) => {
-  const authStore = useAuthStore()
+  const authStore = useAuthStore();
 
   if (!authStore.isAuthenticated || !authStore.isCashier) {
-    next('/login')
-    return
+    next("/login");
+    return;
   }
 
-  next()
-}
+  next();
+};
 
 export const shopperGuard = (to, from, next) => {
-  const authStore = useAuthStore()
+  const authStore = useAuthStore();
 
   if (!authStore.isAuthenticated || !authStore.isShopper) {
-    next('/login')
-    return
+    next("/login");
+    return;
   }
 
-  next()
-}
+  next();
+};

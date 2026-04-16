@@ -504,7 +504,7 @@ const router = createRouter({
         {
           path: "dashboard",
           name: "marketer-dashboard",
-          component: () => import("../views/cashier/POS.vue"),
+          component: () => import("../views/marketer/Dashboard.vue"),
           meta: {
             title: "Marketer Dashboard - Tenda POS",
           },
