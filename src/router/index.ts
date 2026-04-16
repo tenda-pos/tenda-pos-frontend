@@ -299,6 +299,15 @@ const router = createRouter({
           },
         },
         {
+          path: "marketers/:id",
+          name: "admin-marketer-detail",
+          component: () =>
+            import("../views/admin/marketers/MarketerDetail.vue"),
+          meta: {
+            title: "Marketer Details - Tenda POS",
+          },
+        },
+        {
           path: "customers",
           name: "admin-customers",
           component: () => import("../views/admin/Customers.vue"),

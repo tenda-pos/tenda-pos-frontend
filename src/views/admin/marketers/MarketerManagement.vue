@@ -220,9 +220,12 @@
             <tbody class="bg-white divide-y divide-gray-200">
               <tr v-for="marketer in activeMarketers" :key="marketer.id">
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="text-sm font-medium text-gray-900">
+                  <router-link
+                    :to="`/admin/marketers/${marketer.id}`"
+                    class="text-sm font-medium text-primary-700 hover:text-primary-900 hover:underline"
+                  >
                     {{ marketer.firstName }} {{ marketer.lastName }}
-                  </div>
+                  </router-link>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
                   <div class="text-sm text-gray-600">{{ marketer.email }}</div>
@@ -236,6 +239,12 @@
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm">
                   <div class="flex items-center gap-3">
+                    <router-link
+                      :to="`/admin/marketers/${marketer.id}`"
+                      class="text-indigo-600 hover:text-indigo-900"
+                    >
+                      Details
+                    </router-link>
                     <button
                       @click="viewPerformance(marketer)"
                       class="text-blue-600 hover:text-blue-900"

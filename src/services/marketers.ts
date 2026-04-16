@@ -197,6 +197,54 @@ class MarketerService {
     }>;
   }
 
+  async getMarketerById(marketerId: string): Promise<{
+    id: string;
+    username: string;
+    email: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    phone?: string | null;
+    isActive: boolean;
+    emailVerified: boolean;
+    createdAt: string;
+    marketerStatus: string;
+    customerCount: number;
+    latestApplication: {
+      id: string;
+      status: string;
+      appliedAt: string;
+      reviewedAt?: string | null;
+      reviewedBy?: string | null;
+      notes?: string | null;
+    } | null;
+  }> {
+    if (!marketerId) {
+      throw new Error("marketerId is required");
+    }
+    const response = await apiService.get(`/marketer/marketers/${marketerId}`);
+    return response as {
+      id: string;
+      username: string;
+      email: string;
+      firstName?: string | null;
+      lastName?: string | null;
+      phone?: string | null;
+      isActive: boolean;
+      emailVerified: boolean;
+      createdAt: string;
+      marketerStatus: string;
+      customerCount: number;
+      latestApplication: {
+        id: string;
+        status: string;
+        appliedAt: string;
+        reviewedAt?: string | null;
+        reviewedBy?: string | null;
+        notes?: string | null;
+      } | null;
+    };
+  }
+
   async getApplications(status?: string): Promise<any[]> {
     const qs = status ? `?status=${status}` : "";
     const response = await apiService.get(`/marketer/applications${qs}`);
