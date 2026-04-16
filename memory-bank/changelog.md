@@ -1,24 +1,55 @@
 # Tenda POS Changelog
 
+## [5.24.1] - 2026-04-16
+
+### Added - Admin Global Commission Settings UX
+
+- Added marketer service global settings APIs:
+  - `getSettings()` -> `GET /marketer/settings`
+  - `updateSettings()` -> `PUT /marketer/settings`
+- Added `Global Commission` control in marketer management header
+- Added global settings modal with:
+  - approval mode
+  - commission type
+  - percentage value
+  - fixed amount value
+  - optional cap amount
+- Added success/error/loading feedback states in settings modal
+- Added always-visible global settings summary card for quick review without opening modal
+
+### Changed - Marketer Management Stability
+
+- Stabilized marketer performance/admin detail interactions
+- Aligned frontend marketer management flows with backend endpoints
+- Added total-order visibility in active marketers listing
+
+### Verified
+
+- Frontend diagnostics (`get_errors`) reported no errors in marketer management files
+
 ## [5.19.0] - 2026-04-16
 
 ### Fixed - Login Stability: IndexedDB, Logout Redirect, Sync Lock, Orders 500
 
 **IndexedDB sync-metadata store not found (after logout)**:
+
 - Root cause: `clearIndexedDB()` deleted the database on logout, but the `db` singleton in `useSyncManager.ts` remained stale. On next login, `getDB()` returned the closed connection which lacked the `sync-metadata` object store.
 - Added `resetDBConnection()` module-level export to `useSyncManager.ts` — closes and nulls the cached DB reference
 - Made `getDB()` defensive: after opening the database, checks all 5 required stores exist. If any are missing (stale DB at old version), bumps DB version by 1 and re-opens to force the `upgrade` callback that creates them
 - `cache.ts` imports and calls `resetDBConnection()` after `indexedDB.deleteDatabase()` completes
 
 **Logout redirect froze on current page**:
+
 - Root cause: `logout()` awaited `clearAuth()` (which awaits IndexedDB cleanup) before calling `router.push("/login")`. The page appeared frozen during the cleanup.
 - Fixed by clearing auth state (tokens, user, cookies) synchronously first, navigating to `/login` immediately, then running heavy IndexedDB cleanup in the background
 
 **Background sync "Sync already in progress" error**:
+
 - Root cause: `isSyncing` (module-level ref) got stuck at `true` when a previous `syncAll()` threw at the guard check before entering the try/finally block. The flag was never reset.
 - Fixed by passing `{ force: true }` to `syncAll()` in `handleAuthResponse` to bypass stale locks. The `finally` block properly resets the flag after completion.
 
 ### Verified
+
 - `vue-tsc --noEmit` passes
 
 ## [5.14.1] - 2026-04-08
@@ -29,6 +60,7 @@
 - Aligns frontend import UI with backend CSV pipeline changes (unitPrice/boxPrice columns now supported in import/export)
 
 ### Verified
+
 - `vue-tsc --noEmit` - All TypeScript checks pass
 
 ## [5.14.0] - 2026-04-08
@@ -36,6 +68,7 @@
 ### Added - Sprint 18: Dual Pricing UI, Marketer System & Customer Management
 
 **Dual Pricing Display**:
+
 - Added unitPrice/boxPrice fields to Product and CreateProductDto TypeScript interfaces
 - Added unitPrice/boxPrice input fields in product form with validation
 - Updated admin product list to show dual pricing with colored badges (Unit: blue, Box: green)
@@ -46,49 +79,58 @@
 - Updated pricing tier selector to show quantityType-specific default price
 
 **Marketer System**:
+
 - Added marketer verification landing page
 - Added registration form for marketers
 - Added password set flow after verification
 - Added resend verification email functionality
 
 **Customer Management**:
+
 - Added customer list view in admin panel
 - Added customer detail view with order history
 - Added customer search and filter functionality
 
 ### Changed
+
 - Updated cart `addToCart()` to resolve prices based on quantityType
 - Updated cart `applyCartItemPricing()` to use dual pricing
 - Updated product list price column to show dual pricing breakdown
 - Reconciled package.json version to `v5.14.0`
 
 ### Verified
+
 - `vue-tsc --noEmit` - All TypeScript builds pass
 - `npm run build` - Production build succeeds
 
 ## [Unreleased] - 2026-03-11
 
 ### Added - Product CSV Round-Trip Admin UX
+
 - Added admin product-list CSV export action for downloadable product exports
 - Expanded bulk import field mapping UI to support pricing, VAT, category, image, bulk-price, and dual-stock metadata fields
 - Updated frontend product/service typing to support expanded VAT metadata and CSV round-trip flows
 
 ### Changed
+
 - Treated `package.json` as the canonical version source and reconciled frontend memory-bank references to `v5.4.0`
 - Documented receipt re-download and enriched product CSV maintenance as part of the current frontend inventory baseline
 - Hardened frontend asset URL normalization so stored localhost image URLs are repaired against the configured API origin in production
 
 ### Fixed - Production Asset URL & PWA Recovery Hardening
+
 - Updated the shared frontend asset resolver to rewrite localhost asset URLs to the active API origin
 - Updated the admin product list to normalize image URLs through the shared asset resolver instead of binding raw asset URLs
 - Confirmed the existing stale-asset/PWA recovery flow remains the browser-side mitigation for precache 404s after deploy
 
 ### Verified
+
 - `npm run type-check`
 
 ## [Previous Planning Baseline] - 2026-03-06
 
 ### Planning - AWS S3 Storage Migration
+
 - **Architecture Decision**: Migrate image storage to AWS S3 private bucket
 - **Motivation**: Eliminate mixed content warnings in production (HTTP images on HTTPS pages)
 - **Strategy**: Backend-mediated uploads with presigned URLs for secure access
@@ -107,6 +149,7 @@
 ### Added - UI/UX Enhancements
 
 **Password Reset Flow**:
+
 - Email-based password reset with secure tokens
 - Forgot password page (`/forgot-password`)
 - Reset password page (`/reset-password`)
@@ -116,6 +159,7 @@
 - Security: Single-use tokens, automatic invalidation of old tokens
 
 **Session Management**:
+
 - View all active sessions across devices
 - Revoke individual sessions
 - Revoke all other sessions (keep current device)
@@ -124,6 +168,7 @@
 - Session metadata: creation time, expiry time, current device indicator
 
 **Dark Mode**:
+
 - Class-based dark mode implementation with Tailwind CSS
 - Dark mode toggle composable (`useDarkMode`)
 - Persists user preference in localStorage
@@ -132,6 +177,7 @@
 - Tailwind config updated with `darkMode: 'class'`
 
 ### Technical
+
 - Added PasswordResetToken model to Prisma schema
 - Applied database migration for password reset tokens
 - Updated auth service with session management methods
@@ -141,6 +187,7 @@
 ## [1.9.0] - 2026-03-01
 
 ### Added - Advanced VAT Features (Phase 1 Foundation)
+
 - **Comprehensive VAT Documentation**:
   - Complete API documentation with all endpoints and examples
   - User guide with step-by-step instructions and common scenarios
@@ -169,6 +216,7 @@
   - No manual migration steps required
 
 ### Fixed - Code Quality
+
 - GuestCheckoutModal: 9 accessibility warnings (form label associations)
 - MarketerCheckoutModal: 7 accessibility warnings (form label associations)
 - cart.service.ts: 4 warnings (optional chaining, unnecessary assertions)
@@ -178,12 +226,14 @@
 - **Codebase Status**: Zero errors, zero warnings
 
 ### Documentation
+
 - `/docs/VAT_API_DOCUMENTATION.md` - 2,452 lines of API reference
 - `/docs/VAT_USER_GUIDE.md` - 3,364 lines of user instructions
 - `/docs/VAT_DEVELOPER_GUIDE.md` - 3,892 lines of technical documentation
 - `/docs/VAT_IMPLEMENTATION_STATUS.md` - Complete implementation roadmap
 
 ### Notes
+
 - Phase 1 (Foundation): 100% Complete ✅
 - Phase 2 (Services & UI): 100% Complete ✅
 - Overall VAT Implementation: 100% Complete ✅
@@ -192,6 +242,7 @@
 - Ready for production testing
 
 ### Phase 2 Completion (March 1, 2026) ✅
+
 - **Backend VAT Reports**: ✅ Complete infrastructure with DTOs, Service, Controller, Module
 - **Backend Order Service**: ✅ VatCalculator integrated with full VAT calculation and storage
 - **Database Migration**: ✅ Applied successfully (20260301062448_vat_enhancements)
@@ -205,13 +256,13 @@
 ## [1.8.0] - 2026-02-28
 
 ### Added - Storefront Feature (Phase 1 & 2)
+
 - **Public Storefront Interface**:
   - New public shopping page accessible without authentication at `/` (root path)
   - Product browsing with search, category filtering, and pagination
   - Shopping cart with localStorage persistence (7-day expiry)
   - Responsive mobile-friendly design
   - Real-time stock availability display
-  
 - **Backend API Endpoints**:
   - `GET /api/storefront/products` - Public product listing with search/filter
   - `GET /api/storefront/products/:id` - Product details
@@ -287,6 +338,7 @@
   - Data protection and scoped access
 
 ### Changed
+
 - Default landing page changed from `/setup` to `/` (Storefront)
 - Cart service now uses milliseconds for expiry time instead of days
 - Storefront is now the primary public interface after setup completion
@@ -295,12 +347,14 @@
 - All checkout modals show bank details for bank transfers
 
 ### Technical Details
+
 - New StorefrontModule with service, controller, and DTOs
 - New composable `useStorefrontCart` for cart state management
 - Environment variable `CART_EXPIRY_TIME` (default: 604800000ms = 7 days)
 - Integration with existing marketer and customer assignment systems
 
 ### Files Created
+
 - Backend:
   - `/backend/src/storefront/storefront.module.ts`
   - `/backend/src/storefront/storefront.service.ts`
@@ -318,6 +372,7 @@
   - `/memory-bank/storefront-implementation-status.md`
 
 ### Pending (Phase 3-5)
+
 - Guest checkout UI modal
 - Login during checkout flow
 - Marketer checkout UI components
@@ -332,6 +387,7 @@
 ## [1.7.2] - 2026-02-27
 
 ### Added
+
 - **Payment Settings Management**:
   - New payment settings page for administrators to configure supported payment methods
   - Support for multiple payment methods: Cash, Card/Debit Card, Mobile Money, Bank Transfer, and Cryptocurrency
@@ -346,6 +402,7 @@
     - Dynamic payment method buttons with icons and descriptions
 
 ### Changed
+
 - POS checkout now dynamically loads enabled payment methods from settings
 - Payment method selection in POS defaults to first enabled method or Cash if available
 - Updated POS to use PaymentMethod enum instead of hardcoded strings
@@ -353,6 +410,7 @@
 ## [1.7.1] - 2026-02-27
 
 ### Added
+
 - **Bulk Import Improvements**:
   - Category validation during bulk import - products with invalid categories are skipped
   - Auto-generation of SKUs for products without SKUs in CSV import
@@ -366,6 +424,7 @@
   - Currency store initialized globally on app startup
 
 ### Changed
+
 - Bulk import now skips products with validation errors instead of failing the entire import
 - Improved error handling and tracking in bulk import process
 - Updated frontend to show "Download Failed Items" button when imports have failures
@@ -379,12 +438,14 @@
   - All price displays now use the global currency store
 
 ### Fixed
+
 - Fixed TypeScript errors in bulk import return types
 - Properly handle failed items CSV generation and download
 
 ## [1.7.0] - 2026-02-25
 
 ### Added
+
 - **CI/CD & Deployment**:
   - Simplified dev deployment workflow to single-target build (dev branch only)
   - Multi-environment Docker setup with dev/local/prod variants
@@ -403,6 +464,7 @@
   - Improved security with session expiration
 
 ### Changed
+
 - **Docker Configuration**:
   - Consolidated directory creation and ownership commands in all Dockerfiles
   - Added logs directories creation
@@ -410,6 +472,7 @@
   - Cleaned up compose configs for better maintainability
 
 ### Fixed
+
 - **Build Process**:
   - Added Prisma generate step to pre-Docker compilation workflow
   - Added type-check scripts for better TypeScript validation
@@ -419,6 +482,7 @@
   - Images now properly tag as `dev-latest`, `dev-{short-sha}`, and `dev-{tag}`
 
 ### Deployments
+
 - Successfully deployed Cosofo Tanzania development environment:
   - Frontend: https://tzposdev.cosofo.com
   - Backend API: https://tzposapidev.cosofo.com
@@ -431,6 +495,7 @@
 ## [1.6.0] - 2026-02-24
 
 ### Added
+
 - **User Profile Enhancements**:
   - Added `firstName` (required), `lastName` (optional), and `phone` (optional) across backend/frontend DTOs and user management flows
   - Updated setup flow to collect and persist first admin profile fields
@@ -441,16 +506,19 @@
   - Integrated sample data controls into frontend Settings danger zone
 
 ### Changed
+
 - **Memory Bank Planning Artifacts**:
   - Updated context, tasks, and implementation roadmap to include completed user/admin safety work
   - Added planned POS settings expansion scope (business identity, receipts, payments, tax, inventory, security, notifications, hardware, shift-close/reporting)
 
 ### Notes
+
 - Next implementation track is POS settings expansion beginning with setup business identity (`businessName` required, logo optional).
 
 ## [1.5.0] - 2026-02-24
 
 ### Added
+
 - **Product Image Upload Feature**:
   - Backend uploads endpoint (`POST /uploads/images`) with validation:
     - Max 10 images per request
@@ -462,6 +530,7 @@
   - Reusable `ProductLightbox` component with zoom and arrow navigation
 
 ### Changed
+
 - **Admin Product Form**:
   - Integrated image upload section for create/edit product flows
 - **Admin Product List**:
@@ -471,11 +540,13 @@
   - Added dedicated view icon to open lightbox without triggering add-to-cart
 
 ### Notes
+
 - Product image code path is implemented and builds pass; local/staging Prisma migration application remains the final rollout step.
 
 ## [1.4.0] - 2026-02-24
 
 ### Added
+
 - **Phase 3 Initial Scope Features (TASK-026 to TASK-032)**:
   - Receipt generation flow in cashier POS success modal with printable receipt output
   - Offline order persistence (IndexedDB) and queueing with reconnect sync trigger
@@ -485,6 +556,7 @@
   - Discounts feature with backend module/controller/service and frontend CRUD UI (`/admin/discounts`)
 
 ### Changed
+
 - **Dashboard Layout Navigation**:
   - Refactored to sidebar-first responsive layout
   - Added persistent desktop sidebar collapse state (remembered across sessions)
@@ -496,11 +568,13 @@
 ## [1.3.0] - 2026-02-22
 
 ### Changed
+
 - **TypeScript Strict Mode**: Enabled `strict: true` in all tsconfig files (frontend, backend)
 - **Shared Package Removal**: Removed `@tenda-pos/shared` package, migrated types directly to frontend and backend projects
 - **ESLint Migration**: Migrated backend ESLint config to flat config format (ESLint 9+) using `eslint.config.mjs`
 
 ### Fixed
+
 - **TypeScript Strict Mode Errors**:
   - Fixed implicit `any` types in lambda parameters and catch blocks
   - Fixed property initialization errors with definite assignment assertions
@@ -523,6 +597,7 @@
 ## [1.2.0] - 2026-02-22
 
 ### Added
+
 - **Categories Module (Backend)**:
   - `src/categories/categories.module.ts`, `categories.controller.ts`, `categories.service.ts`
   - Full CRUD operations for product categories with hierarchical support
@@ -532,6 +607,7 @@
   - Added `Category` model to Prisma schema with self-referential hierarchy
 
 ### Fixed
+
 - **API Response Structure**:
   - Fixed `PaginatedResponse` format to `{ data: [...], meta: { total, page, limit, totalPages } }` for consistency
   - Updated `ProductsService.findAll()` and `OrdersService.findAll()` to use new format
@@ -550,6 +626,7 @@
 ## [1.1.0] - 2026-02-22
 
 ### Added
+
 - **User Management (Admin)**:
   - `src/views/admin/users/List.vue`: Data table for users, showing roles, status, search, and pagination. Quick actions for activate/deactivate/delete.
   - `src/views/admin/users/Form.vue`: Add/Edit user form including dynamic role selection and temporary password setup.
@@ -567,6 +644,7 @@
   - `src/services/orders.ts`: API service client for creating orders.
 
 ### Fixed
+
 - **Backend Build**:
   - Fixed TypeScript strict typing errors in `users.service.ts` related to boolean string comparisons and unused `updateUserDto.username` property references.
 - **Frontend Routing**:
@@ -574,9 +652,11 @@
   - Wired up newly created views (`admin/users`, `admin/products`, `cashier/pos`, etc.) in `router/index.ts`.
 
 ---
+
 ## [1.0.0] - 2026-02-22
 
 ### Added
+
 - **Core Dashboard Layouts**:
   - `DashboardLayout.vue`: Unified navigation and user profile bar (role-aware: Admin, Cashier, Shopper).
   - Admin Dashboard (`/admin/dashboard`): Statistical cards, quick actions, and recent activity view.
@@ -587,6 +667,7 @@
   - Added redirect logic inside a generic `Dashboard.vue` to dispatch users correctly upon login.
 
 ### Fixed
+
 - **Authentication**:
   - Fixed 500 error & UnauthorizedException in the backend login by removing double credential validation.
   - Fixed port collision (`EADDRINUSE`) by tracking down and terminating duplicate `nest start --watch` processes.
@@ -596,6 +677,7 @@
   - Simplified and unified `AuthUser` and `AuthResponse` schemas to precisely match the backend response, removing the need for `as any` type casting.
 
 ### Security
+
 - Ensure `LocalStrategy` correctly offloads validation and returns errors securely.
 
 ---

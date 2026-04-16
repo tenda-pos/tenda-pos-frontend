@@ -1,20 +1,20 @@
-import { defineStore } from 'pinia'
-import { ref, computed, readonly } from 'vue'
+import { defineStore } from "pinia";
+import { ref, computed, readonly } from "vue";
 import type {
   AuthResponse,
   AuthUser,
   LoginCredentials,
   LoginWithPinCredentials,
-} from '@/types/auth.types'
-import type { CreateUserDto } from '@/types/user.types'
+} from "@/types/auth.types";
+import type { CreateUserDto } from "@/types/user.types";
 import { LogoutReason } from "@/types/logout.types";
-import { authService } from '@/services/auth'
-import { tokenStorage } from '@/services/storage'
+import { authService } from "@/services/auth";
+import { tokenStorage } from "@/services/storage";
 import { clearCache, clearAllCookies, clearIndexedDB } from "@/utils/cache";
 import { useSyncManager } from "@/composables/useSyncManager";
-import router from '@/router'
+import router from "@/router";
 
-export const useAuthStore = defineStore('auth', () => {
+export const useAuthStore = defineStore("auth", () => {
   // Initialize sync manager
   const { syncAll, clearOfflineData } = useSyncManager();
 
@@ -27,14 +27,18 @@ export const useAuthStore = defineStore('auth', () => {
   const mfaTempToken = ref<string | null>(null);
   const lastLogoutReason = ref<LogoutReason | null>(null);
 
+  const isApprovedMarketerStatus = (status?: string): boolean => {
+    return (status ?? "").toUpperCase() === "APPROVED";
+  };
+
   // Getters
   const isAuthenticated = computed(() => !!accessToken.value && !!user.value);
   const isAdmin = computed(() => user.value?.role === "ADMIN");
   const isCashier = computed(() => user.value?.role === "CASHIER");
   const isShopper = computed(() => user.value?.role === "SHOPPER");
-  const isMarketer = computed(() => user.value?.role === "SHOPPER" && user.value?.marketerStatus === "APPROVED");
+  const isMarketer = computed(() => user.value?.role === "MARKETER");
   const dashboardPath = computed(() => {
-    if (user.value?.role === "SHOPPER" && user.value?.marketerStatus === "APPROVED") {
+    if (user.value?.role === "MARKETER") {
       return "/marketer/dashboard";
     }
     return getDashboardPathForRole(user.value?.role);
@@ -257,11 +261,16 @@ export const useAuthStore = defineStore('auth', () => {
     });
 
     // Redirect based on role
-    const redirectPath = getDashboardPathForRole(response.user.role, response.user.marketerStatus);
+    const redirectPath = getDashboardPathForRole(
+      response.user.role,
+      response.user.marketerStatus,
+    );
     await router.push(redirectPath);
   };
 
-  const clearAuth = async (reason: LogoutReason = LogoutReason.USER_INITIATED) => {
+  const clearAuth = async (
+    reason: LogoutReason = LogoutReason.USER_INITIATED,
+  ) => {
     // Track logout reason
     lastLogoutReason.value = reason;
 
@@ -293,8 +302,14 @@ export const useAuthStore = defineStore('auth', () => {
     }
   };
 
-  const getDashboardPathForRole = (role: AuthUser["role"], marketerStatus?: AuthUser["marketerStatus"]): string => {
-    if (role === "SHOPPER" && marketerStatus === "APPROVED") {
+  const getDashboardPathForRole = (
+    role: AuthUser["role"],
+    marketerStatus?: AuthUser["marketerStatus"],
+  ): string => {
+    if (
+      (role === "SHOPPER" && isApprovedMarketerStatus(marketerStatus)) ||
+      role === "MARKETER"
+    ) {
       return "/marketer/dashboard";
     }
     switch (role) {
@@ -304,6 +319,8 @@ export const useAuthStore = defineStore('auth', () => {
         return "/cashier/dashboard";
       case "SHOPPER":
         return "/shopper/dashboard";
+      case "MARKETER":
+        return "/marketer/dashboard";
       default:
         return "/dashboard";
     }
@@ -343,4 +360,4 @@ export const useAuthStore = defineStore('auth', () => {
     disablePin,
     changePin,
   };
-})
+});

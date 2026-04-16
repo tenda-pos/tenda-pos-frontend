@@ -1,3 +1,3 @@
 #!/bin/bash
 
-pnpm run version:recommend
+node scripts/recommend-version.js
