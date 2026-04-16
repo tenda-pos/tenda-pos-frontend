@@ -2,7 +2,7 @@
   "name": "tenda-pos-frontend",
   "author": "Patrick Aziken <onaziken@gmail.com>",
   "description": "Frontend web app for Tenda POS",
-  "version": "5.21.0",
+  "version": "5.22.0",
   "private": true,
   "type": "module",
   "scripts": {
