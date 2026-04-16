@@ -91,8 +91,8 @@
               <!-- User Menu & Actions -->
               <div class="flex items-center space-x-2 sm:space-x-4">
             <router-link
-              v-if="(authStore.isAdmin || authStore.isCashier) && $route.path !== '/cashier/pos'"
-              to="/cashier/pos"
+              v-if="(authStore.isAdmin || authStore.isCashier || authStore.isMarketer) && $route.path !== '/cashier/pos' && $route.path !== '/marketer/pos'"
+              :to="authStore.isMarketer ? '/marketer/pos' : '/cashier/pos'"
               class="inline-flex items-center bg-primary-600 text-white hover:bg-primary-700 px-3 py-2 rounded-md text-sm font-semibold transition-colors shadow-sm"
             >
               <i class="ti ti-device-desktop mr-2"></i>
@@ -105,7 +105,8 @@
               :class="{
                 'bg-purple-50 text-purple-700 border-purple-200': authStore.isAdmin,
                 'bg-blue-50 text-blue-700 border-blue-200': authStore.isCashier,
-                'bg-emerald-50 text-emerald-700 border-emerald-200': authStore.isShopper,
+                'bg-amber-50 text-amber-700 border-amber-200': authStore.isMarketer,
+                'bg-emerald-50 text-emerald-700 border-emerald-200': authStore.isShopper && !authStore.isMarketer,
               }"
             >
               <i
@@ -113,7 +114,8 @@
                 :class="{
                   'ti ti-shield-check': authStore.isAdmin,
                   'ti ti-cash': authStore.isCashier,
-                  'ti ti-shopping-cart': authStore.isShopper,
+                  'ti ti-star': authStore.isMarketer,
+                  'ti ti-shopping-cart': authStore.isShopper && !authStore.isMarketer,
                 }"
               ></i>
               {{ roleDisplay }}
@@ -363,6 +365,9 @@ const roleDisplay = computed(() => {
   if (!user.value) return ''
   // Capitalize first letter, lowercase rest
   const role = user.value.role
+  if (role === 'SHOPPER' && user.value.marketerStatus === 'APPROVED') {
+    return 'Marketer'
+  }
   return role.charAt(0).toUpperCase() + role.slice(1).toLowerCase()
 })
 
@@ -393,6 +398,13 @@ const navigationItems = computed(() => {
       { name: 'Orders', path: '/cashier/orders', icon: 'ti ti-receipt' },
       { name: 'Expenses', path: '/cashier/expenses', icon: 'ti ti-wallet' },
       { name: 'Dashboard', path: '/cashier/dashboard', icon: 'ti ti-dashboard' },
+    )
+  } else if (authStore.isMarketer) {
+    items.push(
+      { name: 'Dashboard', path: '/marketer/dashboard', icon: 'ti ti-dashboard' },
+      { name: 'POS Register', path: '/marketer/pos', icon: 'ti ti-calculator' },
+      { name: 'Orders', path: '/marketer/orders', icon: 'ti ti-receipt' },
+      { name: 'Shop', path: '/shopper/shop', icon: 'ti ti-shopping-cart' },
     )
   } else if (authStore.isShopper) {
     items.push(
