@@ -1,6 +1,6 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import { authGuard } from './guards'
-import { useBusinessSettingsStore } from '@/stores/businessSettings'
+import { createRouter, createWebHistory } from "vue-router";
+import { authGuard } from "./guards";
+import { useBusinessSettingsStore } from "@/stores/businessSettings";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -504,7 +504,7 @@ const router = createRouter({
         {
           path: "dashboard",
           name: "marketer-dashboard",
-          component: () => import("../views/marketer/Dashboard.vue"),
+          component: () => import("../views/cashier/POS.vue"),
           meta: {
             title: "Marketer Dashboard - Tenda POS",
           },
@@ -553,12 +553,15 @@ router.beforeEach(authGuard);
 
 // Update document title based on route meta
 router.afterEach((to) => {
-  const settingsStore = useBusinessSettingsStore()
-  const businessName = settingsStore.businessName || 'Tenda POS'
-  
+  const settingsStore = useBusinessSettingsStore();
+  const businessName = settingsStore.businessName || "Tenda POS";
+
   if (to.meta.title) {
-    document.title = (to.meta.title as string).replace('Tenda POS', businessName)
+    document.title = (to.meta.title as string).replace(
+      "Tenda POS",
+      businessName,
+    );
   }
 });
 
-export default router
+export default router;
