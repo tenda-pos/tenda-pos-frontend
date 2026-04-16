@@ -1,5 +1,26 @@
 # Tenda POS Changelog
 
+## [5.19.0] - 2026-04-16
+
+### Fixed - Login Stability: IndexedDB, Logout Redirect, Sync Lock, Orders 500
+
+**IndexedDB sync-metadata store not found (after logout)**:
+- Root cause: `clearIndexedDB()` deleted the database on logout, but the `db` singleton in `useSyncManager.ts` remained stale. On next login, `getDB()` returned the closed connection which lacked the `sync-metadata` object store.
+- Added `resetDBConnection()` module-level export to `useSyncManager.ts` — closes and nulls the cached DB reference
+- Made `getDB()` defensive: after opening the database, checks all 5 required stores exist. If any are missing (stale DB at old version), bumps DB version by 1 and re-opens to force the `upgrade` callback that creates them
+- `cache.ts` imports and calls `resetDBConnection()` after `indexedDB.deleteDatabase()` completes
+
+**Logout redirect froze on current page**:
+- Root cause: `logout()` awaited `clearAuth()` (which awaits IndexedDB cleanup) before calling `router.push("/login")`. The page appeared frozen during the cleanup.
+- Fixed by clearing auth state (tokens, user, cookies) synchronously first, navigating to `/login` immediately, then running heavy IndexedDB cleanup in the background
+
+**Background sync "Sync already in progress" error**:
+- Root cause: `isSyncing` (module-level ref) got stuck at `true` when a previous `syncAll()` threw at the guard check before entering the try/finally block. The flag was never reset.
+- Fixed by passing `{ force: true }` to `syncAll()` in `handleAuthResponse` to bypass stale locks. The `finally` block properly resets the flag after completion.
+
+### Verified
+- `vue-tsc --noEmit` passes
+
 ## [5.14.1] - 2026-04-08
 
 ### Fixed - CSV Bulk Import Dual-Pricing Field Support
