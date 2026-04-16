@@ -9,7 +9,7 @@
           <button @click="clearCart" class="text-gray-500 hover:text-red-600 px-3 py-1.5 rounded-md text-sm font-medium transition-colors border border-transparent hover:bg-red-50">
             <i class="ti ti-trash mr-1"></i> Clear Cart
           </button>
-          <router-link to="/cashier/dashboard" class="bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center shadow-sm">
+          <router-link :to="dashboardPath" class="bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center shadow-sm">
             <i class="ti ti-arrow-left mr-2"></i> Dashboard
           </router-link>
         </div>
@@ -869,6 +869,7 @@ import { useBarcodeScanner } from '@/composables/useBarcodeScanner'
 import { useCurrency } from '@/composables/useCurrency'
 import { paymentService, PaymentMethod } from '@/services/payment'
 import { useBusinessSettingsStore } from '@/stores/businessSettings'
+import { useAuthStore } from '@/stores/auth'
 import { printReceipt as printOrderReceipt } from '@/utils/receipt'
 
 // State
@@ -1012,6 +1013,10 @@ const { formatCurrency, currencySymbol } = useCurrency()
 
 // Business settings
 const settingsStore = useBusinessSettingsStore()
+
+// Auth store for role-aware dashboard path
+const authStore = useAuthStore()
+const dashboardPath = computed(() => authStore.dashboardPath)
 
 // Computed
 const filteredProducts = computed(() => {

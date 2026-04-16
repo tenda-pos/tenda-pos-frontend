@@ -32,6 +32,13 @@ export const useAuthStore = defineStore('auth', () => {
   const isAdmin = computed(() => user.value?.role === "ADMIN");
   const isCashier = computed(() => user.value?.role === "CASHIER");
   const isShopper = computed(() => user.value?.role === "SHOPPER");
+  const isMarketer = computed(() => user.value?.role === "SHOPPER" && user.value?.marketerStatus === "APPROVED");
+  const dashboardPath = computed(() => {
+    if (user.value?.role === "SHOPPER" && user.value?.marketerStatus === "APPROVED") {
+      return "/marketer/dashboard";
+    }
+    return getDashboardPathForRole(user.value?.role);
+  });
   const hasPin = computed(() => (user.value as any)?.pinEnabled ?? false);
   const hasMfa = computed(() => user.value?.mfaEnabled ?? false);
 
@@ -250,7 +257,7 @@ export const useAuthStore = defineStore('auth', () => {
     });
 
     // Redirect based on role
-    const redirectPath = getDashboardPathForRole(response.user.role);
+    const redirectPath = getDashboardPathForRole(response.user.role, response.user.marketerStatus);
     await router.push(redirectPath);
   };
 
@@ -286,7 +293,10 @@ export const useAuthStore = defineStore('auth', () => {
     }
   };
 
-  const getDashboardPathForRole = (role: AuthUser["role"]): string => {
+  const getDashboardPathForRole = (role: AuthUser["role"], marketerStatus?: AuthUser["marketerStatus"]): string => {
+    if (role === "SHOPPER" && marketerStatus === "APPROVED") {
+      return "/marketer/dashboard";
+    }
     switch (role) {
       case "ADMIN":
         return "/admin/dashboard";
@@ -314,6 +324,8 @@ export const useAuthStore = defineStore('auth', () => {
     isAdmin,
     isCashier,
     isShopper,
+    isMarketer,
+    dashboardPath,
     hasPin,
     hasMfa,
 

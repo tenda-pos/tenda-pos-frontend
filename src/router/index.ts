@@ -489,6 +489,44 @@ const router = createRouter({
         },
       ],
     },
+    // Marketer routes (approved shoppers with marketerStatus = APPROVED)
+    {
+      path: "/marketer",
+      meta: {
+        requiresAuth: true,
+        roles: ["SHOPPER"], // Only approved marketers (SHOPPER role with APPROVED status) will have access
+      },
+      children: [
+        {
+          path: "",
+          redirect: "/marketer/dashboard",
+        },
+        {
+          path: "dashboard",
+          name: "marketer-dashboard",
+          component: () => import("../views/marketer/Dashboard.vue"),
+          meta: {
+            title: "Marketer Dashboard - Tenda POS",
+          },
+        },
+        {
+          path: "pos",
+          name: "marketer-pos",
+          component: () => import("../views/cashier/POS.vue"),
+          meta: {
+            title: "POS Register - Tenda POS",
+          },
+        },
+        {
+          path: "orders",
+          name: "marketer-orders",
+          component: () => import("../views/Orders.vue"),
+          meta: {
+            title: "Orders - Tenda POS",
+          },
+        },
+      ],
+    },
     // Legacy routes for compatibility
     {
       path: "/about",

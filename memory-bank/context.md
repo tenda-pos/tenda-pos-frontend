@@ -3,8 +3,14 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Login stability fixes — IndexedDB sync-metadata, logout redirect, background sync lock, missing Prisma migration (April 16, 2026)
-- **Status**: Four bugs fixed: (1) stale IndexedDB singleton after logout, (2) slow logout redirect, (3) stuck `isSyncing` lock, (4) missing `commissionEarned` DB column causing 500 on orders endpoint
+- **Focus**: Marketer POS UI and Dashboard (April 16, 2026)
+- **Status**: Implemented:
+  - Added `isMarketer` computed property to auth store (SHOPPER role with APPROVED status)
+  - Created `/marketer` routes: dashboard, POS register, orders
+  - Created MarketerDashboard.vue with performance stats and recent orders
+  - POS.vue now uses dynamic `dashboardPath` based on role
+  - Sidebar navigation now shows Dashboard, POS Register, Orders, Shop for approved marketers
+  - Role badge now shows "Marketer" with amber styling for approved marketers
 - **Version**: Frontend v5.19.0, Backend v5.19.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
 - **Current Sprint**: Sprint 22 - AWS S3 Private Bucket Migration (not started, tasks defined)
 - **Next**: Await approval to begin Sprint 22 S3 migration frontend adaptation
@@ -122,6 +128,18 @@
 - AWS S3 private-bucket image migration remains planned work (Sprint 22) and has not been marked complete in this reconciliation.
 
 ## Last Actions
+
+- **Implemented Marketer POS UI and Dashboard** (April 16, 2026):
+  - Added `isMarketer` computed property to auth store (role === 'SHOPPER' && marketerStatus === 'APPROVED')
+  - Added `dashboardPath` computed to auth store for role-aware redirect after login
+  - Updated `getDashboardPathForRole` to accept marketerStatus and redirect approved marketers to `/marketer/dashboard`
+  - Created `/marketer` routes: `dashboard`, `pos` (reuses cashier POS.vue), `orders`
+  - Created `src/views/marketer/Dashboard.vue` with KPI cards (orders, revenue, customers, commission), quick actions, and recent orders table
+  - Updated POS.vue dashboard link to use dynamic `authStore.dashboardPath` instead of hardcoded `/cashier/dashboard`
+  - Updated DashboardLayout.vue sidebar navigation for marketers: Dashboard, POS Register, Orders, Shop
+  - Updated role badge to show "Marketer" with amber styling for approved marketers
+  - Updated "View POS" quick link to show for marketers and point to correct route
+  - Verified `vue-tsc --noEmit` passes
 
 - **Fixed Login Stability: IndexedDB, Logout Redirect, Sync Lock, Orders 500** (April 16, 2026):
   - **IndexedDB sync-metadata fix**: The `db` singleton in `useSyncManager.ts` was stale after `clearIndexedDB()` deleted the database on logout. Added `resetDBConnection()` export. Made `getDB()` defensive — checks all required stores exist after opening; if missing, bumps DB version to force `upgrade` callback and create them. `cache.ts` calls `resetDBConnection()` after `deleteDatabase()`.
