@@ -1,13 +1,13 @@
 # Tenda POS Frontend - Implementation Plan
 
-**Last Updated:** 2026-04-14
+**Last Updated:** 2026-04-16
 
 ## Plan Linked to `tasks.md`
 
 1. Maintain documentation alignment
    - Keep `context.md`, `tasks.md`, and `plan.md` synchronized as development continues
-   - Treat frontend `package.json` (`5.16.0`) as the canonical frontend version source
-   - Reflect cross-project version references using backend `package.json` (`5.16.0`)
+   - Treat frontend `package.json` (`5.24.1`) as the canonical frontend version source
+   - Reflect cross-project version references using backend `package.json` (`5.25.0`)
 
 2. Preserve completed execution history without re-opening completed work
    - Frontend `tasks.md` currently records completed work through Sprint 21
@@ -30,6 +30,7 @@
 
 6. Current approved implementation focus
    - Preserve the completed Sprint 21 commission system, marketer admin UI, rename cleanup, and activation flow fix as the current frontend baseline
+   - Preserve the completed global commission settings UX additions in admin marketer management (settings modal + summary card)
    - Keep pending S3/image-storage tasks explicit until implementation is approved
 
 - **CSV Dual-Pricing Alignment** (April 8, 2026):

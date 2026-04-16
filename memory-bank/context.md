@@ -3,15 +3,15 @@
 ## Current Context
 
 ## Active Work
-- **Focus**: Marketer POS UI and Dashboard (April 16, 2026)
+
+- **Focus**: Marketer admin UX completion and global commission controls (April 16, 2026)
 - **Status**: Implemented:
-  - Added `isMarketer` computed property to auth store (SHOPPER role with APPROVED status)
-  - Created `/marketer` routes: dashboard, POS register, orders
-  - Created MarketerDashboard.vue with performance stats and recent orders
-  - POS.vue now uses dynamic `dashboardPath` based on role
-  - Sidebar navigation now shows Dashboard, POS Register, Orders, Shop for approved marketers
-  - Role badge now shows "Marketer" with amber styling for approved marketers
-- **Version**: Frontend v5.19.0, Backend v5.19.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
+  - Added frontend marketer service coverage for global marketer settings (`getSettings`, `updateSettings`)
+  - Added admin marketer management controls for global commission settings (modal + form + save flow)
+  - Added always-visible global commission summary card on marketer management screen
+  - Added admin marketer detail page improvements (tabbed sections and query-tab persistence)
+  - Stabilized marketer performance interactions and API path handling
+- **Version**: Frontend v5.24.1, Backend v5.25.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
 - **Current Sprint**: Sprint 22 - AWS S3 Private Bucket Migration (not started, tasks defined)
 - **Next**: Await approval to begin Sprint 22 S3 migration frontend adaptation
 
@@ -90,17 +90,16 @@
   - ✅ Verified frontend wiring with `npm run type-check`
 
 - **AWS S3 Private Bucket Migration** 🔄 TASKS DEFINED
-   - 📋 Sprint 22 created with 4 frontend tasks (S3-FE-01 to S3-FE-04) and 27 backend tasks
-   - 🎯 Goal: Eliminate mixed content warnings and remove dependency on local/public filesystem image delivery
-   - 🔐 Strategy: Private bucket with presigned URLs (1hr expiry); frontend handles URL refresh
-   - 📦 Frontend tasks: image display with presigned URLs, URL refresh composable, logo handling, upload flow verification
-   - ⏳ Status: Awaiting approval to proceed with implementation
+  - 📋 Sprint 22 created with 4 frontend tasks (S3-FE-01 to S3-FE-04) and 27 backend tasks
+  - 🎯 Goal: Eliminate mixed content warnings and remove dependency on local/public filesystem image delivery
+  - 🔐 Strategy: Private bucket with presigned URLs (1hr expiry); frontend handles URL refresh
+  - 📦 Frontend tasks: image display with presigned URLs, URL refresh composable, logo handling, upload flow verification
+  - ⏳ Status: Awaiting approval to proceed with implementation
 
 - **Frontend task ledger reconciliation** ✅ COMPLETED
   - ✅ `package.json` version confirmed as `5.4.0`
   - ✅ `tasks.md` confirms currently documented frontend backlog items are completed through Sprint 14
   - ✅ `plan.md` and `context.md` should be treated as summary documents and kept aligned with `tasks.md`
-  
 - **Phase 3.5: Storefront & Marketer System** ✅ COMPLETED
   - ✅ Public storefront page (POS UI clone for shoppers)
   - ✅ Guest checkout with delivery options
@@ -122,12 +121,27 @@
 ## Reconciliation Notes
 
 - `package.json` is the canonical source of truth for project versions.
-- Backend `package.json` version confirmed as `5.19.0`.
-- Frontend `package.json` version confirmed as `5.19.0`.
+- Backend `package.json` version confirmed as `5.25.0`.
+- Frontend `package.json` version confirmed as `5.24.1`.
 - `tasks.md` is currently the most reliable source for frontend completion state; `context.md` and `plan.md` were reconciled on 2026-04-16 to mark login stability fixes complete.
 - AWS S3 private-bucket image migration remains planned work (Sprint 22) and has not been marked complete in this reconciliation.
 
 ## Last Actions
+
+- **Added Global Commission Settings UX in Admin Marketers** (April 16, 2026):
+  - Added marketer service methods for global settings: `getSettings()` and `updateSettings()`
+  - Added `Global Commission` header action in marketer management
+  - Added global settings modal with approval mode, commission type, percentage, fixed amount, and optional cap
+  - Added success/error/loading states for settings load/save
+  - Added always-visible global settings summary card with live values (approval mode, type, percentage, fixed, cap)
+  - Summary card auto-refreshes after settings save
+  - Verified with diagnostics (`get_errors`) and no frontend errors
+
+- **Completed Marketer Management Stabilization** (April 16, 2026):
+  - Added and stabilized marketer performance view flow
+  - Added admin marketer detail route/page integration with tab deep-linking
+  - Updated active marketers list to show total orders
+  - Improved marketer role flow alignment with backend endpoints
 
 - **Implemented Marketer POS UI and Dashboard** (April 16, 2026):
   - Added `isMarketer` computed property to auth store (role === 'SHOPPER' && marketerStatus === 'APPROVED')
@@ -233,7 +247,6 @@
   - Updated frontend product/service types for expanded VAT metadata and dual stock quantities
   - Verified frontend changes with `npm run type-check`
 
-
 - **Fixed POS custom-price receipt regression and completed historical price/cost snapshot hardening** (March 10, 2026):
   - POS checkout sends each line item's effective `unitPrice` to the backend during order creation
   - Temporary cashier price overrides persist through checkout and display correctly on the receipt
@@ -257,7 +270,6 @@
   - Added email notification placeholders for order events
   - Created marketer settings page and management UI
   - Integrated business settings into storefront
-  
 - **Payment System Overhaul**:
   - Removed payment gateway integrations (Card, Mobile Money, Cryptocurrency)
   - Simplified to CASH and BANK_TRANSFER only
@@ -266,14 +278,12 @@
   - Added bank details display in guest checkout modal
   - Added bank details display in marketer checkout modal
   - Updated payment service with BankDetails interface and helper methods
-  
 - **Performance Optimizations (TASK-074)**:
   - Implemented frontend caching (payment settings, cart, business settings)
   - Added code splitting and lazy loading for routes and components
   - Optimized API with pagination on all list endpoints
   - Added image lazy loading in product grids
   - Improved database queries with Prisma indexing
-  
 - **Security Enhancements (TASK-075)**:
   - Implemented rate limiting (100 req/min on storefront endpoints)
   - Added comprehensive input validation with class-validator on all DTOs
@@ -281,14 +291,12 @@
   - Implemented role-based access control (RBAC)
   - Added SQL injection prevention with Prisma ORM
   - Implemented data protection and scoped access
-  
 - **Production Fixes**:
   - Installed @headlessui/vue dependency for modal components
   - Created apiService.ts compatibility export
   - Fixed all PaymentMethod.CARD references to BANK_TRANSFER
   - Updated canCompletePayment logic for bank transfers
   - Resolved TypeScript errors in payment system
-  
 - **Documentation Updates**:
   - Created comprehensive implementation summary (storefront-final-implementation.md)
   - Updated changelog with v1.8.0 release notes
