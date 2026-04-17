@@ -454,7 +454,8 @@
 | Sprint 22 |           4 |         0 |           0 |           4 |
 | Sprint 23 |           8 |         8 |           0 |           0 |
 | Sprint 24 |           6 |         6 |           0 |           0 |
-| **Total** |     **173** |   **169** |       **0** |       **4** |
+| Sprint 25 |           4 |         4 |           0 |           0 |
+| **Total** |     **177** |   **173** |       **0** |       **4** |
 
 ## Sprint 24: Marketer Admin Commission UX Completion
 
@@ -473,6 +474,17 @@
 | MKT-ADM-04 | Add read-only global commission summary card on marketer management | High     | ✅ Completed | Developer 1 | Shows approval mode/type/percentage/fixed/cap   |
 | MKT-ADM-05 | Keep summary card synchronized after settings save                  | Medium   | ✅ Completed | Developer 1 | Uses update response to refresh in-page summary |
 | MKT-ADM-06 | Run diagnostics for marketer management/service files               | Medium   | ✅ Completed | Developer 1 | `get_errors` reported no errors                 |
+
+## Sprint 25: Cashier/Admin Checkout Marketer Assignment
+
+### POS Checkout Flow
+
+| Task ID    | Task                                                                          | Priority | Status       | Assigned To | Notes                                                                  |
+| ---------- | ----------------------------------------------------------------------------- | -------- | ------------ | ----------- | ---------------------------------------------------------------------- |
+| POS-MKT-01 | Add marketer selector to POS checkout for admin/cashier users                 | High     | ✅ Completed | Developer 1 | Added checkout marketer picker modal using users search endpoint       |
+| POS-MKT-02 | Include selected marketer in checkout payload and reset state per new order   | High     | ✅ Completed | Developer 1 | POS payload now sends marketerId; selection cleared on Start New Order |
+| POS-MKT-03 | Show assigned marketer on receipt while preserving fulfilled-by information   | High     | ✅ Completed | Developer 1 | Receipt renderer now includes assigned marketer metadata               |
+| POS-MKT-04 | Show audit note in marketer detail orders for cashier/admin-originated orders | High     | ✅ Completed | Developer 1 | Admin marketer orders tab now displays placement audit note per order  |
 
 ## Sprint 23: Security - Complete Browser Data Cleanup on Logout
 

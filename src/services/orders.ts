@@ -1,7 +1,12 @@
-import { apiService } from './api'
-import { offlineOrdersStore } from './offline-orders'
+import { apiService } from "./api";
+import { offlineOrdersStore } from "./offline-orders";
 
-export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'REFUNDED'
+export type OrderStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "REFUNDED";
 export type PaymentMethod = "CASH" | "BANK_TRANSFER";
 
 export interface OrderItem {
@@ -24,6 +29,8 @@ export interface CreateOrderResult {
 export interface Order {
   id: string;
   customerId?: string;
+  marketerId?: string;
+  marketerName?: string;
   customerEmail?: string;
   customerName?: string;
   customerFirstName?: string;
@@ -48,14 +55,14 @@ export interface Order {
 }
 
 export interface OrderQuery {
-  page?: number
-  limit?: number
-  status?: OrderStatus
-  customerId?: string
-  dateFrom?: string
-  dateTo?: string
-  sortBy?: 'createdAt' | 'totalAmount' | 'status'
-  sortOrder?: 'asc' | 'desc'
+  page?: number;
+  limit?: number;
+  status?: OrderStatus;
+  customerId?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  sortBy?: "createdAt" | "totalAmount" | "status";
+  sortOrder?: "asc" | "desc";
 }
 
 export interface OrderStats {
@@ -85,6 +92,7 @@ export interface OrderStats {
 
 export interface CreateOrderDto {
   customerId?: string;
+  marketerId?: string;
   customerEmail?: string;
   customerName?: string;
   customerFirstName?: string;
@@ -102,13 +110,13 @@ export interface CreateOrderDto {
 }
 
 export interface PaginatedOrders {
-  data: Order[]
+  data: Order[];
   meta: {
-    total: number
-    page: number
-    limit: number
-    totalPages: number
-  }
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
 }
 
 const shouldQueueOrderOnError = (error: any): boolean => {
@@ -215,4 +223,4 @@ export class OrdersService {
   }
 }
 
-export const ordersService = new OrdersService()
+export const ordersService = new OrdersService();

@@ -54,6 +54,9 @@ export interface MarketerOrder {
   customerName: string | null;
   customerEmail: string | null;
   customerPhone: string | null;
+  fulfilledById: string | null;
+  fulfilledByName: string | null;
+  placementAuditNote: string | null;
   paymentMethod: string;
   items: Array<{
     productName: string;

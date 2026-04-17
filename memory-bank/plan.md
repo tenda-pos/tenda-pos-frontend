@@ -43,3 +43,8 @@
 - Update `tasks.md` status immediately when scope state changes.
 - Keep detailed task evidence in `docs/tasks/task_list.md`.
 - Record non-obvious decisions in `decisions.md` and optionally long-form in `docs/decisions/`.
+
+## Latest Completed Work
+
+- Sprint 25 (POS-MKT-01 to POS-MKT-04): Added cashier/admin-only marketer selection in POS checkout, threaded marketerId in order create payload, rendered assigned marketer details on receipts, and surfaced marketer-order audit notes in admin marketer detail order history.
+- Verification: frontend `pnpm run type-check` passes.
