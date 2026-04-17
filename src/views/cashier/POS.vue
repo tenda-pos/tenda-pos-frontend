@@ -940,6 +940,15 @@
             />
           </div>
 
+          <button
+            type="button"
+            @click="showCreateMarketerModal = true"
+            class="w-full mb-4 bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 py-2 rounded-lg text-sm font-medium transition-colors flex justify-center items-center gap-2"
+          >
+            <i class="ti ti-user-plus"></i>
+            Create New Marketer
+          </button>
+
           <div class="max-h-80 overflow-y-auto">
             <div v-if="searchingMarketers" class="flex justify-center py-8">
               <i
@@ -978,6 +987,117 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Create Marketer Modal -->
+    <div
+      v-if="showCreateMarketerModal"
+      class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden"
+      >
+        <div
+          class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50"
+        >
+          <h3 class="text-xl font-bold text-gray-900">Create New Marketer</h3>
+          <button
+            @click="showCreateMarketerModal = false"
+            class="text-gray-400 hover:text-gray-600 p-1 rounded-full hover:bg-gray-200 transition-colors"
+          >
+            <i class="ti ti-x text-xl"></i>
+          </button>
+        </div>
+
+        <form @submit.prevent="createMarketer" class="p-6">
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label
+                  for="marketerFirstName"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >First Name</label
+                >
+                <input
+                  id="marketerFirstName"
+                  v-model="newMarketer.firstName"
+                  type="text"
+                  required
+                  class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                />
+              </div>
+              <div>
+                <label
+                  for="marketerLastName"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >Last Name</label
+                >
+                <input
+                  id="marketerLastName"
+                  v-model="newMarketer.lastName"
+                  type="text"
+                  class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                />
+              </div>
+            </div>
+            <div>
+              <label
+                for="marketerEmail"
+                class="block text-sm font-medium text-gray-700 mb-1"
+                >Email</label
+              >
+              <input
+                id="marketerEmail"
+                v-model="newMarketer.email"
+                type="email"
+                required
+                class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              />
+            </div>
+            <div>
+              <label
+                for="marketerPhone"
+                class="block text-sm font-medium text-gray-700 mb-1"
+                >Phone</label
+              >
+              <input
+                id="marketerPhone"
+                v-model="newMarketer.phone"
+                type="tel"
+                class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              />
+            </div>
+          </div>
+
+          <div
+            v-if="createMarketerError"
+            class="mt-4 text-red-600 text-sm font-medium bg-red-50 py-2 rounded-lg"
+          >
+            {{ createMarketerError }}
+          </div>
+
+          <div class="mt-6 flex justify-end gap-3">
+            <button
+              type="button"
+              @click="showCreateMarketerModal = false"
+              class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              :disabled="creatingMarketer"
+              class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-60 flex items-center gap-2"
+            >
+              <i
+                v-if="creatingMarketer"
+                class="ti ti-loader-2 animate-spin"
+              ></i>
+              {{ creatingMarketer ? "Creating..." : "Create" }}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -1382,6 +1502,7 @@ import type { Product, Category, ProductImage } from "@/types/product";
 import ProductLightbox from "@/components/ProductLightbox.vue";
 import { ordersService, type Order } from "@/services/orders";
 import { usersService } from "@/services/users";
+import { marketerService } from "@/services/marketers";
 import { useBarcodeScanner } from "@/composables/useBarcodeScanner";
 import { useCurrency } from "@/composables/useCurrency";
 import { paymentService, PaymentMethod } from "@/services/payment";
@@ -1495,10 +1616,19 @@ const creatingCustomer = ref(false);
 const createCustomerError = ref("");
 // Marketer assignment state
 const showMarketerSearchModal = ref(false);
+const showCreateMarketerModal = ref(false);
 const selectedMarketer = ref<any>(null);
 const marketerSearchQuery = ref("");
 const searchedMarketers = ref<any[]>([]);
 const searchingMarketers = ref(false);
+const newMarketer = ref({
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+});
+const creatingMarketer = ref(false);
+const createMarketerError = ref("");
 
 // Pagination State
 const canAssignMarketer = computed(
@@ -2102,6 +2232,53 @@ const selectMarketer = (marketer: any) => {
   showMarketerSearchModal.value = false;
   marketerSearchQuery.value = "";
   searchedMarketers.value = [];
+};
+
+const createMarketer = async () => {
+  creatingMarketer.value = true;
+  createMarketerError.value = "";
+
+  try {
+    await marketerService.registerMarketer({
+      firstName: newMarketer.value.firstName,
+      lastName: newMarketer.value.lastName || undefined,
+      email: newMarketer.value.email,
+      phone: newMarketer.value.phone || undefined,
+    });
+
+    const result = await usersService.searchUsers({
+      q: newMarketer.value.email,
+      role: "MARKETER",
+      limit: 5,
+    });
+
+    const createdMarketer = result.find(
+      (user: any) =>
+        user.role === "MARKETER" &&
+        user.email?.toLowerCase() === newMarketer.value.email.toLowerCase(),
+    );
+
+    if (createdMarketer) {
+      selectedMarketer.value = createdMarketer;
+    }
+
+    showCreateMarketerModal.value = false;
+    showMarketerSearchModal.value = false;
+    marketerSearchQuery.value = "";
+    searchedMarketers.value = [];
+    newMarketer.value = {
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+    };
+  } catch (error: any) {
+    console.error("Failed to create marketer:", error);
+    createMarketerError.value =
+      error.response?.data?.message || "Failed to create marketer";
+  } finally {
+    creatingMarketer.value = false;
+  }
 };
 
 const createCustomer = async () => {
