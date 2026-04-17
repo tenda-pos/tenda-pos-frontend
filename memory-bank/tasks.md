@@ -454,7 +454,7 @@
 | Sprint 22 |           4 |         0 |           0 |           4 |
 | Sprint 23 |           8 |         8 |           0 |           0 |
 | Sprint 24 |           6 |         6 |           0 |           0 |
-| Sprint 25 |           4 |         4 |           0 |           0 |
+| Sprint 25 |           5 |         5 |           0 |           0 |
 | **Total** |     **177** |   **173** |       **0** |       **4** |
 
 ## Sprint 24: Marketer Admin Commission UX Completion
@@ -485,6 +485,7 @@
 | POS-MKT-02 | Include selected marketer in checkout payload and reset state per new order   | High     | ✅ Completed | Developer 1 | POS payload now sends marketerId; selection cleared on Start New Order |
 | POS-MKT-03 | Show assigned marketer on receipt while preserving fulfilled-by information   | High     | ✅ Completed | Developer 1 | Receipt renderer now includes assigned marketer metadata               |
 | POS-MKT-04 | Show audit note in marketer detail orders for cashier/admin-originated orders | High     | ✅ Completed | Developer 1 | Admin marketer orders tab now displays placement audit note per order  |
+| POS-MKT-05 | Allow cashier to create marketer directly in POS checkout marketer flow       | High     | ✅ Completed | Developer 1 | Added create marketer modal and auto-select after successful register  |
 
 ## Sprint 23: Security - Complete Browser Data Cleanup on Logout
 
