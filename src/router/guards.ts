@@ -1,4 +1,5 @@
 import { useAuthStore } from "@/stores/auth";
+import { apiService } from "@/services/api";
 
 const isApprovedMarketer = (
   user: { role?: string; marketerStatus?: string } | null | undefined,
@@ -39,7 +40,6 @@ export const authGuard = async (to, from, next) => {
   if (to.path === "/setup") {
     // Check if setup is complete
     try {
-      const { apiService } = await import("@/services/api");
       const response = await apiService.get("/setup/status");
       if (response.isSetupComplete) {
         // Admin exists, redirect to login
@@ -93,7 +93,6 @@ export const authGuard = async (to, from, next) => {
   // If user is trying to access root and setup is not complete, redirect to setup
   if (to.path === "/" && !to.meta.public) {
     try {
-      const { apiService } = await import("@/services/api");
       const response = await apiService.get("/setup/status");
       if (!response.isSetupComplete) {
         // Setup needed, go to setup page
