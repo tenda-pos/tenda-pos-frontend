@@ -1,15 +1,15 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import { VitePWA } from 'vite-plugin-pwa'
+import { readFileSync } from "node:fs";
+import { fileURLToPath, URL } from "node:url";
+import { defineConfig } from "vite";
+import vue from "@vitejs/plugin-vue";
+import { VitePWA } from "vite-plugin-pwa";
 
 const packageJson = JSON.parse(
-  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
-)
-const appVersion = packageJson.version
-const buildDate = new Date().toISOString().split('T')[0]
-const buildTimestamp = new Date().toISOString()
+  readFileSync(new URL("./package.json", import.meta.url), "utf8"),
+);
+const appVersion = packageJson.version;
+const buildDate = new Date().toISOString().split("T")[0];
+const buildTimestamp = new Date().toISOString();
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -116,10 +116,32 @@ export default defineConfig({
     sourcemap: true,
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ["vue", "vue-router", "pinia"],
-          ui: ["@vueuse/core", "vee-validate"],
-          utils: ["axios", "zod", "dexie"],
+        manualChunks: (id: string) => {
+          if (!id.includes("node_modules")) {
+            return undefined;
+          }
+
+          if (
+            id.includes("vue") ||
+            id.includes("vue-router") ||
+            id.includes("pinia")
+          ) {
+            return "vendor";
+          }
+
+          if (id.includes("@vueuse/core") || id.includes("vee-validate")) {
+            return "ui";
+          }
+
+          if (
+            id.includes("axios") ||
+            id.includes("zod") ||
+            id.includes("dexie")
+          ) {
+            return "utils";
+          }
+
+          return "vendor";
         },
       },
     },
