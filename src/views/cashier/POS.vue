@@ -1491,24 +1491,30 @@
       :images="lightboxImages"
       :initial-index="lightboxIndex"
     />
+
+    <ToastContainer />
   </DashboardLayout>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from "vue";
 import DashboardLayout from "@/layouts/DashboardLayout.vue";
+import ToastContainer from "@/components/ToastContainer.vue";
 import { productsService } from "@/services/products";
 import type { Product, Category, ProductImage } from "@/types/product";
 import ProductLightbox from "@/components/ProductLightbox.vue";
 import { ordersService, type Order } from "@/services/orders";
 import { usersService } from "@/services/users";
 import { marketerService } from "@/services/marketers";
+import { useToast } from "@/composables/useToast";
 import { useBarcodeScanner } from "@/composables/useBarcodeScanner";
 import { useCurrency } from "@/composables/useCurrency";
 import { paymentService, PaymentMethod } from "@/services/payment";
 import { useBusinessSettingsStore } from "@/stores/businessSettings";
 import { useAuthStore } from "@/stores/auth";
 import { printReceipt as printOrderReceipt } from "@/utils/receipt";
+
+const toast = useToast();
 
 // State
 const products = ref<Product[]>([]);
@@ -2266,6 +2272,7 @@ const createMarketer = async () => {
     showMarketerSearchModal.value = false;
     marketerSearchQuery.value = "";
     searchedMarketers.value = [];
+    toast.success("Marketer created and selected for this order.");
     newMarketer.value = {
       firstName: "",
       lastName: "",
