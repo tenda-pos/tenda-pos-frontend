@@ -4,14 +4,18 @@
 
 ## Active Work
 
-- **Focus**: Marketer admin UX completion and global commission controls (April 16, 2026)
+- **Focus**: Sprint 26 marketer registration compliance + app shell simplification (April 18, 2026)
 - **Status**: Implemented:
+  - Completed Sprint 26 marketer registration form updates in admin and POS (`TIN`, `Address`, `VRN`) with payload/service wiring
+  - Completed Sprint 26 app shell updates: full-width layout, true-left fixed/collapsible/scrollable sidebar, and role-aware clickable logos to dashboard
+  - Completed full cleanup for offline sync/PWA: removed queued-order UX flows, removed offline/PWA runtime files, and retained direct online order flow only
+  - Completed residue cleanup for offline/PWA semantics in shared utilities: removed offline request interception from API client and removed legacy offline wording in cache cleanup utility
   - Added frontend marketer service coverage for global marketer settings (`getSettings`, `updateSettings`)
   - Added admin marketer management controls for global commission settings (modal + form + save flow)
   - Added always-visible global commission summary card on marketer management screen
   - Added admin marketer detail page improvements (tabbed sections and query-tab persistence)
   - Stabilized marketer performance interactions and API path handling
-- **Version**: Frontend v5.24.1, Backend v5.25.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
+- **Version**: Frontend v5.25.0, Backend v5.26.0 (confirmed from each project's `package.json`; use package.json as the version source of truth)
 - **Current Sprint**: Sprint 22 - AWS S3 Private Bucket Migration (not started, tasks defined)
 - **Next**: Await approval to begin Sprint 22 S3 migration frontend adaptation
 

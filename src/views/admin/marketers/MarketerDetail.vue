@@ -264,6 +264,11 @@
                   >
                     Status
                   </th>
+                  <th
+                    class="px-4 py-2 text-left text-xs text-gray-500 uppercase"
+                  >
+                    Audit Note
+                  </th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-200">
@@ -285,6 +290,15 @@
                   </td>
                   <td class="px-4 py-3 text-sm text-gray-600">
                     {{ order.status }}
+                  </td>
+                  <td class="px-4 py-3 text-sm text-gray-600">
+                    <span v-if="order.placementAuditNote">
+                      {{ order.placementAuditNote }}
+                      <span v-if="order.fulfilledById" class="text-gray-500">
+                        (#{{ order.fulfilledById.slice(0, 8).toUpperCase() }})
+                      </span>
+                    </span>
+                    <span v-else class="text-gray-400">Placed by marketer</span>
                   </td>
                 </tr>
               </tbody>

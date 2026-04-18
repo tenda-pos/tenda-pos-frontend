@@ -1,7 +1,11 @@
-import { apiService } from './api'
-import { offlineOrdersStore } from './offline-orders'
+import { apiService } from "./api";
 
-export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'REFUNDED'
+export type OrderStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "REFUNDED";
 export type PaymentMethod = "CASH" | "BANK_TRANSFER";
 
 export interface OrderItem {
@@ -15,15 +19,11 @@ export interface OrderItem {
   quantityTypeSnapshot?: "UNIT" | "BOX";
 }
 
-export interface CreateOrderResult {
-  queued: boolean;
-  order?: Order;
-  queueId?: number;
-}
-
 export interface Order {
   id: string;
   customerId?: string;
+  marketerId?: string;
+  marketerName?: string;
   customerEmail?: string;
   customerName?: string;
   customerFirstName?: string;
@@ -48,14 +48,14 @@ export interface Order {
 }
 
 export interface OrderQuery {
-  page?: number
-  limit?: number
-  status?: OrderStatus
-  customerId?: string
-  dateFrom?: string
-  dateTo?: string
-  sortBy?: 'createdAt' | 'totalAmount' | 'status'
-  sortOrder?: 'asc' | 'desc'
+  page?: number;
+  limit?: number;
+  status?: OrderStatus;
+  customerId?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  sortBy?: "createdAt" | "totalAmount" | "status";
+  sortOrder?: "asc" | "desc";
 }
 
 export interface OrderStats {
@@ -85,6 +85,7 @@ export interface OrderStats {
 
 export interface CreateOrderDto {
   customerId?: string;
+  marketerId?: string;
   customerEmail?: string;
   customerName?: string;
   customerFirstName?: string;
@@ -102,24 +103,14 @@ export interface CreateOrderDto {
 }
 
 export interface PaginatedOrders {
-  data: Order[]
+  data: Order[];
   meta: {
-    total: number
-    page: number
-    limit: number
-    totalPages: number
-  }
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
 }
-
-const shouldQueueOrderOnError = (error: any): boolean => {
-  const status = error?.response?.status as number | undefined;
-
-  if (typeof status !== "number") {
-    return true;
-  }
-
-  return status >= 500;
-};
 
 export class OrdersService {
   async getOrders(params?: OrderQuery): Promise<PaginatedOrders> {
@@ -132,58 +123,6 @@ export class OrdersService {
 
   async createOrder(data: CreateOrderDto): Promise<Order> {
     return apiService.post("/orders", data);
-  }
-
-  async createOrderWithOfflineFallback(
-    data: CreateOrderDto,
-  ): Promise<CreateOrderResult> {
-    const shouldQueue = !navigator.onLine;
-
-    if (shouldQueue) {
-      const record = await offlineOrdersStore.enqueue(data);
-      return { queued: true, queueId: record.id };
-    }
-
-    try {
-      const order = await this.createOrder(data);
-      return { queued: false, order };
-    } catch (error) {
-      if (!shouldQueueOrderOnError(error)) {
-        throw error;
-      }
-
-      const record = await offlineOrdersStore.enqueue(data);
-      console.warn("Order queued for sync due to network/server issue", error);
-      return { queued: true, queueId: record.id };
-    }
-  }
-
-  async syncQueuedOrders(): Promise<{ synced: number; failed: number }> {
-    if (!navigator.onLine) {
-      return { synced: 0, failed: 0 };
-    }
-
-    const queued = await offlineOrdersStore.list();
-    let synced = 0;
-    let failed = 0;
-
-    for (const record of queued) {
-      try {
-        await this.createOrder(record.orderData);
-        await offlineOrdersStore.remove(record.id);
-        synced++;
-      } catch (error) {
-        failed++;
-        await offlineOrdersStore.markFailure(
-          record.id,
-          error instanceof Error
-            ? error.message
-            : "Failed to sync queued order",
-        );
-      }
-    }
-
-    return { synced, failed };
   }
 
   async confirmOrder(id: string): Promise<Order> {
@@ -215,4 +154,4 @@ export class OrdersService {
   }
 }
 
-export const ordersService = new OrdersService()
+export const ordersService = new OrdersService();

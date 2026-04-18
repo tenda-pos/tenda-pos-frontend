@@ -1054,6 +1054,36 @@
                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                       />
                     </div>
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >TIN</label
+                      >
+                      <input
+                        v-model="registerForm.tinNumber"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >Address</label
+                      >
+                      <input
+                        v-model="registerForm.address"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        class="block text-sm font-medium text-gray-700 mb-1"
+                        >VRN</label
+                      >
+                      <input
+                        v-model="registerForm.vrn"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                      />
+                    </div>
                     <div
                       v-if="registerError"
                       class="p-3 bg-red-50 border border-red-200 rounded-lg"
@@ -1519,6 +1549,9 @@ const registerForm = ref({
   firstName: "",
   lastName: "",
   phone: "",
+  tinNumber: "",
+  address: "",
+  vrn: "",
 });
 
 const handleRegisterMarketer = async () => {
@@ -1532,6 +1565,9 @@ const handleRegisterMarketer = async () => {
       firstName: registerForm.value.firstName,
       lastName: registerForm.value.lastName || undefined,
       phone: registerForm.value.phone || undefined,
+      tinNumber: registerForm.value.tinNumber || undefined,
+      address: registerForm.value.address || undefined,
+      vrn: registerForm.value.vrn || undefined,
     });
     registerSuccess.value = `Marketer registered! Verification email sent to ${result.email}.`;
     registerForm.value = {
@@ -1540,6 +1576,9 @@ const handleRegisterMarketer = async () => {
       firstName: "",
       lastName: "",
       phone: "",
+      tinNumber: "",
+      address: "",
+      vrn: "",
     };
     await fetchActiveMarketers();
   } catch (error: any) {

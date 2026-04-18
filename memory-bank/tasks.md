@@ -454,7 +454,8 @@
 | Sprint 22 |           4 |         0 |           0 |           4 |
 | Sprint 23 |           8 |         8 |           0 |           0 |
 | Sprint 24 |           6 |         6 |           0 |           0 |
-| **Total** |     **173** |   **169** |       **0** |       **4** |
+| Sprint 25 |           5 |         5 |           0 |           0 |
+| **Total** |     **177** |   **173** |       **0** |       **4** |
 
 ## Sprint 24: Marketer Admin Commission UX Completion
 
@@ -473,6 +474,18 @@
 | MKT-ADM-04 | Add read-only global commission summary card on marketer management | High     | ✅ Completed | Developer 1 | Shows approval mode/type/percentage/fixed/cap   |
 | MKT-ADM-05 | Keep summary card synchronized after settings save                  | Medium   | ✅ Completed | Developer 1 | Uses update response to refresh in-page summary |
 | MKT-ADM-06 | Run diagnostics for marketer management/service files               | Medium   | ✅ Completed | Developer 1 | `get_errors` reported no errors                 |
+
+## Sprint 25: Cashier/Admin Checkout Marketer Assignment
+
+### POS Checkout Flow
+
+| Task ID    | Task                                                                          | Priority | Status       | Assigned To | Notes                                                                  |
+| ---------- | ----------------------------------------------------------------------------- | -------- | ------------ | ----------- | ---------------------------------------------------------------------- |
+| POS-MKT-01 | Add marketer selector to POS checkout for admin/cashier users                 | High     | ✅ Completed | Developer 1 | Added checkout marketer picker modal using users search endpoint       |
+| POS-MKT-02 | Include selected marketer in checkout payload and reset state per new order   | High     | ✅ Completed | Developer 1 | POS payload now sends marketerId; selection cleared on Start New Order |
+| POS-MKT-03 | Show assigned marketer on receipt while preserving fulfilled-by information   | High     | ✅ Completed | Developer 1 | Receipt renderer now includes assigned marketer metadata               |
+| POS-MKT-04 | Show audit note in marketer detail orders for cashier/admin-originated orders | High     | ✅ Completed | Developer 1 | Admin marketer orders tab now displays placement audit note per order  |
+| POS-MKT-05 | Allow cashier to create marketer directly in POS checkout marketer flow       | High     | ✅ Completed | Developer 1 | Added create marketer modal and auto-select after successful register  |
 
 ## Sprint 23: Security - Complete Browser Data Cleanup on Logout
 
@@ -496,3 +509,16 @@
 - Detailed sprint-aligned backlog: `docs/tasks/task_list.md`
 - Legacy historical task inventory: `docs/tasks/legacy-task-list.md`
 - Sprint specs: `docs/specs/sprints/`
+
+---
+
+## Sprint 26: Marketer Registration Compliance & App Shell Simplification
+
+| Task ID      | Task                                                                                                     | Priority | Status       | Assigned To | Notes                                                                                                                                                   |
+| ------------ | -------------------------------------------------------------------------------------------------------- | -------- | ------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MKT26-FE-01  | Add optional marketer registration form fields (`TIN`, `Address`, `VRN`) in admin marketer modal         | High     | ✅ Completed | Developer 1 | Added optional form fields and payload wiring in `MarketerManagement.vue`                                                                               |
+| MKT26-FE-02  | Add optional marketer registration form fields (`TIN`, `Address`, `VRN`) in POS marketer-create modal    | High     | ✅ Completed | Developer 1 | Added optional form fields and payload wiring in `POS.vue`                                                                                              |
+| LYT26-FE-01  | Make dashboard shell full-browser width and enforce a true left, scrollable, collapsible desktop sidebar | High     | ✅ Completed | Developer 1 | Removed max-width; desktop sidebar is fixed-left, scrollable, and collapsible                                                                           |
+| LYT26-FE-02  | Make sidebar logo navigate to role dashboard (`admin`, `cashier`, `marketer`, `shopper`)                 | Medium   | ✅ Completed | Developer 1 | Added role-aware logo routing in desktop header, mobile header, and mobile sidebar                                                                      |
+| CORE26-FE-01 | Remove offline sync bootstrapping and offline UI indicators from active app shell                        | High     | ✅ Completed | Developer 1 | Removed offline queue UX/state in POS/shopper/storefront, switched to direct order create flow, and removed offline interception from shared API client |
+| CORE26-FE-02 | Remove PWA update prompt wiring and Vite PWA plugin configuration/dependency                             | High     | ✅ Completed | Developer 1 | Removed PWA plugin/deps plus deleted legacy offline/PWA components/composables/types and residual offline wording in cache cleanup utility              |

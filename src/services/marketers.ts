@@ -54,6 +54,9 @@ export interface MarketerOrder {
   customerName: string | null;
   customerEmail: string | null;
   customerPhone: string | null;
+  fulfilledById: string | null;
+  fulfilledByName: string | null;
+  placementAuditNote: string | null;
   paymentMethod: string;
   items: Array<{
     productName: string;
@@ -177,6 +180,9 @@ class MarketerService {
     firstName: string;
     lastName?: string;
     phone?: string;
+    tinNumber?: string;
+    address?: string;
+    vrn?: string;
   }): Promise<{
     id: string;
     email: string;
@@ -200,6 +206,9 @@ class MarketerService {
       firstName?: string;
       lastName?: string;
       phone?: string;
+      tinNumber?: string;
+      address?: string;
+      vrn?: string;
       marketerStatus: string;
       customerCount: number;
       totalOrders: number;
@@ -213,6 +222,9 @@ class MarketerService {
       firstName?: string;
       lastName?: string;
       phone?: string;
+      tinNumber?: string;
+      address?: string;
+      vrn?: string;
       marketerStatus: string;
       customerCount: number;
       totalOrders: number;
@@ -226,6 +238,9 @@ class MarketerService {
     firstName?: string | null;
     lastName?: string | null;
     phone?: string | null;
+    tinNumber?: string | null;
+    address?: string | null;
+    vrn?: string | null;
     isActive: boolean;
     emailVerified: boolean;
     createdAt: string;

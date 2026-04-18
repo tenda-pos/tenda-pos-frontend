@@ -1,9 +1,9 @@
 <template>
   <div class="min-h-screen bg-gray-50">
-    <div class="mx-auto w-full max-w-[1920px] lg:flex">
+    <div class="w-full lg:flex">
       <!-- Desktop Sidebar -->
       <aside
-        class="hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-screen bg-white border-r border-gray-200 transition-all duration-200"
+        class="hidden lg:flex lg:flex-col lg:fixed lg:left-0 lg:top-0 lg:bottom-0 bg-white border-r border-gray-200 transition-all duration-200 z-40"
         :class="isSidebarExpanded ? 'lg:w-72' : 'lg:w-20'"
         @mouseenter="onDesktopSidebarMouseEnter"
         @mouseleave="onDesktopSidebarMouseLeave"
@@ -12,7 +12,9 @@
           class="h-16 px-4 border-b border-gray-200 flex items-center justify-between gap-2"
         >
           <div class="flex items-center gap-2 min-w-0">
-            <AppLogo :height="40" v-show="isSidebarExpanded" />
+            <router-link :to="dashboardHomePath" aria-label="Go to dashboard">
+              <AppLogo :height="40" v-show="isSidebarExpanded" />
+            </router-link>
           </div>
           <button
             type="button"
@@ -85,7 +87,10 @@
       </aside>
 
       <!-- Main Column -->
-      <div class="min-w-0 flex-1 flex flex-col">
+      <div
+        class="min-w-0 flex-1 flex flex-col transition-[margin] duration-200"
+        :class="isSidebarExpanded ? 'lg:ml-72' : 'lg:ml-20'"
+      >
         <!-- Top Bar -->
         <nav
           aria-label="Top navigation"
@@ -107,7 +112,12 @@
                 </button>
 
                 <div class="flex-shrink-0 flex items-center gap-2 lg:hidden">
-                  <AppLogo :height="32" />
+                  <router-link
+                    :to="dashboardHomePath"
+                    aria-label="Go to dashboard"
+                  >
+                    <AppLogo :height="32" />
+                  </router-link>
                 </div>
               </div>
 
@@ -263,7 +273,9 @@
             <div
               class="h-16 px-4 border-b border-gray-200 flex items-center gap-2"
             >
-              <AppLogo :height="32" />
+              <router-link :to="dashboardHomePath" aria-label="Go to dashboard">
+                <AppLogo :height="32" />
+              </router-link>
             </div>
             <div class="pt-2 pb-3 space-y-1">
               <router-link
@@ -329,10 +341,6 @@
             <div
               class="flex items-center gap-3 self-start sm:self-auto flex-wrap"
             >
-              <OfflineModeIndicator
-                :show-status-dot="true"
-                :show-status-banner="false"
-              />
               <p>Version {{ APP_VERSION }} &bull; {{ BUILD_DATE }}</p>
             </div>
           </div>
@@ -355,7 +363,6 @@ import { useAuthStore } from "@/stores/auth";
 import { useBusinessSettingsStore } from "@/stores/businessSettings";
 import { APP_VERSION, BUILD_DATE } from "@/constants/version";
 import AppLogo from "@/components/AppLogo.vue";
-import OfflineModeIndicator from "@/components/OfflineModeIndicator.vue";
 import { useAppUpdateReset } from "@/composables/useAppUpdateReset";
 import { useVersionCheck } from "@/composables/useVersionCheck";
 
@@ -420,13 +427,6 @@ const onDesktopSidebarMouseLeave = (): void => {
   }
 };
 
-onMounted(() => {
-  const storedValue = localStorage.getItem(SIDEBAR_STATE_KEY);
-  if (storedValue === "true") {
-    isSidebarCollapsed.value = true;
-  }
-});
-
 const showUpdateBadge = computed(
   () => updateAvailable.value && authStore.isAuthenticated,
 );
@@ -442,6 +442,10 @@ const userInitials = computed(() => {
   const name = user.value.username || user.value.email || "";
   return name.substring(0, 2).toUpperCase();
 });
+
+const dashboardHomePath = computed(
+  () => authStore.dashboardPath || "/dashboard",
+);
 
 const roleDisplay = computed(() => {
   if (!user.value) return "";
