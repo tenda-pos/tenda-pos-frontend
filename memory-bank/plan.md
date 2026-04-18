@@ -46,6 +46,11 @@
 
 ## Latest Completed Work
 
+- Sprint 26 (MKT26-FE-02): Added customer `VRN` capture in both customer creation entry points (admin Customers registration modal and cashier POS/cart create-customer modal), and aligned frontend user service/auth types with optional `vrn` fields.
+- Verification: edited frontend files report no new compile/lint issues; repository-wide `tsc` currently fails on pre-existing unrelated errors (e.g., `src/composables/useCurrency.ts` unused imports).
+
+- Confirmed checkout marketer create popup still exposes and submits both `TIN` and `VRN` fields in POS flow.
+
 - Sprint 26 final residue cleanup: removed non-GET offline interception and queued-order error semantics from shared API request interceptor, and cleaned legacy offline wording/database-name handling in cache utility while keeping full IndexedDB cleanup by app namespace.
 - Verification: frontend source grep for offline/PWA runtime symbols returns no matches; `pnpm run type-check` passes.
 

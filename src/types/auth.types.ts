@@ -9,6 +9,7 @@ export interface AuthUser {
   phone?: string;
   customerNumber?: string;
   tinNumber?: string;
+  vrn?: string;
   role: "ADMIN" | "CASHIER" | "SHOPPER" | "MARKETER";
   isActive: boolean;
   mfaEnabled: boolean;

@@ -53,6 +53,7 @@ export class UsersService {
     email: string;
     phone?: string;
     tinNumber?: string;
+    vrn?: string;
   }): Promise<{ message: string }> {
     return apiService.post("/users/create-customer", data);
   }
@@ -71,6 +72,7 @@ export class UsersService {
     email: string;
     phone?: string;
     tinNumber?: string;
+    vrn?: string;
   }): Promise<AuthUser> {
     return apiService.post("/users/shoppers", data);
   }
@@ -81,6 +83,7 @@ export class UsersService {
     email: string;
     phone: string;
     tinNumber?: string;
+    vrn?: string;
   }): Promise<{
     id: string;
     username: string;
@@ -112,6 +115,8 @@ export class UsersService {
       lastName?: string;
       email?: string;
       phone?: string | null;
+      tinNumber?: string | null;
+      vrn?: string | null;
     },
   ): Promise<{ message: string }> {
     return apiService.patch(`/users/shoppers/${id}`, data);
