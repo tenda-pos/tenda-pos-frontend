@@ -509,3 +509,16 @@
 - Detailed sprint-aligned backlog: `docs/tasks/task_list.md`
 - Legacy historical task inventory: `docs/tasks/legacy-task-list.md`
 - Sprint specs: `docs/specs/sprints/`
+
+---
+
+## Sprint 26: Marketer Registration Compliance & App Shell Simplification
+
+| Task ID      | Task                                                                                                     | Priority | Status       | Assigned To | Notes                                                                          |
+| ------------ | -------------------------------------------------------------------------------------------------------- | -------- | ------------ | ----------- | ------------------------------------------------------------------------------ |
+| MKT26-FE-01  | Add optional marketer registration form fields (`TIN`, `Address`, `VRN`) in admin marketer modal         | High     | ✅ Completed | Developer 1 | Added optional form fields and payload wiring in `MarketerManagement.vue`      |
+| MKT26-FE-02  | Add optional marketer registration form fields (`TIN`, `Address`, `VRN`) in POS marketer-create modal    | High     | ✅ Completed | Developer 1 | Added optional form fields and payload wiring in `POS.vue`                     |
+| LYT26-FE-01  | Make dashboard shell full-browser width and enforce a true left, scrollable, collapsible desktop sidebar | High     | ✅ Completed | Developer 1 | Removed max-width; desktop sidebar is fixed-left, scrollable, and collapsible  |
+| LYT26-FE-02  | Make sidebar logo navigate to role dashboard (`admin`, `cashier`, `marketer`, `shopper`)                 | Medium   | ✅ Completed | Developer 1 | Added role-aware logo navigation (`dashboardHomePath`) on desktop and mobile   |
+| CORE26-FE-01 | Remove offline sync bootstrapping and offline UI indicators from active app shell                        | High     | ✅ Completed | Developer 1 | Removed sync manager boot hooks and OfflineModeIndicator from app shell/layout |
+| CORE26-FE-02 | Remove PWA update prompt wiring and Vite PWA plugin configuration/dependency                             | High     | ✅ Completed | Developer 1 | Removed PWA prompt wiring, Vite PWA plugin config, and PWA deps from frontend  |

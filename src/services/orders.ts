@@ -1,5 +1,4 @@
 import { apiService } from "./api";
-import { offlineOrdersStore } from "./offline-orders";
 
 export type OrderStatus =
   | "PENDING"
@@ -119,16 +118,6 @@ export interface PaginatedOrders {
   };
 }
 
-const shouldQueueOrderOnError = (error: any): boolean => {
-  const status = error?.response?.status as number | undefined;
-
-  if (typeof status !== "number") {
-    return true;
-  }
-
-  return status >= 500;
-};
-
 export class OrdersService {
   async getOrders(params?: OrderQuery): Promise<PaginatedOrders> {
     return apiService.get("/orders", { params });
@@ -145,53 +134,12 @@ export class OrdersService {
   async createOrderWithOfflineFallback(
     data: CreateOrderDto,
   ): Promise<CreateOrderResult> {
-    const shouldQueue = !navigator.onLine;
-
-    if (shouldQueue) {
-      const record = await offlineOrdersStore.enqueue(data);
-      return { queued: true, queueId: record.id };
-    }
-
-    try {
-      const order = await this.createOrder(data);
-      return { queued: false, order };
-    } catch (error) {
-      if (!shouldQueueOrderOnError(error)) {
-        throw error;
-      }
-
-      const record = await offlineOrdersStore.enqueue(data);
-      console.warn("Order queued for sync due to network/server issue", error);
-      return { queued: true, queueId: record.id };
-    }
+    const order = await this.createOrder(data);
+    return { queued: false, order };
   }
 
   async syncQueuedOrders(): Promise<{ synced: number; failed: number }> {
-    if (!navigator.onLine) {
-      return { synced: 0, failed: 0 };
-    }
-
-    const queued = await offlineOrdersStore.list();
-    let synced = 0;
-    let failed = 0;
-
-    for (const record of queued) {
-      try {
-        await this.createOrder(record.orderData);
-        await offlineOrdersStore.remove(record.id);
-        synced++;
-      } catch (error) {
-        failed++;
-        await offlineOrdersStore.markFailure(
-          record.id,
-          error instanceof Error
-            ? error.message
-            : "Failed to sync queued order",
-        );
-      }
-    }
-
-    return { synced, failed };
+    return { synced: 0, failed: 0 };
   }
 
   async confirmOrder(id: string): Promise<Order> {

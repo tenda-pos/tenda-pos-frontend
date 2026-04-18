@@ -11,13 +11,9 @@ import { LogoutReason } from "@/types/logout.types";
 import { authService } from "@/services/auth";
 import { tokenStorage } from "@/services/storage";
 import { clearCache, clearAllCookies, clearIndexedDB } from "@/utils/cache";
-import { useSyncManager } from "@/composables/useSyncManager";
 import router from "@/router";
 
 export const useAuthStore = defineStore("auth", () => {
-  // Initialize sync manager
-  const { syncAll, clearOfflineData } = useSyncManager();
-
   // State
   const user = ref<AuthUser | null>(null);
   const accessToken = ref<string | null>(null);
@@ -255,11 +251,6 @@ export const useAuthStore = defineStore("auth", () => {
 
     tokenStorage.setTokens(response.accessToken, response.refreshToken);
 
-    // Trigger offline data sync in background (force to bypass stale lock)
-    syncAll({ force: true }).catch((err) => {
-      console.warn("Background sync failed:", err);
-    });
-
     // Redirect based on role
     const redirectPath = getDashboardPathForRole(
       response.user.role,
@@ -292,13 +283,6 @@ export const useAuthStore = defineStore("auth", () => {
       await clearIndexedDB();
     } catch (err) {
       console.warn("Failed to clear IndexedDB:", err);
-    }
-
-    // Also call the sync manager's clearOfflineData for any additional cleanup
-    try {
-      await clearOfflineData();
-    } catch (err) {
-      console.warn("Failed to clear offline data via sync manager:", err);
     }
   };
 

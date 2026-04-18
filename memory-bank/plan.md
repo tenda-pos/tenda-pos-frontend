@@ -1,6 +1,6 @@
 # Tenda POS Frontend - Implementation Plan
 
-**Last Updated:** 2026-04-16
+**Last Updated:** 2026-04-18
 
 ## Plan Linked to `tasks.md`
 
@@ -45,6 +45,9 @@
 - Record non-obvious decisions in `decisions.md` and optionally long-form in `docs/decisions/`.
 
 ## Latest Completed Work
+
+- Sprint 26 (MKT26-FE-01 to CORE26-FE-02): Added optional marketer registration inputs (`TIN`, `Address`, `VRN`) in admin and POS marketer create flows, switched dashboard shell to full-width with fixed true-left collapsible sidebar, made logos route to role dashboard home, and removed active offline sync/PWA runtime wiring (including Vite PWA plugin/deps).
+- Verification: frontend `pnpm run type-check` passes.
 
 - Sprint 25 (POS-MKT-01 to POS-MKT-05): Added cashier/admin-only marketer selection in POS checkout, threaded marketerId in order create payload, rendered assigned marketer details on receipts, surfaced marketer-order audit notes in admin marketer detail order history, and added inline marketer creation in POS checkout with post-create auto-selection.
 - Verification: frontend `pnpm run type-check` passes.

@@ -1,5 +1,25 @@
 # Tenda POS Changelog
 
+## [Unreleased] - 2026-04-18
+
+### Added - Optional Marketer Compliance Inputs
+
+- Added optional marketer registration fields (`TIN`, `Address`, `VRN`) to admin marketer registration modal and payload wiring
+- Added optional marketer registration fields (`TIN`, `Address`, `VRN`) to POS marketer-create modal and payload wiring
+- Extended frontend marketer service types/payloads to include `tinNumber`, `address`, and `vrn`
+
+### Changed - Dashboard Shell Layout and Sidebar Navigation
+
+- Removed dashboard shell max-width constraint to allow full browser-width app layout
+- Converted desktop sidebar to a fixed true-left collapsible/scrollable sidebar with content margin compensation
+- Added role-aware logo navigation to dashboard home in both desktop and mobile header logos
+
+### Removed - Offline Sync and PWA Runtime Wiring
+
+- Removed app-shell offline indicators and sync manager bootstrapping hooks from `App.vue`, `DashboardLayout.vue`, `main.ts`, and `auth.ts`
+- Disabled order offline queue behavior in active orders service path (`createOrderWithOfflineFallback` now performs direct create)
+- Removed Vite PWA plugin configuration and removed PWA deps from frontend package and lockfile
+
 ## [5.24.1] - 2026-04-16
 
 ### Added - Admin Global Commission Settings UX

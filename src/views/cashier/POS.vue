@@ -1068,6 +1068,45 @@
                 class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
               />
             </div>
+            <div>
+              <label
+                for="marketerTin"
+                class="block text-sm font-medium text-gray-700 mb-1"
+                >TIN</label
+              >
+              <input
+                id="marketerTin"
+                v-model="newMarketer.tinNumber"
+                type="text"
+                class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              />
+            </div>
+            <div>
+              <label
+                for="marketerAddress"
+                class="block text-sm font-medium text-gray-700 mb-1"
+                >Address</label
+              >
+              <input
+                id="marketerAddress"
+                v-model="newMarketer.address"
+                type="text"
+                class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              />
+            </div>
+            <div>
+              <label
+                for="marketerVrn"
+                class="block text-sm font-medium text-gray-700 mb-1"
+                >VRN</label
+              >
+              <input
+                id="marketerVrn"
+                v-model="newMarketer.vrn"
+                type="text"
+                class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+              />
+            </div>
           </div>
 
           <div
@@ -1632,6 +1671,9 @@ const newMarketer = ref({
   lastName: "",
   email: "",
   phone: "",
+  tinNumber: "",
+  address: "",
+  vrn: "",
 });
 const creatingMarketer = ref(false);
 const createMarketerError = ref("");
@@ -2250,6 +2292,9 @@ const createMarketer = async () => {
       lastName: newMarketer.value.lastName || undefined,
       email: newMarketer.value.email,
       phone: newMarketer.value.phone || undefined,
+      tinNumber: newMarketer.value.tinNumber || undefined,
+      address: newMarketer.value.address || undefined,
+      vrn: newMarketer.value.vrn || undefined,
     });
 
     const result = await usersService.searchUsers({
@@ -2278,6 +2323,9 @@ const createMarketer = async () => {
       lastName: "",
       email: "",
       phone: "",
+      tinNumber: "",
+      address: "",
+      vrn: "",
     };
   } catch (error: any) {
     console.error("Failed to create marketer:", error);
