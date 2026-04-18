@@ -1,5 +1,4 @@
-import { LogoutReason } from '@/types/logout.types'
-import { resetDBConnection } from '@/composables/useSyncManager'
+import { LogoutReason } from "@/types/logout.types";
 
 /**
  * Cache clearing utility for managing localStorage, sessionStorage, IndexedDB, and cookies.
@@ -11,11 +10,11 @@ import { resetDBConnection } from '@/composables/useSyncManager'
 
 // Keys that should always be cleared on logout (for explicit clearing)
 const ALWAYS_CLEAR = [
-  'access_token',
-  'refresh_token',
-  'mfa_temp_token',
-  'device_fingerprint'
-]
+  "access_token",
+  "refresh_token",
+  "mfa_temp_token",
+  "device_fingerprint",
+];
 
 /**
  * Clear ALL browser storage completely - localStorage, sessionStorage, IndexedDB, cookies.
@@ -43,7 +42,7 @@ function clearAllCache(): void {
       const key = localStorage.key(i);
       if (key) localStorageKeys.push(key);
     }
-    localStorageKeys.forEach(key => {
+    localStorageKeys.forEach((key) => {
       localStorage.removeItem(key);
     });
 
@@ -53,13 +52,13 @@ function clearAllCache(): void {
       const key = sessionStorage.key(i);
       if (key) sessionStorageKeys.push(key);
     }
-    sessionStorageKeys.forEach(key => {
+    sessionStorageKeys.forEach((key) => {
       sessionStorage.removeItem(key);
     });
 
-    console.log('[Cache] localStorage and sessionStorage cleared');
+    console.log("[Cache] localStorage and sessionStorage cleared");
   } catch (error) {
-    console.error('[Cache] Failed to clear storage:', error);
+    console.error("[Cache] Failed to clear storage:", error);
   }
 }
 
@@ -70,7 +69,7 @@ function clearAllCache(): void {
 export async function clearIndexedDB(): Promise<void> {
   try {
     // Clear the main tendapos-offline database
-    const dbName = 'tendapos-offline';
+    const dbName = "tendapos-offline";
 
     // Delete the entire database (most reliable way to clear all data)
     await new Promise<void>((resolve, reject) => {
@@ -80,36 +79,44 @@ export async function clearIndexedDB(): Promise<void> {
         resolve();
       };
       deleteRequest.onerror = () => {
-        console.error(`[Cache] Failed to delete IndexedDB '${dbName}':`, deleteRequest.error);
-        reject(deleteRequest.error);
+        console.error(
+          `[Cache] Failed to delete IndexedDB '${dbName}':`,
+          deleteRequest.error,
+        );
+        reject(
+          deleteRequest.error ??
+            new Error(`Failed to delete IndexedDB '${dbName}'`),
+        );
       };
       deleteRequest.onblocked = () => {
-        console.warn(`[Cache] IndexedDB '${dbName}' deletion blocked - will retry`);
+        console.warn(
+          `[Cache] IndexedDB '${dbName}' deletion blocked - will retry`,
+        );
         resolve(); // Resolve anyway to not block logout
       };
     });
-
-    // Reset the cached DB connection in useSyncManager so getDB() creates a fresh one
-    resetDBConnection();
 
     // Also attempt to get and clear all object stores if DB exists
     try {
       const databases = await indexedDB.databases();
       for (const dbInfo of databases) {
-        if (dbInfo.name && dbInfo.name.includes('tenda')) {
+        if (dbInfo.name?.includes("tenda")) {
           await new Promise<void>((resolve) => {
             const request = indexedDB.open(dbInfo.name);
             request.onsuccess = (event) => {
               const db = (event.target as IDBOpenDBRequest).result;
               const storeNames = Array.from(db.objectStoreNames);
 
-              storeNames.forEach(storeName => {
+              storeNames.forEach((storeName) => {
                 try {
-                  const transaction = db.transaction(storeName, 'readwrite');
+                  const transaction = db.transaction(storeName, "readwrite");
                   const store = transaction.objectStore(storeName);
                   store.clear();
                 } catch (e) {
-                  console.warn(`[Cache] Failed to clear store ${storeName}:`, e);
+                  console.warn(
+                    `[Cache] Failed to clear store ${storeName}:`,
+                    e,
+                  );
                 }
               });
 
@@ -121,26 +128,29 @@ export async function clearIndexedDB(): Promise<void> {
         }
       }
     } catch (e) {
-      console.warn('[Cache] Could not enumerate IndexedDB databases:', e);
+      console.warn("[Cache] Could not enumerate IndexedDB databases:", e);
     }
   } catch (error) {
-    console.error('[Cache] Failed to clear IndexedDB:', error);
+    console.error("[Cache] Failed to clear IndexedDB:", error);
   }
 }
 
 // Synchronous wrapper for IndexedDB clearing (for use in synchronous contexts)
 export function clearIndexedDBSync(): void {
   try {
-    const dbName = 'tendapos-offline';
+    const dbName = "tendapos-offline";
     const deleteRequest = indexedDB.deleteDatabase(dbName);
     deleteRequest.onsuccess = () => {
       console.log(`[Cache] IndexedDB '${dbName}' deletion initiated`);
     };
     deleteRequest.onerror = () => {
-      console.error(`[Cache] Failed to initiate IndexedDB deletion:`, deleteRequest.error);
+      console.error(
+        `[Cache] Failed to initiate IndexedDB deletion:`,
+        deleteRequest.error,
+      );
     };
   } catch (error) {
-    console.error('[Cache] Failed to clear IndexedDB synchronously:', error);
+    console.error("[Cache] Failed to clear IndexedDB synchronously:", error);
   }
 }
 
@@ -149,13 +159,13 @@ export function clearIndexedDBSync(): void {
  */
 export function clearCacheKeys(keys: string[]): void {
   try {
-    keys.forEach(key => {
-      localStorage.removeItem(key)
-      sessionStorage.removeItem(key)
-    })
-    console.log('[Cache] Cleared keys:', keys)
+    keys.forEach((key) => {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    });
+    console.log("[Cache] Cleared keys:", keys);
   } catch (error) {
-    console.error('[Cache] Failed to clear specific keys:', error)
+    console.error("[Cache] Failed to clear specific keys:", error);
   }
 }
 
@@ -163,7 +173,7 @@ export function clearCacheKeys(keys: string[]): void {
  * Clear all authentication-related cache
  */
 export function clearAuthCache(): void {
-  clearCacheKeys(ALWAYS_CLEAR)
+  clearCacheKeys(ALWAYS_CLEAR);
 }
 
 /**
@@ -172,29 +182,38 @@ export function clearAuthCache(): void {
  */
 export function clearAllCookies(): void {
   try {
-    const cookies = document.cookie.split(';');
-    const hostname = window.location.hostname;
-    const domainParts = hostname.split('.');
+    const cookies = document.cookie.split(";");
+    const hostname = globalThis.location.hostname;
+    const domainParts = hostname.split(".");
 
-    cookies.forEach(cookie => {
-      const eqPos = cookie.indexOf('=');
-      const name = eqPos > -1 ? cookie.substring(0, eqPos).trim() : cookie.trim();
+    cookies.forEach((cookie) => {
+      const eqPos = cookie.indexOf("=");
+      const name =
+        eqPos > -1 ? cookie.substring(0, eqPos).trim() : cookie.trim();
 
       if (!name) return;
 
       // Try multiple path and domain combinations to ensure complete removal
-      const paths = ['/', '/api', '/api/v1', '/admin', '/cashier', '/shopper', '/storefront'];
+      const paths = [
+        "/",
+        "/api",
+        "/api/v1",
+        "/admin",
+        "/cashier",
+        "/shopper",
+        "/storefront",
+      ];
       const domains: string[] = [hostname];
 
       // Add parent domains (e.g., for subdomains)
       if (domainParts.length > 2) {
         for (let i = 0; i < domainParts.length - 1; i++) {
-          domains.push('.' + domainParts.slice(i).join('.'));
+          domains.push("." + domainParts.slice(i).join("."));
         }
       }
 
       // Clear with various combinations
-      paths.forEach(path => {
+      paths.forEach((path) => {
         // Without domain
         document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=${path}`;
         document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=${path};SameSite=Strict`;
@@ -202,7 +221,7 @@ export function clearAllCookies(): void {
         document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=${path};SameSite=None;Secure`;
 
         // With various domains
-        domains.forEach(domain => {
+        domains.forEach((domain) => {
           document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=${path};domain=${domain}`;
           document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=${path};domain=${domain};Secure`;
           document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=${path};domain=${domain};HttpOnly`;
@@ -210,9 +229,9 @@ export function clearAllCookies(): void {
       });
     });
 
-    console.log('[Cache] All cookies cleared');
+    console.log("[Cache] All cookies cleared");
   } catch (error) {
-    console.error('[Cache] Failed to clear cookies:', error);
+    console.error("[Cache] Failed to clear cookies:", error);
   }
 }
 
@@ -226,9 +245,12 @@ export function clearSessionCookies(): void {
 /**
  * Get cache statistics
  */
-export function getCacheStats(): { localStorage: number; sessionStorage: number } {
+export function getCacheStats(): {
+  localStorage: number;
+  sessionStorage: number;
+} {
   return {
     localStorage: localStorage.length,
-    sessionStorage: sessionStorage.length
-  }
+    sessionStorage: sessionStorage.length,
+  };
 }

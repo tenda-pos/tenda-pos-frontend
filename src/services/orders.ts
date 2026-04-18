@@ -19,12 +19,6 @@ export interface OrderItem {
   quantityTypeSnapshot?: "UNIT" | "BOX";
 }
 
-export interface CreateOrderResult {
-  queued: boolean;
-  order?: Order;
-  queueId?: number;
-}
-
 export interface Order {
   id: string;
   customerId?: string;
@@ -129,17 +123,6 @@ export class OrdersService {
 
   async createOrder(data: CreateOrderDto): Promise<Order> {
     return apiService.post("/orders", data);
-  }
-
-  async createOrderWithOfflineFallback(
-    data: CreateOrderDto,
-  ): Promise<CreateOrderResult> {
-    const order = await this.createOrder(data);
-    return { queued: false, order };
-  }
-
-  async syncQueuedOrders(): Promise<{ synced: number; failed: number }> {
-    return { synced: 0, failed: 0 };
   }
 
   async confirmOrder(id: string): Promise<Order> {

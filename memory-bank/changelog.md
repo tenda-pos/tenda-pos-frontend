@@ -19,6 +19,8 @@
 - Removed app-shell offline indicators and sync manager bootstrapping hooks from `App.vue`, `DashboardLayout.vue`, `main.ts`, and `auth.ts`
 - Disabled order offline queue behavior in active orders service path (`createOrderWithOfflineFallback` now performs direct create)
 - Removed Vite PWA plugin configuration and removed PWA deps from frontend package and lockfile
+- Removed legacy offline/PWA files no longer used by runtime (`useSyncManager`, `useNetworkStatus`, `usePWAUpdate`, offline/PWA components, offline order store, and PWA type module)
+- Removed offline queued-order messaging from POS, shopper checkout success, and storefront order success UI
 
 ## [5.24.1] - 2026-04-16
 

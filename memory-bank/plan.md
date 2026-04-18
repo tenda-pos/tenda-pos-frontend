@@ -46,6 +46,9 @@
 
 ## Latest Completed Work
 
+- Sprint 26 follow-up (full cleanup): removed remaining offline queue UX/state in shopper/POS/storefront, switched order placement call sites to direct `createOrder`, removed obsolete offline/PWA files (composables, components, service store, and PWA type declaration), and aligned mobile sidebar logo routing with dashboard navigation behavior.
+- Verification: frontend `pnpm run type-check` and `pnpm run build` pass.
+
 - Sprint 26 (MKT26-FE-01 to CORE26-FE-02): Added optional marketer registration inputs (`TIN`, `Address`, `VRN`) in admin and POS marketer create flows, switched dashboard shell to full-width with fixed true-left collapsible sidebar, made logos route to role dashboard home, and removed active offline sync/PWA runtime wiring (including Vite PWA plugin/deps).
 - Verification: frontend `pnpm run type-check` passes.
 

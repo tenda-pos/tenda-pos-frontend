@@ -273,7 +273,9 @@
             <div
               class="h-16 px-4 border-b border-gray-200 flex items-center gap-2"
             >
-              <AppLogo :height="32" />
+              <router-link :to="dashboardHomePath" aria-label="Go to dashboard">
+                <AppLogo :height="32" />
+              </router-link>
             </div>
             <div class="pt-2 pb-3 space-y-1">
               <router-link
@@ -424,13 +426,6 @@ const onDesktopSidebarMouseLeave = (): void => {
     isSidebarHoverExpanded.value = false;
   }
 };
-
-onMounted(() => {
-  const storedValue = localStorage.getItem(SIDEBAR_STATE_KEY);
-  if (storedValue === "true") {
-    isSidebarCollapsed.value = true;
-  }
-});
 
 const showUpdateBadge = computed(
   () => updateAvailable.value && authStore.isAuthenticated,

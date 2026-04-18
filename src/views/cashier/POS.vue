@@ -1490,14 +1490,6 @@
           <p class="text-gray-500 mb-6">Order #{{ completedOrderNumber }}</p>
 
           <div
-            v-if="queuedOrder"
-            class="bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-xl p-3 mb-4"
-          >
-            Saved offline. This order will sync automatically when the
-            connection is restored.
-          </div>
-
-          <div
             v-if="paymentMethod === PaymentMethod.CASH"
             class="bg-gray-50 rounded-xl p-4 mb-6 border border-gray-100"
           >
@@ -1689,7 +1681,6 @@ const itemsPerPage = ref(25);
 const showSuccessModal = ref(false);
 const completedOrderNumber = ref("");
 const completedOrder = ref<Order | null>(null);
-const queuedOrder = ref(false);
 
 // Barcode scanner integration
 const { enable: enableScanner, disable: disableScanner } = useBarcodeScanner({
@@ -2400,18 +2391,12 @@ const processOrder = async () => {
       idempotencyKey: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
     };
 
-    const result = await ordersService.createOrderWithOfflineFallback(payload);
+    const order = await ordersService.createOrder(payload);
 
     // Show success
     showCheckoutModal.value = false;
-    queuedOrder.value = result.queued;
-    if (result.order) {
-      completedOrderNumber.value = result.order.id.slice(0, 8).toUpperCase();
-      completedOrder.value = result.order;
-    } else {
-      completedOrderNumber.value = `OFFLINE-${Date.now().toString().slice(-6)}`;
-      completedOrder.value = null;
-    }
+    completedOrderNumber.value = order.id.slice(0, 8).toUpperCase();
+    completedOrder.value = order;
     showSuccessModal.value = true;
   } catch (error: any) {
     console.error("Failed to create order", error);
@@ -2429,7 +2414,6 @@ const startNewOrder = () => {
   showSuccessModal.value = false;
   amountTendered.value = "";
   completedOrder.value = null;
-  queuedOrder.value = false;
   selectedCustomer.value = null;
   selectedMarketer.value = null;
   searchInput.value?.focus();
