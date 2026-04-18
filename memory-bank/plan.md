@@ -46,6 +46,9 @@
 
 ## Latest Completed Work
 
+- Sprint 26 final residue cleanup: removed non-GET offline interception and queued-order error semantics from shared API request interceptor, and cleaned legacy offline wording/database-name handling in cache utility while keeping full IndexedDB cleanup by app namespace.
+- Verification: frontend source grep for offline/PWA runtime symbols returns no matches; `pnpm run type-check` passes.
+
 - Sprint 26 follow-up (full cleanup): removed remaining offline queue UX/state in shopper/POS/storefront, switched order placement call sites to direct `createOrder`, removed obsolete offline/PWA files (composables, components, service store, and PWA type declaration), and aligned mobile sidebar logo routing with dashboard navigation behavior.
 - Verification: frontend `pnpm run type-check` and `pnpm run build` pass.
 

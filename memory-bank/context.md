@@ -9,6 +9,7 @@
   - Completed Sprint 26 marketer registration form updates in admin and POS (`TIN`, `Address`, `VRN`) with payload/service wiring
   - Completed Sprint 26 app shell updates: full-width layout, true-left fixed/collapsible/scrollable sidebar, and role-aware clickable logos to dashboard
   - Completed full cleanup for offline sync/PWA: removed queued-order UX flows, removed offline/PWA runtime files, and retained direct online order flow only
+  - Completed residue cleanup for offline/PWA semantics in shared utilities: removed offline request interception from API client and removed legacy offline wording in cache cleanup utility
   - Added frontend marketer service coverage for global marketer settings (`getSettings`, `updateSettings`)
   - Added admin marketer management controls for global commission settings (modal + form + save flow)
   - Added always-visible global commission summary card on marketer management screen

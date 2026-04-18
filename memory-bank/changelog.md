@@ -21,6 +21,8 @@
 - Removed Vite PWA plugin configuration and removed PWA deps from frontend package and lockfile
 - Removed legacy offline/PWA files no longer used by runtime (`useSyncManager`, `useNetworkStatus`, `usePWAUpdate`, offline/PWA components, offline order store, and PWA type module)
 - Removed offline queued-order messaging from POS, shopper checkout success, and storefront order success UI
+- Removed residual offline runtime interception from shared API client request interceptor (`src/services/api.ts`)
+- Removed legacy offline database naming/wording from IndexedDB cleanup utility while preserving full app-cache wipe behavior (`src/utils/cache.ts`)
 
 ## [5.24.1] - 2026-04-16
 

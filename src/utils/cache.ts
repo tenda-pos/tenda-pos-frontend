@@ -64,39 +64,11 @@ function clearAllCache(): void {
 
 /**
  * Clear ALL IndexedDB databases and object stores.
- * This ensures offline data, sync metadata, and queued orders are completely removed.
+ * This ensures any app-cached data is completely removed.
  */
 export async function clearIndexedDB(): Promise<void> {
   try {
-    // Clear the main tendapos-offline database
-    const dbName = "tendapos-offline";
-
-    // Delete the entire database (most reliable way to clear all data)
-    await new Promise<void>((resolve, reject) => {
-      const deleteRequest = indexedDB.deleteDatabase(dbName);
-      deleteRequest.onsuccess = () => {
-        console.log(`[Cache] IndexedDB database '${dbName}' deleted`);
-        resolve();
-      };
-      deleteRequest.onerror = () => {
-        console.error(
-          `[Cache] Failed to delete IndexedDB '${dbName}':`,
-          deleteRequest.error,
-        );
-        reject(
-          deleteRequest.error ??
-            new Error(`Failed to delete IndexedDB '${dbName}'`),
-        );
-      };
-      deleteRequest.onblocked = () => {
-        console.warn(
-          `[Cache] IndexedDB '${dbName}' deletion blocked - will retry`,
-        );
-        resolve(); // Resolve anyway to not block logout
-      };
-    });
-
-    // Also attempt to get and clear all object stores if DB exists
+    // Delete all IndexedDB databases associated with this app namespace.
     try {
       const databases = await indexedDB.databases();
       for (const dbInfo of databases) {
@@ -121,6 +93,20 @@ export async function clearIndexedDB(): Promise<void> {
               });
 
               db.close();
+
+              const deleteRequest = indexedDB.deleteDatabase(dbInfo.name);
+              deleteRequest.onsuccess = () => {
+                console.log(
+                  `[Cache] IndexedDB database '${dbInfo.name}' deleted`,
+                );
+              };
+              deleteRequest.onerror = () => {
+                console.warn(
+                  `[Cache] Failed to delete IndexedDB '${dbInfo.name}':`,
+                  deleteRequest.error,
+                );
+              };
+
               resolve();
             };
             request.onerror = () => resolve();
@@ -137,21 +123,7 @@ export async function clearIndexedDB(): Promise<void> {
 
 // Synchronous wrapper for IndexedDB clearing (for use in synchronous contexts)
 export function clearIndexedDBSync(): void {
-  try {
-    const dbName = "tendapos-offline";
-    const deleteRequest = indexedDB.deleteDatabase(dbName);
-    deleteRequest.onsuccess = () => {
-      console.log(`[Cache] IndexedDB '${dbName}' deletion initiated`);
-    };
-    deleteRequest.onerror = () => {
-      console.error(
-        `[Cache] Failed to initiate IndexedDB deletion:`,
-        deleteRequest.error,
-      );
-    };
-  } catch (error) {
-    console.error("[Cache] Failed to clear IndexedDB synchronously:", error);
-  }
+  void clearIndexedDB();
 }
 
 /**
