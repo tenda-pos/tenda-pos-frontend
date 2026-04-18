@@ -2,7 +2,7 @@
 
 **Project:** tenda-pos-frontend
 **Version:** v5.24.1 (updated 2026-04-16)
-**Last Updated:** 2026-04-16
+**Last Updated:** 2026-04-18
 **Team Size:** Cross-functional
 
 ---
@@ -12,6 +12,17 @@
 - 🔴 **Not Started** - Task has not been started
 - 🟡 **In Progress** - Task is currently being worked on or pending verification
 - ✅ **Completed** - Task is finished and validated
+
+---
+
+## Sprint 26: Marketer/Customer Registration Compliance & Shell Cleanup
+
+| Task ID      | Description                                                                               | Priority | Status       |
+| ------------ | ----------------------------------------------------------------------------------------- | -------- | ------------ |
+| MKT26-FE-01  | Add optional marketer registration fields (`TIN`, `Address`, `VRN`) in admin/POS flows    | High     | ✅ Completed |
+| CORE26-FE-01 | Move app shell to full-width layout with true left collapsible sidebar                    | High     | ✅ Completed |
+| CORE26-FE-02 | Remove active offline sync/PWA runtime wiring and stale references                        | High     | ✅ Completed |
+| MKT26-FE-02  | Add customer VRN input support in admin customers page and POS/cart customer-create modal | High     | ✅ Completed |
 
 ---
 
