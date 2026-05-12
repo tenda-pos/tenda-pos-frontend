@@ -2,8 +2,13 @@ name: Create GitHub Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - main
+    paths:
+      - 'package.json'
+      - 'CHANGELOG.md'
+      - '.github/workflows/create-release.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,15 +18,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
-      - name: Extract version from tag
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Extract version from package.json
         id: version
         run: |
-          VERSION=${GITHUB_REF#refs/tags/v}
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
           echo "Version: $VERSION"
 
       - name: Extract changelog for this version
@@ -39,7 +51,7 @@ jobs:
             ' CHANGELOG.md)
             
             if [ -z "$CHANGELOG" ]; then
-              CHANGELOG="See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/CHANGELOG.md) for details."
+              CHANGELOG="See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for details."
             fi
           else
             CHANGELOG="No changelog available."
@@ -55,15 +67,30 @@ jobs:
             echo EOF
           } >> $GITHUB_OUTPUT
 
+      - name: Create and push release tag if missing
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists on origin."
+            exit 0
+          fi
+
+          git tag "$TAG" "${GITHUB_SHA}"
+          git push origin "refs/tags/$TAG"
+
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 9
 
-      - name: Setup Node.js
+      - name: Setup Node.js for build
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -81,7 +108,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           name: Frontend v${{ steps.version.outputs.version }}
           body: |
             ## 🚀 Tenda POS Frontend v${{ steps.version.outputs.version }}
@@ -104,7 +132,7 @@ jobs:
             # Clone the repository
             git clone https://github.com/${{ github.repository }}.git
             cd tenda-pos-frontend
-            git checkout ${{ github.ref_name }}
+            git checkout ${{ steps.version.outputs.tag }}
             
             # Install dependencies
             pnpm install
@@ -126,12 +154,14 @@ jobs:
             
             ---
             
-            **Full Changelog**: https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/CHANGELOG.md
+            **Full Changelog**: https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md
           files: |
             tenda-pos-frontend-v${{ steps.version.outputs.version }}.tar.gz
           draft: false
           prerelease: false
-          generate_release_notes: true
+          generate_release_notes: false
+          append_body: false
+          make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -140,6 +170,6 @@ jobs:
           echo "✅ Release created successfully!" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Version:** v${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
-          echo "**Tag:** ${{ github.ref_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Tag:** ${{ steps.version.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "🔗 [View Release](https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }})" >> $GITHUB_STEP_SUMMARY
+          echo "🔗 [View Release](https://github.com/${{ github.repository }}/releases/tag/${{ steps.version.outputs.tag }})" >> $GITHUB_STEP_SUMMARY

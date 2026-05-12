@@ -1,6 +1,6 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import { authGuard } from './guards'
-import { useBusinessSettingsStore } from '@/stores/businessSettings'
+import { createRouter, createWebHistory } from "vue-router";
+import { authGuard } from "./guards";
+import { useBusinessSettingsStore } from "@/stores/businessSettings";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -68,6 +68,15 @@ const router = createRouter({
       meta: {
         guest: true,
         title: "Activate Account - Tenda POS",
+      },
+    },
+    {
+      path: "/marketer/verify",
+      name: "marketer-verify",
+      component: () => import("../views/MarketerVerify.vue"),
+      meta: {
+        guest: true,
+        title: "Verify Marketer Account - Tenda POS",
       },
     },
     {
@@ -264,6 +273,14 @@ const router = createRouter({
           },
         },
         {
+          path: "reports/expenses",
+          name: "admin-expense-reports",
+          component: () => import("../views/admin/reports/ExpenseReports.vue"),
+          meta: {
+            title: "Expense Reports - Tenda POS",
+          },
+        },
+        {
           path: "reports/inventory",
           name: "admin-inventory-reports",
           component: () =>
@@ -273,11 +290,21 @@ const router = createRouter({
           },
         },
         {
-          path: "shoppers",
-          name: "admin-shoppers",
-          component: () => import("../views/admin/Shoppers.vue"),
+          path: "marketers",
+          name: "admin-marketers",
+          component: () =>
+            import("../views/admin/marketers/MarketerManagement.vue"),
           meta: {
-            title: "Shoppers - Tenda POS",
+            title: "Marketers - Tenda POS",
+          },
+        },
+        {
+          path: "marketers/:id",
+          name: "admin-marketer-detail",
+          component: () =>
+            import("../views/admin/marketers/MarketerDetail.vue"),
+          meta: {
+            title: "Marketer Details - Tenda POS",
           },
         },
         {
@@ -302,6 +329,38 @@ const router = createRouter({
           component: () => import("../views/admin/Discounts.vue"),
           meta: {
             title: "Discounts - Tenda POS",
+          },
+        },
+        {
+          path: "expenses",
+          name: "admin-expenses",
+          component: () => import("../views/admin/Expenses.vue"),
+          meta: {
+            title: "Expenses - Tenda POS",
+          },
+        },
+        {
+          path: "expenses/:id",
+          name: "admin-expense-detail",
+          component: () => import("../views/admin/ExpenseDetail.vue"),
+          meta: {
+            title: "Expense Details - Tenda POS",
+          },
+        },
+        {
+          path: "budgets",
+          name: "admin-budgets",
+          component: () => import("../views/admin/Budgets.vue"),
+          meta: {
+            title: "Budgets - Tenda POS",
+          },
+        },
+        {
+          path: "recurring-expenses",
+          name: "admin-recurring-expenses",
+          component: () => import("../views/admin/RecurringTemplates.vue"),
+          meta: {
+            title: "Recurring Expenses - Tenda POS",
           },
         },
         {
@@ -366,6 +425,22 @@ const router = createRouter({
             title: "Orders - Tenda POS",
           },
         },
+        {
+          path: "expenses",
+          name: "cashier-expenses",
+          component: () => import("../views/admin/Expenses.vue"),
+          meta: {
+            title: "Expenses - Tenda POS",
+          },
+        },
+        {
+          path: "expenses/:id",
+          name: "cashier-expense-detail",
+          component: () => import("../views/admin/ExpenseDetail.vue"),
+          meta: {
+            title: "Expense Details - Tenda POS",
+          },
+        },
       ],
     },
     // Common authenticated routes
@@ -424,6 +499,44 @@ const router = createRouter({
         },
       ],
     },
+    // Marketer routes
+    {
+      path: "/marketer",
+      meta: {
+        requiresAuth: true,
+        roles: ["MARKETER"],
+      },
+      children: [
+        {
+          path: "",
+          redirect: "/marketer/dashboard",
+        },
+        {
+          path: "dashboard",
+          name: "marketer-dashboard",
+          component: () => import("../views/marketer/Dashboard.vue"),
+          meta: {
+            title: "Marketer Dashboard - Tenda POS",
+          },
+        },
+        {
+          path: "pos",
+          name: "marketer-pos",
+          component: () => import("../views/cashier/POS.vue"),
+          meta: {
+            title: "POS Register - Tenda POS",
+          },
+        },
+        {
+          path: "orders",
+          name: "marketer-orders",
+          component: () => import("../views/Orders.vue"),
+          meta: {
+            title: "Orders - Tenda POS",
+          },
+        },
+      ],
+    },
     // Legacy routes for compatibility
     {
       path: "/about",
@@ -450,12 +563,15 @@ router.beforeEach(authGuard);
 
 // Update document title based on route meta
 router.afterEach((to) => {
-  const settingsStore = useBusinessSettingsStore()
-  const businessName = settingsStore.businessName || 'Tenda POS'
-  
+  const settingsStore = useBusinessSettingsStore();
+  const businessName = settingsStore.businessName || "Tenda POS";
+
   if (to.meta.title) {
-    document.title = (to.meta.title as string).replace('Tenda POS', businessName)
+    document.title = (to.meta.title as string).replace(
+      "Tenda POS",
+      businessName,
+    );
   }
 });
 
-export default router
+export default router;

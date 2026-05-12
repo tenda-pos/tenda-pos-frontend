@@ -179,6 +179,29 @@
               </div>
             </div>
 
+            <div>
+              <div class="flex items-start justify-between rounded-lg border border-gray-200 p-4">
+                <div class="pr-4">
+                  <label for="allow-bulk-product-image-update" class="text-sm font-medium text-gray-900">
+                    Enable Bulk Product Image Override
+                  </label>
+                  <p class="mt-1 text-sm text-gray-500">
+                    Show the bulk image action in Product Inventory so Admin can apply one generic image to selected products.
+                  </p>
+                </div>
+                <label for="allow-bulk-product-image-update" class="relative inline-flex items-center cursor-pointer">
+                  <input
+                    id="allow-bulk-product-image-update"
+                    v-model="businessForm.allowBulkProductImageUpdate"
+                    type="checkbox"
+                    class="sr-only peer"
+                    @change="markTabAsDirty('business')"
+                  />
+                  <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-blue-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:border-gray-300 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
+                </label>
+              </div>
+            </div>
+
             <!-- Address -->
             <div>
               <label for="business-address" class="block text-sm font-medium text-gray-700 mb-1">Address</label>
@@ -292,6 +315,189 @@
                 @input="markTabAsDirty('business')"
               ></textarea>
               <p class="text-xs text-gray-500 mt-1">This message will appear at the bottom of all receipts.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appearance Tab (TASK-210, TASK-211) -->
+        <div v-if="currentTab === 'appearance'" class="p-6">
+          <h2 class="text-lg font-medium text-gray-900 mb-4">Appearance Settings</h2>
+          <p class="text-sm text-gray-500 mb-6">
+            Customize the look and feel of your POS interface.
+          </p>
+
+          <div class="space-y-6">
+            <!-- Theme Mode -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-3" for="theme-mode-group">Theme Mode</label>
+              <div id="theme-mode-group" class="flex gap-4" role="radiogroup" aria-label="Theme Mode">
+                <button
+                  @click="businessForm.themeMode = 'light'; markTabAsDirty('appearance')"
+                  :class="[
+                    'flex-1 py-3 px-4 rounded-lg border-2 transition-all',
+                    businessForm.themeMode === 'light'
+                      ? 'border-primary-500 bg-primary-50 text-primary-700'
+                      : 'border-gray-200 hover:border-gray-300'
+                  ]"
+                >
+                  <i class="ti ti-sun text-xl mb-1"></i>
+                  <div class="text-sm font-medium">Light</div>
+                </button>
+                <button
+                  @click="businessForm.themeMode = 'dark'; markTabAsDirty('appearance')"
+                  :class="[
+                    'flex-1 py-3 px-4 rounded-lg border-2 transition-all',
+                    businessForm.themeMode === 'dark'
+                      ? 'border-primary-500 bg-primary-50 text-primary-700'
+                      : 'border-gray-200 hover:border-gray-300'
+                  ]"
+                >
+                  <i class="ti ti-moon text-xl mb-1"></i>
+                  <div class="text-sm font-medium">Dark</div>
+                </button>
+                <button
+                  @click="businessForm.themeMode = 'system'; markTabAsDirty('appearance')"
+                  :class="[
+                    'flex-1 py-3 px-4 rounded-lg border-2 transition-all',
+                    businessForm.themeMode === 'system'
+                      ? 'border-primary-500 bg-primary-50 text-primary-700'
+                      : 'border-gray-200 hover:border-gray-300'
+                  ]"
+                >
+                  <i class="ti ti-device-desktop text-xl mb-1"></i>
+                  <div class="text-sm font-medium">System</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Primary Color -->
+            <div>
+              <label for="primary-color" class="block text-sm font-medium text-gray-700 mb-2">
+                Primary Brand Color
+              </label>
+              <div class="flex items-center gap-3">
+                <input
+                  id="primary-color"
+                  v-model="businessForm.primaryColor"
+                  type="color"
+                  class="w-12 h-10 rounded border border-gray-300 cursor-pointer"
+                  @change="markTabAsDirty('appearance')"
+                />
+                <input
+                  v-model="businessForm.primaryColor"
+                  type="text"
+                  maxlength="7"
+                  class="w-32 border-gray-300 rounded-md text-sm"
+                  @input="markTabAsDirty('appearance')"
+                />
+              </div>
+            </div>
+
+            <!-- Accent Color -->
+            <div>
+              <label for="accent-color" class="block text-sm font-medium text-gray-700 mb-2">
+                Accent Color
+              </label>
+              <div class="flex items-center gap-3">
+                <input
+                  id="accent-color"
+                  v-model="businessForm.accentColor"
+                  type="color"
+                  class="w-12 h-10 rounded border border-gray-300 cursor-pointer"
+                  @change="markTabAsDirty('appearance')"
+                />
+                <input
+                  v-model="businessForm.accentColor"
+                  type="text"
+                  maxlength="7"
+                  class="w-32 border-gray-300 rounded-md text-sm"
+                  @input="markTabAsDirty('appearance')"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Receipt Tab (TASK-212, TASK-213, TASK-214, TASK-215) -->
+        <div v-if="currentTab === 'receipt'" class="p-6">
+          <h2 class="text-lg font-medium text-gray-900 mb-4">Receipt Settings</h2>
+          <p class="text-sm text-gray-500 mb-6">
+            Customize receipt design, numbering, and display options.
+          </p>
+
+          <div class="space-y-6">
+            <!-- Receipt Design Template -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-3" for="receipt-design-group">Receipt Design Template</label>
+              <div id="receipt-design-group" class="grid grid-cols-1 md:grid-cols-3 gap-4" role="radiogroup" aria-label="Receipt Design Template">
+                <button
+                  @click="businessForm.receiptDesign = 'modern'; markTabAsDirty('receipt')"
+                  :class="[
+                    'p-4 rounded-lg border-2 transition-all text-left',
+                    businessForm.receiptDesign === 'modern'
+                      ? 'border-primary-500 bg-primary-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                  ]"
+                >
+                  <div class="font-medium mb-1">Modern</div>
+                  <div class="text-sm text-gray-500">Clean, contemporary design with bold headers</div>
+                </button>
+                <button
+                  @click="businessForm.receiptDesign = 'classic'; markTabAsDirty('receipt')"
+                  :class="[
+                    'p-4 rounded-lg border-2 transition-all text-left',
+                    businessForm.receiptDesign === 'classic'
+                      ? 'border-primary-500 bg-primary-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                  ]"
+                >
+                  <div class="font-medium mb-1">Classic</div>
+                  <div class="text-sm text-gray-500">Traditional receipt layout with borders</div>
+                </button>
+                <button
+                  @click="businessForm.receiptDesign = 'minimal'; markTabAsDirty('receipt')"
+                  :class="[
+                    'p-4 rounded-lg border-2 transition-all text-left',
+                    businessForm.receiptDesign === 'minimal'
+                      ? 'border-primary-500 bg-primary-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                  ]"
+                >
+                  <div class="font-medium mb-1">Minimal</div>
+                  <div class="text-sm text-gray-500">Simple, compact design with minimal styling</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Receipt Number Prefix -->
+            <div>
+              <label for="receipt-prefix" class="block text-sm font-medium text-gray-700 mb-1">
+                Receipt Number Prefix
+              </label>
+              <input
+                id="receipt-prefix"
+                v-model="businessForm.receiptNumberPrefix"
+                type="text"
+                maxlength="10"
+                class="w-full md:w-48 border-gray-300 rounded-md"
+                @input="markTabAsDirty('receipt')"
+              />
+              <p class="text-xs text-gray-500 mt-1">
+                Example: {{ businessForm.receiptNumberPrefix }}001, {{ businessForm.receiptNumberPrefix }}002
+              </p>
+            </div>
+
+            <!-- Salesperson Label Info -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div class="flex items-start gap-3">
+                <i class="ti ti-info-circle text-blue-500 mt-0.5"></i>
+                <div>
+                  <p class="text-sm font-medium text-blue-900">Receipt Label</p>
+                  <p class="text-sm text-blue-700">
+                    Receipts will display "Salesperson" instead of "Served by" for the staff member who processed the order.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -555,9 +761,9 @@
           Discard Changes
         </button>
         <button
-          v-if="currentTab === 'business'"
+          v-if="currentTab === 'business' || currentTab === 'appearance' || currentTab === 'receipt'"
           @click="saveBusinessSettings"
-          :disabled="!tabHasUnsavedChanges('business') || saving"
+          :disabled="!tabHasUnsavedChanges(currentTab) || saving"
           class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <i v-if="saving" class="ti ti-loader animate-spin mr-2"></i>
@@ -655,6 +861,8 @@ const { user, logout } = useAuth()
 const tabs = [
   { key: 'profile', name: 'Profile', icon: 'ti ti-user' },
   { key: 'business', name: 'Business', icon: 'ti ti-building-store' },
+  { key: 'appearance', name: 'Appearance', icon: 'ti ti-palette' },
+  { key: 'receipt', name: 'Receipt', icon: 'ti ti-receipt' },
   { key: 'security', name: 'Security', icon: 'ti ti-shield' },
   { key: 'currency', name: 'Currency', icon: 'ti ti-currency' },
   { key: 'payment', name: 'Payment', icon: 'ti ti-credit-card' },
@@ -726,6 +934,14 @@ const businessSettings = ref<BusinessSettings>({
   vatPercentage: 0,
   receiptPaperSize: '80mm',
   markupCalculationMode: 'flexible',
+  // Theme settings
+  themeMode: 'light',
+  primaryColor: '#4F46E5',
+  accentColor: '#10B981',
+  // Receipt settings
+  receiptDesign: 'modern',
+  receiptNumberPrefix: 'REC-',
+  allowBulkProductImageUpdate: false,
 })
 const businessForm = ref({
   name: '',
@@ -739,6 +955,14 @@ const businessForm = ref({
   vatPercentage: 0,
   receiptPaperSize: '80mm',
   markupCalculationMode: 'flexible',
+  // Theme settings
+  themeMode: 'light' as 'light' | 'dark' | 'system',
+  primaryColor: '#4F46E5',
+  accentColor: '#10B981',
+  // Receipt settings
+  receiptDesign: 'modern' as 'modern' | 'classic' | 'minimal',
+  receiptNumberPrefix: 'REC-',
+  allowBulkProductImageUpdate: false,
 })
 const logoFile = ref<File | null>(null)
 const logoPreview = ref<string | null>(null)
@@ -841,7 +1065,7 @@ const discardAndContinue = () => {
 const saveAndContinue = async () => {
   if (currentTab.value === 'currency') {
     await saveCurrencySettings()
-  } else if (currentTab.value === 'business') {
+  } else if (currentTab.value === 'business' || currentTab.value === 'appearance' || currentTab.value === 'receipt') {
     await saveBusinessSettings()
   }
   
@@ -855,7 +1079,7 @@ const saveAndContinue = async () => {
 const discardTabChanges = (tabKey: string) => {
   if (tabKey === 'currency') {
     currencyForm.value.selectedCurrency = currencySettings.value.activeCurrency
-  } else if (tabKey === 'business') {
+  } else if (tabKey === 'business' || tabKey === 'appearance' || tabKey === 'receipt') {
     businessForm.value = {
       name: businessSettings.value.name,
       address: businessSettings.value.address || '',
@@ -868,6 +1092,12 @@ const discardTabChanges = (tabKey: string) => {
       vatPercentage: businessSettings.value.vatPercentage,
       receiptPaperSize: businessSettings.value.receiptPaperSize || '80mm',
       markupCalculationMode: businessSettings.value.markupCalculationMode || 'flexible',
+      themeMode: businessSettings.value.themeMode || 'light',
+      primaryColor: businessSettings.value.primaryColor || '#4F46E5',
+      accentColor: businessSettings.value.accentColor || '#10B981',
+      receiptDesign: businessSettings.value.receiptDesign || 'modern',
+      receiptNumberPrefix: businessSettings.value.receiptNumberPrefix || 'REC-',
+      allowBulkProductImageUpdate: businessSettings.value.allowBulkProductImageUpdate ?? false,
     }
     logoPreview.value = businessForm.value.logoUrl
     placeholderPreview.value = businessForm.value.defaultProductPlaceholderUrl
@@ -908,6 +1138,12 @@ const loadBusinessSettings = async () => {
       vatPercentage: businessSettings.value.vatPercentage,
       receiptPaperSize: businessSettings.value.receiptPaperSize || '80mm',
       markupCalculationMode: businessSettings.value.markupCalculationMode || 'flexible',
+      themeMode: businessSettings.value.themeMode || 'light',
+      primaryColor: businessSettings.value.primaryColor || '#4F46E5',
+      accentColor: businessSettings.value.accentColor || '#10B981',
+      receiptDesign: businessSettings.value.receiptDesign || 'modern',
+      receiptNumberPrefix: businessSettings.value.receiptNumberPrefix || 'REC-',
+      allowBulkProductImageUpdate: businessSettings.value.allowBulkProductImageUpdate ?? false,
     }
     if (businessForm.value.logoUrl) {
       logoPreview.value = businessForm.value.logoUrl

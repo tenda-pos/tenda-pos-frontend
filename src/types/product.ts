@@ -35,6 +35,8 @@ export interface Product {
   sku: string;
   barcode?: string;
   price: number;
+  unitPrice?: number; // Price for individual units
+  boxPrice?: number;  // Price for boxes
   costPrice?: number;
   markupType?: "percentage" | "fixed";
   markupValue?: number;
@@ -47,10 +49,12 @@ export interface Product {
   isActive: boolean;
   trackStock: boolean;
   stockQuantity: number;
+  unitStockQuantity: number;
+  boxStockQuantity: number;
   lowStockThreshold: number;
   vatPercentage?: number;
   vatExempt?: boolean;
-  vatRateType?: "STANDARD" | "REDUCED" | "ZERO_RATED";
+  vatRateType?: "STANDARD" | "REDUCED" | "ZERO_RATED" | "EXEMPT";
   quantityType?: "UNIT" | "BOX";
   createdAt: string;
   updatedAt: string;
@@ -62,6 +66,8 @@ export interface CreateProductDto {
   sku?: string;
   barcode?: string;
   price: number;
+  unitPrice?: number; // Price for individual units
+  boxPrice?: number;  // Price for boxes
   costPrice?: number;
   markupType?: "percentage" | "fixed";
   markupValue?: number;
@@ -69,10 +75,12 @@ export interface CreateProductDto {
   isActive?: boolean;
   trackStock?: boolean;
   stockQuantity?: number;
+  unitStockQuantity?: number;
+  boxStockQuantity?: number;
   lowStockThreshold?: number;
   vatPercentage?: number;
   vatExempt?: boolean;
-  vatRateType?: "STANDARD" | "REDUCED" | "ZERO_RATED";
+  vatRateType?: "STANDARD" | "REDUCED" | "ZERO_RATED" | "EXEMPT";
   quantityType?: "UNIT" | "BOX";
   images?: ProductImage[];
   bulkPrices?: BulkPrice[];

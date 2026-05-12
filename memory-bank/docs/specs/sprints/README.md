@@ -41,12 +41,12 @@
 
 ### Sprint Overview
 
-| Sprint | Focus | Tasks | Effort | Priority | Status | Progress |
-|--------|-------|-------|--------|----------|--------|----------|
-| Sprint 7 | Payment Integration | 22 | 65h | Critical | Not Started | 0/22 |
-| Sprint 8 | Real-time Features | 18 | 55h | High | Not Started | 0/18 |
-| Sprint 9 | Performance & UX | 20 | 60h | High | Not Started | 0/20 |
-| Sprint 10 | Security & Testing | 25 | 70h | Critical | Not Started | 0/25 |
+| Sprint    | Focus               | Tasks | Effort | Priority | Status      | Progress |
+| --------- | ------------------- | ----- | ------ | -------- | ----------- | -------- |
+| Sprint 7  | Payment Integration | 22    | 65h    | Critical | Not Started | 0/22     |
+| Sprint 8  | Real-time Features  | 18    | 55h    | High     | Not Started | 0/18     |
+| Sprint 9  | Performance & UX    | 20    | 60h    | High     | Not Started | 0/20     |
+| Sprint 10 | Security & Testing  | 25    | 70h    | Critical | Not Started | 0/25     |
 
 **Total Estimated Effort**: 250 hours (~6.25 weeks at 40h/week)
 
@@ -57,7 +57,7 @@
 3. **Performance & UX**: Dark mode, mobile optimization, accessibility, keyboard shortcuts
 4. **Security & Testing**: >90% coverage, penetration testing, E2E tests, production deployment
 
-See backend [Phase 5 Plan](../../../tenda-pos-backend/memory-bank/sprints/phase-5-plan.md) for detailed task breakdown.
+See backend [Phase 5 Plan](../../../../../tenda-pos-backend/memory-bank/docs/specs/sprints/phase-5-plan.md) for detailed task breakdown.
 
 ### Pre-Phase 4 Completed Features
 
@@ -335,9 +335,9 @@ Add notes for blocked or in-progress tasks:
 ### Documentation
 
 - [Implementation Plan](../implementation-plan-phase4.md) - Complete feature breakdown
-- [Tasks](../docs/tasks.md) - All tasks across all phases
-- [Context](../context.md) - Current project status
-- [Changelog](../changelog.md) - Version history
+- [Tasks](../../tasks/task_list.md) - All tasks across all phases
+- [Context](../../../context.md) - Current project status
+- [Changelog](../../../changelog.md) - Version history
 
 ### Tools
 

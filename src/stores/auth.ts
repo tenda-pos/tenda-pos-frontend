@@ -1,23 +1,19 @@
-import { defineStore } from 'pinia'
-import { ref, computed, readonly } from 'vue'
+import { defineStore } from "pinia";
+import { ref, computed, readonly } from "vue";
 import type {
   AuthResponse,
   AuthUser,
   LoginCredentials,
   LoginWithPinCredentials,
-} from '@/types/auth.types'
-import type { CreateUserDto } from '@/types/user.types'
+} from "@/types/auth.types";
+import type { CreateUserDto } from "@/types/user.types";
 import { LogoutReason } from "@/types/logout.types";
-import { authService } from '@/services/auth'
-import { tokenStorage } from '@/services/storage'
-import { clearCache, clearSessionCookies } from "@/utils/cache";
-import { useSyncManager } from "@/composables/useSyncManager";
-import router from '@/router'
+import { authService } from "@/services/auth";
+import { tokenStorage } from "@/services/storage";
+import { clearCache, clearAllCookies, clearIndexedDB } from "@/utils/cache";
+import router from "@/router";
 
-export const useAuthStore = defineStore('auth', () => {
-  // Initialize sync manager
-  const { syncAll, clearOfflineData } = useSyncManager();
-
+export const useAuthStore = defineStore("auth", () => {
   // State
   const user = ref<AuthUser | null>(null);
   const accessToken = ref<string | null>(null);
@@ -27,11 +23,22 @@ export const useAuthStore = defineStore('auth', () => {
   const mfaTempToken = ref<string | null>(null);
   const lastLogoutReason = ref<LogoutReason | null>(null);
 
+  const isApprovedMarketerStatus = (status?: string): boolean => {
+    return (status ?? "").toUpperCase() === "APPROVED";
+  };
+
   // Getters
   const isAuthenticated = computed(() => !!accessToken.value && !!user.value);
   const isAdmin = computed(() => user.value?.role === "ADMIN");
   const isCashier = computed(() => user.value?.role === "CASHIER");
   const isShopper = computed(() => user.value?.role === "SHOPPER");
+  const isMarketer = computed(() => user.value?.role === "MARKETER");
+  const dashboardPath = computed(() => {
+    if (user.value?.role === "MARKETER") {
+      return "/marketer/dashboard";
+    }
+    return getDashboardPathForRole(user.value?.role);
+  });
   const hasPin = computed(() => (user.value as any)?.pinEnabled ?? false);
   const hasMfa = computed(() => user.value?.mfaEnabled ?? false);
 
@@ -50,7 +57,7 @@ export const useAuthStore = defineStore('auth', () => {
       } catch (err) {
         console.error("Failed to fetch current user:", err);
         // Token is invalid, clear everything
-        clearAuth();
+        await clearAuth(LogoutReason.TOKEN_INVALID);
         // Don't re-throw - initialization failure is expected for expired tokens
       }
     }
@@ -151,8 +158,24 @@ export const useAuthStore = defineStore('auth', () => {
       // Log logout error but don't prevent user from being logged out locally
       console.warn("Logout API call failed:", err);
     } finally {
-      clearAuth(reason);
-      router.push("/login");
+      // Clear auth state synchronously so the UI updates immediately
+      lastLogoutReason.value = reason;
+      user.value = null;
+      accessToken.value = null;
+      refreshToken.value = null;
+      mfaTempToken.value = null;
+      error.value = null;
+      tokenStorage.clearTokens();
+      clearCache(reason);
+      clearAllCookies();
+
+      // Navigate to login immediately — don't block on IndexedDB cleanup
+      await router.push("/login");
+
+      // Do heavy IndexedDB cleanup in the background after navigation
+      clearAuth(reason).catch((err) => {
+        console.warn("Background cleanup failed:", err);
+      });
     }
   };
 
@@ -166,7 +189,7 @@ export const useAuthStore = defineStore('auth', () => {
       accessToken.value = response.accessToken;
       tokenStorage.setTokens(response.accessToken, refreshToken.value);
     } catch (err) {
-      clearAuth(LogoutReason.SESSION_EXPIRED);
+      await clearAuth(LogoutReason.SESSION_EXPIRED);
       throw err;
     }
   };
@@ -228,17 +251,17 @@ export const useAuthStore = defineStore('auth', () => {
 
     tokenStorage.setTokens(response.accessToken, response.refreshToken);
 
-    // Trigger offline data sync in background
-    syncAll().catch((err) => {
-      console.warn("Background sync failed:", err);
-    });
-
     // Redirect based on role
-    const redirectPath = getDashboardPathForRole(response.user.role);
+    const redirectPath = getDashboardPathForRole(
+      response.user.role,
+      response.user.marketerStatus,
+    );
     await router.push(redirectPath);
   };
 
-  const clearAuth = (reason: LogoutReason = LogoutReason.USER_INITIATED) => {
+  const clearAuth = async (
+    reason: LogoutReason = LogoutReason.USER_INITIATED,
+  ) => {
     // Track logout reason
     lastLogoutReason.value = reason;
 
@@ -250,19 +273,29 @@ export const useAuthStore = defineStore('auth', () => {
     error.value = null;
     tokenStorage.clearTokens();
 
-    // Clear cache based on logout reason
+    // Clear ALL browser storage completely
+    // This ensures no data remains on shared computers
     clearCache(reason);
+    clearAllCookies();
 
-    // Clear session cookies
-    clearSessionCookies();
-
-    // Clear offline data on logout
-    clearOfflineData().catch((err) => {
-      console.warn("Failed to clear offline data:", err);
-    });
+    // Clear IndexedDB (async)
+    try {
+      await clearIndexedDB();
+    } catch (err) {
+      console.warn("Failed to clear IndexedDB:", err);
+    }
   };
 
-  const getDashboardPathForRole = (role: AuthUser["role"]): string => {
+  const getDashboardPathForRole = (
+    role: AuthUser["role"],
+    marketerStatus?: AuthUser["marketerStatus"],
+  ): string => {
+    if (
+      (role === "SHOPPER" && isApprovedMarketerStatus(marketerStatus)) ||
+      role === "MARKETER"
+    ) {
+      return "/marketer/dashboard";
+    }
     switch (role) {
       case "ADMIN":
         return "/admin/dashboard";
@@ -270,6 +303,8 @@ export const useAuthStore = defineStore('auth', () => {
         return "/cashier/dashboard";
       case "SHOPPER":
         return "/shopper/dashboard";
+      case "MARKETER":
+        return "/marketer/dashboard";
       default:
         return "/dashboard";
     }
@@ -290,6 +325,8 @@ export const useAuthStore = defineStore('auth', () => {
     isAdmin,
     isCashier,
     isShopper,
+    isMarketer,
+    dashboardPath,
     hasPin,
     hasMfa,
 
@@ -307,4 +344,4 @@ export const useAuthStore = defineStore('auth', () => {
     disablePin,
     changePin,
   };
-})
+});

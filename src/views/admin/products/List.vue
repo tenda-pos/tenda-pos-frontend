@@ -12,6 +12,9 @@
           <router-link to="/admin/categories" class="bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center shadow-sm">
             <i class="ti ti-folder mr-2"></i> Categories
           </router-link>
+          <button @click="downloadExport" class="bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center shadow-sm" type="button">
+            <i class="ti ti-file-export mr-2"></i> Export
+          </button>
           <router-link to="/admin/products/bulk-import" class="bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-md text-sm font-medium transition-colors inline-flex items-center shadow-sm">
             <i class="ti ti-file-import mr-2"></i> Import
           </router-link>
@@ -64,11 +67,19 @@
         </div>
         <div class="flex items-center gap-2">
           <button
-            @click="showBulkStockModal = true"
+            @click="openBulkStockModal"
             class="px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50 inline-flex items-center gap-2"
           >
             <i class="ti ti-package"></i>
             Adjust Stock
+          </button>
+          <button
+            v-if="businessSettingsStore.allowBulkProductImageUpdate"
+            @click="openBulkImageModal"
+            class="px-3 py-2 bg-white text-gray-700 border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50 inline-flex items-center gap-2"
+          >
+            <i class="ti ti-photo-up"></i>
+            Update Image
           </button>
           <button
             @click="showBulkPriceModal = true"
@@ -96,6 +107,63 @@
 
       <!-- Products Table -->
       <div class="bg-white border border-gray-200 rounded-b-xl shadow-sm overflow-hidden">
+        <!-- Stock Value Summary -->
+        <div class="bg-gradient-to-r from-primary-50 to-blue-50 px-6 py-4 border-b border-gray-200">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <!-- Total Inventory Value -->
+            <div class="flex items-center gap-3">
+              <div class="bg-white rounded-lg p-2 shadow-sm">
+                <i class="ti ti-cash text-2xl text-primary-600"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600">Total Inventory Value</p>
+                <p v-if="loadingStockValue" class="text-lg font-bold text-gray-400">Loading...</p>
+                <p v-else-if="stockValue" class="text-xl font-bold text-gray-900">
+                  {{ formatCurrency(stockValue.totalValue) }}
+                </p>
+                <p v-else class="text-lg font-bold text-gray-400">—</p>
+              </div>
+            </div>
+
+            <!-- Unit Value -->
+            <div class="flex items-center gap-3" v-if="stockValue && stockValue.unitValue > 0">
+              <div class="bg-white rounded-lg p-2 shadow-sm">
+                <i class="ti ti-box-seam text-xl text-blue-600"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600">Unit Value</p>
+                <p class="text-lg font-semibold text-gray-700">{{ formatCurrency(stockValue.unitValue) }}</p>
+              </div>
+            </div>
+
+            <!-- Box Value -->
+            <div class="flex items-center gap-3" v-if="stockValue && stockValue.boxValue > 0">
+              <div class="bg-white rounded-lg p-2 shadow-sm">
+                <i class="ti ti-package text-xl text-green-600"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600">Box Value</p>
+                <p class="text-lg font-semibold text-gray-700">{{ formatCurrency(stockValue.boxValue) }}</p>
+              </div>
+            </div>
+
+            <!-- Cost Basis -->
+            <div v-if="stockValue && stockValue.totalCost > 0" class="flex items-center gap-3">
+              <div class="bg-white rounded-lg p-2 shadow-sm">
+                <i class="ti ti-calculator text-xl text-orange-600"></i>
+              </div>
+              <div>
+                <p class="text-sm text-gray-600">Cost Basis</p>
+                <p class="text-lg font-semibold text-gray-700">{{ formatCurrency(stockValue.totalCost) }}</p>
+                <div class="flex gap-2 text-xs text-gray-500 mt-1">
+                  <span>Units: {{ formatCurrency(stockValue.unitCost) }}</span>
+                  <span>Boxes: {{ formatCurrency(stockValue.boxCost) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="overflow-x-auto overflow-y-hidden">
           <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -154,7 +222,7 @@
                   <div class="flex items-center">
                     <div class="flex-shrink-0 h-10 w-10 bg-gray-100 rounded-lg overflow-hidden border border-gray-200">
                       <img
-                        :src="product.images?.[0]?.thumbnailUrl || product.images?.[0]?.url || getProductPlaceholder(product.name, defaultProductPlaceholderUrl)"
+                        :src="resolveAssetUrl(product.images?.[0]?.thumbnailUrl || product.images?.[0]?.url) || getProductPlaceholder(product.name, defaultProductPlaceholderUrl)"
                         :alt="product.name"
                         class="w-full h-full object-contain"
                       >
@@ -172,14 +240,31 @@
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                   {{ product.category?.name || 'Uncategorized' }}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                  {{ formatCurrency(product.price) }}
+                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                  <div v-if="product.unitPrice != null || product.boxPrice != null" class="space-y-0.5">
+                    <div v-if="product.unitPrice != null" class="flex items-center gap-1">
+                      <span class="text-[10px] px-1 py-0.5 bg-blue-100 text-blue-700 rounded font-medium">Unit</span>
+                      <span class="font-medium text-gray-900">{{ formatCurrency(product.unitPrice) }}</span>
+                    </div>
+                    <div v-if="product.boxPrice != null" class="flex items-center gap-1">
+                      <span class="text-[10px] px-1 py-0.5 bg-green-100 text-green-700 rounded font-medium">Box</span>
+                      <span class="font-medium text-gray-900">{{ formatCurrency(product.boxPrice) }}</span>
+                    </div>
+                    <div class="text-[10px] text-gray-400 mt-1">
+                      Legacy: {{ formatCurrency(product.price) }}
+                    </div>
+                  </div>
+                  <div v-else class="font-medium text-gray-900">
+                    {{ formatCurrency(product.price) }}
+                  </div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <div v-if="product.trackStock" class="flex flex-col">
+                  <div v-if="product.trackStock" class="flex flex-col gap-1">
                     <span class="text-sm text-gray-900 font-medium" :class="{'text-red-600': product.stockQuantity <= product.lowStockThreshold}">
-                      {{ product.stockQuantity }} units
+                      Primary: {{ product.stockQuantity }} {{ product.quantityType === 'BOX' ? 'boxes' : 'units' }}
                     </span>
+                    <span class="text-xs text-gray-500">Units: {{ product.unitStockQuantity ?? product.stockQuantity ?? 0 }}</span>
+                    <span class="text-xs text-gray-500">Boxes: {{ product.boxStockQuantity ?? 0 }}</span>
                     <span v-if="product.stockQuantity <= product.lowStockThreshold && product.stockQuantity > 0" class="text-xs text-amber-600">
                       Low stock
                     </span>
@@ -285,16 +370,17 @@
     <div v-if="showStockModal" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50">
       <div class="bg-white rounded-lg p-6 max-w-sm w-full mx-4">
         <h3 class="text-lg font-medium text-gray-900 mb-4">Adjust Stock: {{ selectedProduct?.name }}</h3>
-        <p class="text-sm text-gray-500 mb-4">Current Stock: <strong>{{ selectedProduct?.stockQuantity }}</strong></p>
+        <p class="text-sm text-gray-500 mb-2">Primary Stock: <strong>{{ selectedProduct?.stockQuantity }}</strong> {{ selectedProduct?.quantityType === 'BOX' ? 'boxes' : 'units' }}</p>
+        <p class="text-xs text-gray-500 mb-4">Units: {{ selectedProduct?.unitStockQuantity ?? selectedProduct?.stockQuantity ?? 0 }} | Boxes: {{ selectedProduct?.boxStockQuantity ?? 0 }}</p>
         
         <div class="mb-4">
-          <label class="block text-sm font-medium text-gray-700 mb-1">Adjustment (+/-)</label>
-          <input type="number" v-model="stockAdjustment" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500">
+          <label for="stock-adjustment" class="block text-sm font-medium text-gray-700 mb-1">Adjustment (+/- primary quantity)</label>
+          <input id="stock-adjustment" type="number" v-model="stockAdjustment" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500">
         </div>
         
         <div class="mb-4">
-          <label class="block text-sm font-medium text-gray-700 mb-1">Reason</label>
-          <select v-model="stockReason" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500">
+          <label for="stock-reason" class="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+          <select id="stock-reason" v-model="stockReason" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500">
             <option value="RESTOCK">Restock Delivery</option>
             <option value="CORRECTION">Inventory Correction</option>
             <option value="DAMAGE">Damaged Goods</option>
@@ -349,19 +435,69 @@
         
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Adjustment (+/-)</label>
-            <input
-              v-model.number="bulkStockAdjustment"
-              type="number"
+            <label for="bulk-stock-mode" class="block text-sm font-medium text-gray-700 mb-1">Mode</label>
+            <select
+              id="bulk-stock-mode"
+              v-model="bulkStockMode"
               class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
-              placeholder="e.g., +10 or -5"
-            />
-            <p class="mt-1 text-xs text-gray-500">Positive to increase, negative to decrease</p>
+            >
+              <option value="ADJUST">Adjust (+/-)</option>
+              <option value="RESET">Reset to zero</option>
+            </select>
           </div>
+
+          <template v-if="bulkStockMode === 'ADJUST'">
+            <div>
+              <label for="bulk-unit-adjustment" class="block text-sm font-medium text-gray-700 mb-1">Unit Adjustment (+/-)</label>
+              <input
+                id="bulk-unit-adjustment"
+                v-model.number="bulkUnitAdjustment"
+                type="number"
+                class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                placeholder="e.g., +10 or -5"
+              />
+            </div>
+
+            <div>
+              <label for="bulk-box-adjustment" class="block text-sm font-medium text-gray-700 mb-1">Box Adjustment (+/-)</label>
+              <input
+                id="bulk-box-adjustment"
+                v-model.number="bulkBoxAdjustment"
+                type="number"
+                class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+                placeholder="e.g., +3 or -2"
+              />
+            </div>
+            <p class="text-xs text-gray-500">You can adjust Unit only, Box only, or both.</p>
+          </template>
+
+          <template v-else>
+            <div class="space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
+              <p class="block text-sm font-medium text-gray-700">Reset targets</p>
+              <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input
+                  v-model="bulkResetUnit"
+                  type="checkbox"
+                  class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                />
+                Reset Unit stock to 0
+              </label>
+              <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input
+                  v-model="bulkResetBox"
+                  type="checkbox"
+                  class="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                />
+                Reset Box stock to 0
+              </label>
+              <p class="text-xs text-gray-500">Select one or both stock types to reset.</p>
+            </div>
+          </template>
           
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Reason (optional)</label>
+            <label for="bulk-stock-reason" class="block text-sm font-medium text-gray-700 mb-1">Reason (optional)</label>
             <input
+              id="bulk-stock-reason"
               v-model="bulkStockReason"
               type="text"
               class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
@@ -372,14 +508,14 @@
         
         <div class="flex justify-end gap-3 mt-6">
           <button
-            @click="showBulkStockModal = false"
+            @click="closeBulkStockModal"
             class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Cancel
           </button>
           <button
             @click="executeBulkStockAdjustment"
-            :disabled="bulkActionProcessing || bulkStockAdjustment === 0"
+            :disabled="bulkActionProcessing || !canSubmitBulkStockAction"
             class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700 disabled:opacity-50 flex items-center gap-2"
           >
             <i v-if="bulkActionProcessing" class="ti ti-loader-2 animate-spin"></i>
@@ -397,8 +533,9 @@
         
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Operation</label>
+            <label for="bulk-price-operation" class="block text-sm font-medium text-gray-700 mb-1">Operation</label>
             <select
+              id="bulk-price-operation"
               v-model="bulkPriceOperation"
               class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
             >
@@ -408,8 +545,9 @@
           </div>
           
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Adjustment Type</label>
+            <label for="bulk-price-type" class="block text-sm font-medium text-gray-700 mb-1">Adjustment Type</label>
             <select
+              id="bulk-price-type"
               v-model="bulkPriceType"
               class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
             >
@@ -419,8 +557,9 @@
           </div>
           
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Value</label>
+            <label for="bulk-price-value" class="block text-sm font-medium text-gray-700 mb-1">Value</label>
             <input
+              id="bulk-price-value"
               v-model.number="bulkPriceValue"
               type="number"
               step="0.01"
@@ -457,8 +596,9 @@
         <p class="text-sm text-gray-600 mb-4">Change category for {{ selectedProductIds.size }} selected product(s)</p>
         
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">New Category</label>
+          <label for="bulk-category" class="block text-sm font-medium text-gray-700 mb-1">New Category</label>
           <select
+            id="bulk-category"
             v-model="bulkCategoryId"
             class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
           >
@@ -521,6 +661,56 @@
       </div>
     </div>
 
+    <!-- Bulk Image Update Modal -->
+    <div v-if="showBulkImageModal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl shadow-lg max-w-md w-full p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Bulk Image Update</h3>
+        <p class="text-sm text-gray-600 mb-4">
+          Apply one generic image to {{ selectedProductIds.size }} selected product(s)
+        </p>
+
+        <div class="space-y-4">
+          <div>
+            <label for="bulk-image-file" class="block text-sm font-medium text-gray-700 mb-1">Image</label>
+            <input
+              id="bulk-image-file"
+              ref="bulkImageInputRef"
+              type="file"
+              accept="image/jpeg,image/jpg,image/png,image/webp"
+              class="w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
+              @change="onBulkImageSelected"
+            />
+            <p class="mt-1 text-xs text-gray-500">Supported: JPG, PNG, WebP (max 5MB)</p>
+          </div>
+
+          <div v-if="bulkImagePreviewUrl" class="rounded-lg border border-gray-200 p-3 bg-gray-50">
+            <img
+              :src="bulkImagePreviewUrl"
+              alt="Bulk preview"
+              class="w-full h-40 object-contain rounded"
+            />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 mt-6">
+          <button
+            @click="closeBulkImageModal"
+            class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Cancel
+          </button>
+          <button
+            @click="executeBulkImageUpdate"
+            :disabled="bulkActionProcessing || !bulkImageFile"
+            class="px-4 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700 disabled:opacity-50 flex items-center gap-2"
+          >
+            <i v-if="bulkActionProcessing" class="ti ti-loader-2 animate-spin"></i>
+            {{ bulkActionProcessing ? 'Applying...' : 'Apply Image' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
     <ToastContainer />
   </DashboardLayout>
 </template>
@@ -528,8 +718,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
-import { getProductPlaceholder } from '@/utils/placeholder'
+import { getProductPlaceholder, resolveAssetUrl } from '@/utils/placeholder'
 import { productsService } from '@/services/products'
+import { settingsService } from '@/services/settings'
 import type { Product, Category } from '@/types/product'
 import { useToast } from '@/composables/useToast'
 import ToastContainer from '@/components/ToastContainer.vue'
@@ -546,6 +737,15 @@ const defaultProductPlaceholderUrl = computed(
 const products = ref<Product[]>([])
 const categories = ref<Category[]>([])
 const loading = ref(true)
+const stockValue = ref<{
+  totalValue: number;
+  totalCost: number;
+  unitValue: number;
+  boxValue: number;
+  unitCost: number;
+  boxCost: number;
+} | null>(null)
+const loadingStockValue = ref(false)
 
 // Pagination & Filters
 const currentPage = ref(1)
@@ -570,15 +770,76 @@ const showBulkStockModal = ref(false)
 const showBulkPriceModal = ref(false)
 const showBulkDeleteModal = ref(false)
 const showBulkCategoryModal = ref(false)
+const showBulkImageModal = ref(false)
 
 // Bulk action form data
-const bulkStockAdjustment = ref(0)
+const bulkStockMode = ref<'ADJUST' | 'RESET'>('ADJUST')
+const bulkUnitAdjustment = ref(0)
+const bulkBoxAdjustment = ref(0)
+const bulkResetUnit = ref(false)
+const bulkResetBox = ref(false)
 const bulkStockReason = ref('')
 const bulkPriceType = ref<'fixed' | 'percentage'>('percentage')
 const bulkPriceOperation = ref<'increase' | 'decrease'>('increase')
 const bulkPriceValue = ref(0)
 const bulkCategoryId = ref<string | null>(null)
 const bulkActionProcessing = ref(false)
+const bulkImageInputRef = ref<HTMLInputElement | null>(null)
+const bulkImageFile = ref<File | null>(null)
+const bulkImagePreviewUrl = ref<string | null>(null)
+
+const canSubmitBulkStockAction = computed(() => {
+  if (bulkStockMode.value === 'ADJUST') {
+    return bulkUnitAdjustment.value !== 0 || bulkBoxAdjustment.value !== 0
+  }
+
+  return bulkResetUnit.value || bulkResetBox.value
+})
+
+const openBulkStockModal = () => {
+  bulkStockMode.value = 'ADJUST'
+  bulkUnitAdjustment.value = 0
+  bulkBoxAdjustment.value = 0
+  bulkResetUnit.value = false
+  bulkResetBox.value = false
+  bulkStockReason.value = ''
+  showBulkStockModal.value = true
+}
+
+const closeBulkStockModal = () => {
+  showBulkStockModal.value = false
+}
+
+const openBulkImageModal = () => {
+  bulkImageFile.value = null
+  bulkImagePreviewUrl.value = null
+  if (bulkImageInputRef.value) {
+    bulkImageInputRef.value.value = ''
+  }
+  showBulkImageModal.value = true
+}
+
+const closeBulkImageModal = () => {
+  showBulkImageModal.value = false
+  bulkImageFile.value = null
+  bulkImagePreviewUrl.value = null
+  if (bulkImageInputRef.value) {
+    bulkImageInputRef.value.value = ''
+  }
+}
+
+const onBulkImageSelected = (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0] ?? null
+  bulkImageFile.value = file
+
+  if (!file) {
+    bulkImagePreviewUrl.value = null
+    return
+  }
+
+  bulkImagePreviewUrl.value = URL.createObjectURL(file)
+}
 
 const debounceSearch = () => {
   clearTimeout(searchTimeout)
@@ -608,18 +869,68 @@ const fetchCategories = async () => {
   }
 }
 
+const fetchStockValue = async () => {
+  try {
+    loadingStockValue.value = true
+    // Use the same base URL resolution as ApiService
+    const apiBaseUrl = import.meta.env.VITE_API_URL || (() => {
+      const { protocol, hostname } = globalThis.location
+      if (hostname.startsWith('store.')) {
+        return `${protocol}//${hostname.replace('store.', 'api.')}/api/v1`
+      }
+      return `${protocol}//${hostname}:4000/api/v1`
+    })()
+    const response = await fetch(`${apiBaseUrl}/reports/inventory/value`, {
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+      },
+    })
+    if (response.ok) {
+      const contentType = response.headers.get('content-type')
+      if (contentType && contentType.includes('application/json')) {
+        const data = await response.json()
+        stockValue.value = data
+      } else {
+        const text = await response.text()
+        console.warn('Stock value endpoint returned non-JSON response:', {
+          status: response.status,
+          contentType,
+          body: text.substring(0, 200)
+        })
+      }
+    } else {
+      const text = await response.text()
+      console.warn('Stock value endpoint failed:', {
+        status: response.status,
+        statusText: response.statusText,
+        body: text.substring(0, 200)
+      })
+    }
+  } catch (error) {
+    console.error('Failed to fetch stock value:', error)
+  } finally {
+    loadingStockValue.value = false
+  }
+}
+
+const buildProductQuery = () => {
+  const query: any = {
+    page: currentPage.value,
+    limit: limit.value,
+    isActive: true,
+  }
+
+  if (searchQuery.value) query.search = searchQuery.value
+  if (categoryFilter.value) query.categoryId = categoryFilter.value
+  if (stockFilter.value !== '') query.inStock = stockFilter.value
+
+  return query
+}
+
 const fetchProducts = async () => {
   try {
     loading.value = true
-    const query: any = {
-      page: currentPage.value,
-      limit: limit.value,
-      isActive: true,
-    }
-    
-    if (searchQuery.value) query.search = searchQuery.value
-    if (categoryFilter.value) query.categoryId = categoryFilter.value
-    if (stockFilter.value !== '') query.inStock = stockFilter.value
+    const query = buildProductQuery()
 
     const response = await productsService.getProducts(query)
     products.value = response.data
@@ -629,6 +940,16 @@ const fetchProducts = async () => {
     console.error('Failed to fetch products:', error)
   } finally {
     loading.value = false
+  }
+}
+
+const downloadExport = async () => {
+  try {
+    await productsService.downloadExportCsv(buildProductQuery())
+    success('Product CSV export started')
+  } catch (error) {
+    console.error('Failed to export products:', error)
+    showError('Failed to export products')
   }
 }
 
@@ -652,6 +973,7 @@ const submitDelete = async () => {
     showDeleteModal.value = false
     productToDelete.value = null
   } catch (error) {
+    console.error('Failed to delete product:', error)
     showError('Failed to delete product. It may be linked to existing orders.')
   } finally {
     deleting.value = false
@@ -682,6 +1004,7 @@ const submitStockAdjustment = async () => {
     closeStockModal()
     await fetchProducts()
   } catch (error) {
+    console.error('Failed to update stock level:', error)
     showError('Failed to update stock level.')
   }
 }
@@ -708,13 +1031,17 @@ const clearSelection = () => {
 }
 
 const executeBulkStockAdjustment = async () => {
-  if (selectedProductIds.value.size === 0 || bulkStockAdjustment.value === 0) return
+  if (selectedProductIds.value.size === 0 || !canSubmitBulkStockAction.value) return
   
   bulkActionProcessing.value = true
   try {
     const result = await productsService.bulkAdjustStock({
       productIds: Array.from(selectedProductIds.value),
-      adjustment: bulkStockAdjustment.value,
+      mode: bulkStockMode.value,
+      unitAdjustment: bulkStockMode.value === 'ADJUST' ? bulkUnitAdjustment.value : undefined,
+      boxAdjustment: bulkStockMode.value === 'ADJUST' ? bulkBoxAdjustment.value : undefined,
+      resetUnit: bulkStockMode.value === 'RESET' ? bulkResetUnit.value : undefined,
+      resetBox: bulkStockMode.value === 'RESET' ? bulkResetBox.value : undefined,
       reason: bulkStockReason.value
     })
     
@@ -723,10 +1050,11 @@ const executeBulkStockAdjustment = async () => {
       showError(`Failed to adjust ${result.failed} product(s)`)
     }
     
-    showBulkStockModal.value = false
+    closeBulkStockModal()
     clearSelection()
     await fetchProducts()
   } catch (error) {
+    console.error('Failed to adjust stock:', error)
     showError('Failed to adjust stock')
   } finally {
     bulkActionProcessing.value = false
@@ -754,7 +1082,40 @@ const executeBulkPriceAdjustment = async () => {
     clearSelection()
     await fetchProducts()
   } catch (error) {
+    console.error('Failed to adjust prices:', error)
     showError('Failed to adjust prices')
+  } finally {
+    bulkActionProcessing.value = false
+  }
+}
+
+const executeBulkImageUpdate = async () => {
+  if (selectedProductIds.value.size === 0 || !bulkImageFile.value) return
+
+  bulkActionProcessing.value = true
+  try {
+    const uploaded = await settingsService.uploadSingleImage(bulkImageFile.value)
+    const result = await productsService.bulkUpdateImage({
+      productIds: Array.from(selectedProductIds.value),
+      image: {
+        url: uploaded.url,
+        filename: bulkImageFile.value.name,
+        mimeType: bulkImageFile.value.type || 'image/jpeg',
+        size: bulkImageFile.value.size,
+      },
+    })
+
+    success(`Image updated for ${result.success} product(s)`)
+    if (result.failed > 0) {
+      showError(`Failed to update image for ${result.failed} product(s)`)
+    }
+
+    closeBulkImageModal()
+    clearSelection()
+    await fetchProducts()
+  } catch (error) {
+    console.error('Failed to apply bulk image update:', error)
+    showError('Failed to apply bulk image update')
   } finally {
     bulkActionProcessing.value = false
   }
@@ -778,6 +1139,7 @@ const executeBulkDelete = async () => {
     clearSelection()
     await fetchProducts()
   } catch (error) {
+    console.error('Failed to delete products:', error)
     showError('Failed to delete products')
   } finally {
     bulkActionProcessing.value = false
@@ -803,6 +1165,7 @@ const executeBulkCategoryChange = async () => {
     clearSelection()
     await fetchProducts()
   } catch (error) {
+    console.error('Failed to change category:', error)
     showError('Failed to change category')
   } finally {
     bulkActionProcessing.value = false
@@ -813,5 +1176,6 @@ onMounted(() => {
   businessSettingsStore.fetchBusinessSettings()
   fetchCategories()
   fetchProducts()
+  fetchStockValue()
 })
 </script>

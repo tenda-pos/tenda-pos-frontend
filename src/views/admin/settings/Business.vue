@@ -145,6 +145,28 @@
                   </div>
                 </div>
               </div>
+
+              <div class="sm:col-span-2">
+                <div class="flex items-start justify-between rounded-lg border border-gray-200 p-4">
+                  <div class="pr-4">
+                    <label for="allow-bulk-product-image-update" class="text-sm font-medium text-gray-900">
+                      Enable Bulk Product Image Override
+                    </label>
+                    <p class="mt-1 text-sm text-gray-500">
+                      Show the bulk image action in Product Inventory so Admin can apply one generic image to selected products.
+                    </p>
+                  </div>
+                  <label for="allow-bulk-product-image-update" class="relative inline-flex items-center cursor-pointer">
+                    <input
+                      id="allow-bulk-product-image-update"
+                      v-model="form.allowBulkProductImageUpdate"
+                      type="checkbox"
+                      class="sr-only peer"
+                    />
+                    <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-blue-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:border-gray-300 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -229,6 +251,7 @@ const form = ref({
   receiptFooter: '',
   defaultProductPlaceholderUrl: null as string | null,
   vatPercentage: 0,
+  allowBulkProductImageUpdate: false,
 })
 
 const loading = ref(false)

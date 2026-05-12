@@ -1,5 +1,18 @@
 import { z } from 'zod';
 
+export enum QuantityType {
+  UNIT = "UNIT",
+  BOX = "BOX",
+}
+
+export const QuantityTypeLabels: Record<
+  QuantityType,
+  { singular: string; plural: string }
+> = {
+  [QuantityType.UNIT]: { singular: "Unit", plural: "Units" },
+  [QuantityType.BOX]: { singular: "Box", plural: "Boxes" },
+};
+
 export const BulkPriceSchema = z.object({
   quantity: z.number().min(1),
   price: z.number().min(0),
@@ -17,7 +30,10 @@ export const ProductSchema = z.object({
   image: z.string().url().optional(),
   isActive: z.boolean(),
   stockQuantity: z.number().min(0),
+  unitStockQuantity: z.number().min(0).default(0),
+  boxStockQuantity: z.number().min(0).default(0),
   lowStockThreshold: z.number().min(0),
+  quantityType: z.nativeEnum(QuantityType).default(QuantityType.BOX),
   bulkPrices: z.array(BulkPriceSchema),
   createdBy: z.string().uuid(),
   updatedBy: z.string().uuid(),
@@ -34,7 +50,10 @@ export const CreateProductDtoSchema = z.object({
   price: z.number().min(0),
   image: z.string().url().optional(),
   stockQuantity: z.number().min(0),
+  unitStockQuantity: z.number().min(0).default(0),
+  boxStockQuantity: z.number().min(0).default(0),
   lowStockThreshold: z.number().min(0),
+  quantityType: z.nativeEnum(QuantityType).default(QuantityType.BOX),
   isActive: z.boolean().default(true),
   bulkPrices: z.array(BulkPriceSchema).optional(),
 });

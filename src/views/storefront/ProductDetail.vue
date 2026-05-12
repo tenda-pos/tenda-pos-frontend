@@ -21,26 +21,23 @@
         <div class="space-y-4">
           <div class="aspect-square bg-gray-100 rounded-xl overflow-hidden">
             <img
-              v-if="product.images?.length"
-              :src="selectedImage || product.images[0].url"
+              :src="resolvedSelectedImage"
               :alt="product.name"
               class="w-full h-full object-cover"
+              @error="onMainImageError"
             >
-            <div v-else class="w-full h-full flex items-center justify-center text-gray-400">
-              <i class="ti ti-photo text-6xl"></i>
-            </div>
           </div>
 
           <!-- Thumbnail Gallery -->
-          <div v-if="product.images?.length > 1" class="flex gap-2 overflow-x-auto pb-2">
+          <div v-if="(product.images?.length || 0) > 1" class="flex gap-2 overflow-x-auto pb-2">
             <button
               v-for="(image, index) in product.images"
               :key="index"
-              @click="selectedImage = image.url"
+              @click="selectedImage = resolveAssetUrl(image.url) || fallbackImage"
               class="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 transition-colors"
-              :class="selectedImage === image.url ? 'border-primary-500' : 'border-gray-200 hover:border-gray-300'"
+              :class="selectedImage === (resolveAssetUrl(image.url) || fallbackImage) ? 'border-primary-500' : 'border-gray-200 hover:border-gray-300'"
             >
-              <img :src="image.thumbnailUrl || image.url" :alt="`${product.name} ${index + 1}`" class="w-full h-full object-cover">
+              <img :src="resolveAssetUrl(image.thumbnailUrl || image.url) || fallbackImage" :alt="`${product.name} ${index + 1}`" class="w-full h-full object-cover">
             </button>
           </div>
         </div>
@@ -129,34 +126,56 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import StorefrontLayout from '@/layouts/StorefrontLayout.vue'
 import { productsService, type Product } from '@/services/products'
 import { useCartStore } from '@/stores/cart'
 import { useCurrency } from '@/composables/useCurrency'
 import { useToast } from '@/composables/useToast'
+import { useBusinessSettingsStore } from '@/stores/businessSettings'
+import { getProductPlaceholder, resolveAssetUrl } from '@/utils/placeholder'
 
 const route = useRoute()
 const cartStore = useCartStore()
 const { formatCurrency } = useCurrency()
 const toast = useToast()
+const settingsStore = useBusinessSettingsStore()
 
 const product = ref<Product | null>(null)
 const loading = ref(true)
 const quantity = ref(1)
 const selectedImage = ref<string | null>(null)
 
+const fallbackImage = computed(() =>
+  getProductPlaceholder(product.value?.name, settingsStore.defaultProductPlaceholderUrl),
+)
+
+const resolvedSelectedImage = computed(() => {
+  const source = selectedImage.value || product.value?.images?.[0]?.url
+  return resolveAssetUrl(source) || fallbackImage.value
+})
+
+const onMainImageError = (event: Event) => {
+  const img = event.target as HTMLImageElement | null
+  if (!img) {
+    return
+  }
+
+  if (img.src !== fallbackImage.value) {
+    img.src = fallbackImage.value
+  }
+}
+
 const fetchProduct = async () => {
   try {
     loading.value = true
     const id = route.params.id as string
     product.value = await productsService.getProduct(id)
-    if (product.value?.images?.length) {
-      selectedImage.value = product.value.images[0].url
-    }
+    selectedImage.value = resolveAssetUrl(product.value?.images?.[0]?.url) || fallbackImage.value
   } catch (error) {
     console.error('Failed to fetch product:', error)
+    toast.error('Failed to load product')
     product.value = null
   } finally {
     loading.value = false
@@ -171,6 +190,7 @@ const handleAddToCart = async () => {
     toast.success(`Added ${quantity.value} to cart`)
     quantity.value = 1
   } catch (error) {
+    console.error('Failed to add to cart:', error)
     toast.error('Failed to add to cart')
   }
 }

@@ -34,11 +34,15 @@ const form = reactive<CreateProductDto & { images: ProductImage[]; categoryIds: 
   sku: '',
   barcode: '',
   price: 0,
+  unitPrice: undefined, // Price for individual units
+  boxPrice: undefined,   // Price for boxes
   costPrice: undefined,
   categoryId: null,
   isActive: true,
   trackStock: true,
   stockQuantity: 0,
+  unitStockQuantity: 0,
+  boxStockQuantity: 0,
   lowStockThreshold: 10,
   vatPercentage: undefined,
   vatExempt: false,
@@ -46,6 +50,7 @@ const form = reactive<CreateProductDto & { images: ProductImage[]; categoryIds: 
   images: [],
   categoryIds: [],
   bulkPrices: [],
+  quantityType: 'BOX',
 })
 
 const selectedCategories = computed(() =>
@@ -83,6 +88,8 @@ const loadProduct = async () => {
     form.sku = product.sku
     form.barcode = product.barcode || ''
     form.price = product.price
+    form.unitPrice = product.unitPrice ?? undefined
+    form.boxPrice = product.boxPrice ?? undefined
     form.costPrice = product.costPrice
     form.categoryId = product.categoryId || null
     form.categoryIds = product.categories?.map((category) => category.id)
@@ -90,12 +97,15 @@ const loadProduct = async () => {
     form.isActive = product.isActive
     form.trackStock = product.trackStock
     form.stockQuantity = product.stockQuantity
+    form.unitStockQuantity = product.unitStockQuantity ?? product.stockQuantity ?? 0
+    form.boxStockQuantity = product.boxStockQuantity ?? 0
     form.lowStockThreshold = product.lowStockThreshold
     form.vatPercentage = product.vatPercentage
     form.vatExempt = product.vatExempt || false
     form.vatRateType = product.vatRateType || 'STANDARD'
     form.images = product.images || []
     form.bulkPrices = product.bulkPrices || []
+    form.quantityType = product.quantityType || 'BOX'
 
     // Prefer persisted markup values, fallback to computed value for legacy records
     if (product.markupType && product.markupValue !== undefined) {
@@ -194,8 +204,21 @@ const validateForm = (): boolean => {
     errors.costPrice = 'Cost price cannot be higher than selling price'
   }
 
-  if (form.stockQuantity !== undefined && form.stockQuantity < 0) {
-    errors.stockQuantity = 'Stock quantity cannot be negative'
+  // Validate unit and box prices
+  if (form.unitPrice !== undefined && form.unitPrice !== null && form.unitPrice < 0) {
+    errors.unitPrice = 'Unit price cannot be negative'
+  }
+  
+  if (form.boxPrice !== undefined && form.boxPrice !== null && form.boxPrice < 0) {
+    errors.boxPrice = 'Box price cannot be negative'
+  }
+
+  if (form.unitStockQuantity !== undefined && form.unitStockQuantity < 0) {
+    errors.unitStockQuantity = 'Unit stock quantity cannot be negative'
+  }
+
+  if (form.boxStockQuantity !== undefined && form.boxStockQuantity < 0) {
+    errors.boxStockQuantity = 'Box stock quantity cannot be negative'
   }
 
   if (form.lowStockThreshold !== undefined && form.lowStockThreshold < 0) {
@@ -240,6 +263,8 @@ const saveProduct = async () => {
       sku: form.sku?.trim() || undefined,
       barcode: form.barcode?.trim() || undefined,
       price: Number(form.price),
+      unitPrice: form.unitPrice === undefined ? undefined : Number(form.unitPrice),
+      boxPrice: form.boxPrice === undefined ? undefined : Number(form.boxPrice),
       costPrice: form.costPrice === undefined ? undefined : Number(form.costPrice),
       markupType: markupType.value,
       markupValue: Number((markupValue.value || 0).toFixed(2)),
@@ -247,13 +272,16 @@ const saveProduct = async () => {
       categoryIds: [...form.categoryIds],
       isActive: form.isActive,
       trackStock: form.trackStock,
-      stockQuantity: Number(form.stockQuantity || 0),
+      stockQuantity: Number(form.quantityType === 'BOX' ? form.boxStockQuantity || 0 : form.unitStockQuantity || 0),
+      unitStockQuantity: Number(form.unitStockQuantity || 0),
+      boxStockQuantity: Number(form.boxStockQuantity || 0),
       lowStockThreshold: Number(form.lowStockThreshold || 10),
       vatPercentage: form.vatPercentage === undefined ? undefined : Number(form.vatPercentage),
       vatExempt: form.vatExempt,
       vatRateType: form.vatRateType,
       images: form.images,
       bulkPrices: form.bulkPrices,
+      quantityType: form.quantityType,
     }
 
     if (isEditMode.value && productId.value) {
@@ -486,38 +514,91 @@ onMounted(() => {
                 <p v-if="errors.costPrice" class="mt-1 text-sm text-red-600">{{ errors.costPrice }}</p>
               </div>
 
-              <!-- Markup -->
-              <div>
-                <label for="markup-value" class="block text-sm font-medium text-gray-700 mb-1">Markup</label>
-                <div class="flex gap-2">
-                  <select v-model="markupType" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
-                    <option value="percentage">%</option>
-                    <option value="fixed">$</option>
-                  </select>
-                  <input
-                    id="markup-value"
-                    v-model.number="markupValue"
-                    type="number"
-                    min="0"
-                    :step="0.01"
-                    class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                    placeholder="0"
-                    @input="calculatePriceFromMarkup"
-                  />
-                </div>
-                <div class="mt-2 flex items-start gap-2">
-                  <i class="ti ti-info-circle text-blue-500 text-sm mt-0.5"></i>
-                  <div class="text-xs text-gray-600">
-                    <span v-if="settingsStore.markupCalculationMode === 'cost_based'" class="font-medium text-blue-600">Cost-Based Mode:</span>
-                    <span v-else-if="settingsStore.markupCalculationMode === 'price_based'" class="font-medium text-purple-600">Price-Based Mode:</span>
-                    <span v-else class="font-medium text-green-600">Flexible Mode:</span>
-                    
-                    <span v-if="settingsStore.markupCalculationMode === 'cost_based'"> Markup requires cost price. Calculated from cost.</span>
-                    <span v-else-if="settingsStore.markupCalculationMode === 'price_based'"> Markup calculated from current selling price.</span>
-                    <span v-else> Uses cost price when available, otherwise uses selling price.</span>
-                  </div>
-                </div>
-              </div>
+               <!-- Markup -->
+               <div>
+                 <label for="markup-value" class="block text-sm font-medium text-gray-700 mb-1">Markup</label>
+                 <div class="flex gap-2">
+                   <select v-model="markupType" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                     <option value="percentage">%</option>
+                     <option value="fixed">$</option>
+                   </select>
+                   <input
+                     id="markup-value"
+                     v-model.number="markupValue"
+                     type="number"
+                     min="0"
+                     :step="0.01"
+                     class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                     placeholder="0"
+                     @input="calculatePriceFromMarkup"
+                   />
+                 </div>
+                 <div class="mt-2 flex items-start gap-2">
+                   <i class="ti ti-info-circle text-blue-500 text-sm mt-0.5"></i>
+                   <div class="text-xs text-gray-600">
+                     <span v-if="settingsStore.markupCalculationMode === 'cost_based'" class="font-medium text-blue-600">Cost-Based Mode:</span>
+                     <span v-else-if="settingsStore.markupCalculationMode === 'price_based'" class="font-medium text-purple-600">Price-Based Mode:</span>
+                     <span v-else class="font-medium text-green-600">Flexible Mode:</span>
+                     
+                     <span v-if="settingsStore.markupCalculationMode === 'cost_based'"> Markup requires cost price. Calculated from cost.</span>
+                     <span v-else-if="settingsStore.markupCalculationMode === 'price_based'"> Markup calculated from current selling price.</span>
+                     <span v-else> Uses cost price when available, otherwise uses selling price.</span>
+                   </div>
+                 </div>
+               </div>
+
+               <!-- Unit & Box Prices -->
+               <div class="md:col-span-3">
+                 <label for="unit-box-prices" class="block text-sm font-medium text-gray-700 mb-2">
+                   Dual Pricing (Unit/Box)
+                 </label>
+                 <p class="text-xs text-gray-500 mb-3">
+                   Enter separate prices for individual units and boxes. Leave empty to use the main selling price.
+                 </p>
+                 <div class="grid grid-cols-2 gap-4">
+                   <!-- Unit Price -->
+                   <div>
+                     <label for="unit-price" class="block text-xs font-medium text-gray-600 mb-1">
+                       Unit Price
+                     </label>
+                     <div class="relative">
+                       <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">$</span>
+                       <input
+                         id="unit-price"
+                         v-model.number="form.unitPrice"
+                         type="number"
+                         min="0"
+                         step="0.01"
+                         class="w-full pl-7 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm"
+                         :class="{ 'border-red-300': errors.unitPrice }"
+                         placeholder="Same as selling price"
+                       />
+                     </div>
+                     <p v-if="errors.unitPrice" class="mt-1 text-xs text-red-600">{{ errors.unitPrice }}</p>
+                   </div>
+
+                   <!-- Box Price -->
+                   <div>
+                     <label for="box-price" class="block text-xs font-medium text-gray-600 mb-1">
+                       Box Price
+                     </label>
+                     <div class="relative">
+                       <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs">$</span>
+                       <input
+                         id="box-price"
+                         v-model.number="form.boxPrice"
+                         type="number"
+                         min="0"
+                         step="0.01"
+                         class="w-full pl-7 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm"
+                         :class="{ 'border-red-300': errors.boxPrice }"
+                         placeholder="Same as selling price"
+                       />
+                     </div>
+                     <p v-if="errors.boxPrice" class="mt-1 text-xs text-red-600">{{ errors.boxPrice }}</p>
+                   </div>
+                 </div>
+               </div>
             </div>
 
             <!-- VAT Configuration -->
@@ -766,20 +847,52 @@ onMounted(() => {
                 </label>
               </div>
 
-              <!-- Stock Quantity -->
+              <!-- Quantity Type -->
               <div>
-                <label for="current-stock" class="block text-sm font-medium text-gray-700 mb-1">Current Stock</label>
+                <label for="quantity-type" class="block text-sm font-medium text-gray-700 mb-1">Quantity Type</label>
+                <select
+                  id="quantity-type"
+                  v-model="form.quantityType"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                >
+                  <option value="UNIT">Unit (Individual items)</option>
+                  <option value="BOX">Box (Packaged items)</option>
+                </select>
+                <p class="mt-1 text-xs text-gray-500">
+                  {{ form.quantityType === 'BOX' ? 'Primary tracked selling quantity is boxes, but you can still store unit stock separately.' : 'Primary tracked selling quantity is units, but you can still store box stock separately.' }}
+                </p>
+              </div>
+
+              <!-- Unit Stock Quantity -->
+              <div>
+                <label for="unit-stock" class="block text-sm font-medium text-gray-700 mb-1">Unit Stock</label>
                 <input
-                  id="current-stock"
-                  v-model.number="form.stockQuantity"
+                  id="unit-stock"
+                  v-model.number="form.unitStockQuantity"
                   type="number"
                   min="0"
                   class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                  :class="{ 'border-red-300': errors.stockQuantity, 'bg-gray-100': !form.trackStock }"
+                  :class="{ 'border-red-300': errors.unitStockQuantity, 'bg-gray-100': !form.trackStock }"
                   :disabled="!form.trackStock"
                   placeholder="0"
                 />
-                <p v-if="errors.stockQuantity" class="mt-1 text-sm text-red-600">{{ errors.stockQuantity }}</p>
+                <p v-if="errors.unitStockQuantity" class="mt-1 text-sm text-red-600">{{ errors.unitStockQuantity }}</p>
+              </div>
+
+              <!-- Box Stock Quantity -->
+              <div>
+                <label for="box-stock" class="block text-sm font-medium text-gray-700 mb-1">Box Stock</label>
+                <input
+                  id="box-stock"
+                  v-model.number="form.boxStockQuantity"
+                  type="number"
+                  min="0"
+                  class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  :class="{ 'border-red-300': errors.boxStockQuantity, 'bg-gray-100': !form.trackStock }"
+                  :disabled="!form.trackStock"
+                  placeholder="0"
+                />
+                <p v-if="errors.boxStockQuantity" class="mt-1 text-sm text-red-600">{{ errors.boxStockQuantity }}</p>
               </div>
 
               <!-- Low Stock Alert -->

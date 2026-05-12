@@ -1,26 +1,30 @@
-import { apiService } from './api'
-import type { CreateUserDto, UpdateUserDto, UserQueryDto } from '@/types/user.types'
-import type { AuthUser } from '@/types/auth.types'
+import { apiService } from "./api";
+import type {
+  CreateUserDto,
+  UpdateUserDto,
+  UserQueryDto,
+} from "@/types/user.types";
+import type { AuthUser } from "@/types/auth.types";
 
 export interface PaginatedUsers {
-  data: AuthUser[]
+  data: AuthUser[];
   meta: {
-    total: number
-    page: number
-    limit: number
-    totalPages: number
-  }
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
 }
 
 export interface UserStats {
-  total: number
-  active: number
-  locked: number
+  total: number;
+  active: number;
+  locked: number;
   byRole: {
-    ADMIN: number
-    CASHIER: number
-    SHOPPER: number
-  }
+    ADMIN: number;
+    CASHIER: number;
+    SHOPPER: number;
+  };
 }
 
 export class UsersService {
@@ -44,10 +48,14 @@ export class UsersService {
   }
 
   async createCustomer(data: {
-    username: string;
+    firstName: string;
+    lastName: string;
     email: string;
+    phone?: string;
+    tinNumber?: string;
+    vrn?: string;
   }): Promise<{ message: string }> {
-    return apiService.post("/users/customers", data);
+    return apiService.post("/users/create-customer", data);
   }
 
   async createShopper(data: {
@@ -64,6 +72,7 @@ export class UsersService {
     email: string;
     phone?: string;
     tinNumber?: string;
+    vrn?: string;
   }): Promise<AuthUser> {
     return apiService.post("/users/shoppers", data);
   }
@@ -74,6 +83,7 @@ export class UsersService {
     email: string;
     phone: string;
     tinNumber?: string;
+    vrn?: string;
   }): Promise<{
     id: string;
     username: string;
@@ -90,6 +100,14 @@ export class UsersService {
     return apiService.get("/users/shoppers/search", { params: query });
   }
 
+  async searchUsers(query: {
+    q: string;
+    role?: "ADMIN" | "CASHIER" | "SHOPPER" | "MARKETER";
+    limit?: number;
+  }): Promise<AuthUser[]> {
+    return apiService.get("/users/search", { params: query });
+  }
+
   async updateShopper(
     id: string,
     data: {
@@ -97,6 +115,8 @@ export class UsersService {
       lastName?: string;
       email?: string;
       phone?: string | null;
+      tinNumber?: string | null;
+      vrn?: string | null;
     },
   ): Promise<{ message: string }> {
     return apiService.patch(`/users/shoppers/${id}`, data);
@@ -131,4 +151,4 @@ export class UsersService {
   }
 }
 
-export const usersService = new UsersService()
+export const usersService = new UsersService();

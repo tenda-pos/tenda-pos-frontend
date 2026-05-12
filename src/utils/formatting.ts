@@ -78,7 +78,9 @@ export const formatDuration = (seconds: number): string => {
 // Phone number formatting
 export const formatPhoneNumber = (phone: string): string => {
   // Remove all non-numeric characters
-  const cleaned = phone.replace(/\D/g, '');
+  const cleaned = Array.from(phone)
+    .filter((char) => /\d/.test(char))
+    .join("");
   
   // Format based on length
   if (cleaned.length === 10) {
@@ -98,13 +100,20 @@ export const truncateText = (text: string, maxLength: number, suffix: string = '
 
 // Capitalize words
 export const capitalizeWords = (str: string): string => {
-  return str.replace(/\b\w/g, (char) => char.toUpperCase());
+  return str
+    .split(" ")
+    .map((word) =>
+      word.length > 0
+        ? `${word.charAt(0).toUpperCase()}${word.slice(1)}`
+        : word,
+    )
+    .join(" ");
 };
 
 // Generate receipt number
 export const generateReceiptNumber = (orderId: string): string => {
   const date = new Date();
-  const dateStr = date.toISOString().slice(0, 10).replace(/-/g, '');
+  const dateStr = date.toISOString().slice(0, 10).split("-").join("");
   const orderSuffix = orderId.slice(-6).toUpperCase();
   return `RCP-${dateStr}-${orderSuffix}`;
 };

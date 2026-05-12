@@ -11,18 +11,34 @@ const { success, error: showError } = useToast()
 
 // Available product fields for mapping
 const productFields = [
+  { value: 'id', label: 'Product ID', required: false },
   { value: 'name', label: 'Product Name *', required: true },
   { value: 'description', label: 'Description', required: false },
   { value: 'sku', label: 'SKU', required: false },
   { value: 'barcode', label: 'Barcode', required: false },
   { value: 'price', label: 'Price *', required: true },
+  { value: 'unitPrice', label: 'Unit Price', required: false },
+  { value: 'boxPrice', label: 'Box Price', required: false },
   { value: 'costPrice', label: 'Cost Price', required: false },
-  { value: 'stockQuantity', label: 'Stock Quantity', required: false },
+  { value: 'markupType', label: 'Markup Type', required: false },
+  { value: 'markupValue', label: 'Markup Value', required: false },
+  { value: 'quantityType', label: 'Quantity Type', required: false },
+  { value: 'stockQuantity', label: 'Primary Stock Quantity', required: false },
+  { value: 'unitStockQuantity', label: 'Unit Stock Quantity', required: false },
+  { value: 'boxStockQuantity', label: 'Box Stock Quantity', required: false },
   { value: 'lowStockThreshold', label: 'Low Stock Threshold', required: false },
   { value: 'trackStock', label: 'Track Stock', required: false },
   { value: 'isActive', label: 'Is Active', required: false },
+  { value: 'vatPercentage', label: 'VAT Percentage', required: false },
+  { value: 'vatExempt', label: 'VAT Exempt', required: false },
+  { value: 'vatRateType', label: 'VAT Rate Type', required: false },
   { value: 'categoryName', label: 'Category Name', required: false },
   { value: 'categoryId', label: 'Category ID', required: false },
+  { value: 'categoryIds', label: 'Category IDs', required: false },
+  { value: 'bulkPricesJson', label: 'Bulk Prices JSON', required: false },
+  { value: 'imagesJson', label: 'Images JSON', required: false },
+  { value: 'createdAt', label: 'Created At', required: false },
+  { value: 'updatedAt', label: 'Updated At', required: false },
 ]
 
 // State
@@ -257,7 +273,7 @@ const finishImport = () => {
               <div class="flex-1">
                 <h3 class="font-medium text-gray-900 mb-1">Need a template?</h3>
                 <p class="text-sm text-gray-600 mb-3">
-                  Download our sample CSV file to see the required format and column structure.
+                  Download the latest sample CSV file to see the full round-trip format, including pricing, VAT, stock, categories, images, and bulk-price metadata.
                 </p>
                 <button
                   @click="downloadSample"

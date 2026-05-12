@@ -1,37 +1,21 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue'
-import { RouterView } from 'vue-router'
-import PWAUpdatePrompt from '@/components/PWAUpdatePrompt.vue'
-import FullPageLoader from '@/components/FullPageLoader.vue'
-import OfflineModeIndicator from '@/components/OfflineModeIndicator.vue'
-import { useFullPageLoader } from '@/composables/useFullPageLoader'
-import { useSyncManager } from '@/composables/useSyncManager'
-import { useBusinessSettingsStore } from '@/stores/businessSettings'
-import { useAuthStore } from '@/stores/auth'
+import { onMounted } from "vue";
+import { RouterView } from "vue-router";
+import FullPageLoader from "@/components/FullPageLoader.vue";
+import { useFullPageLoader } from "@/composables/useFullPageLoader";
+import { useBusinessSettingsStore } from "@/stores/businessSettings";
 
-const { isLoading, loadingMessage } = useFullPageLoader()
-const businessSettingsStore = useBusinessSettingsStore()
-const authStore = useAuthStore()
-const { startPeriodicSync, stopPeriodicSync } = useSyncManager()
+const { isLoading, loadingMessage } = useFullPageLoader();
+const businessSettingsStore = useBusinessSettingsStore();
 
 // Load business settings on app mount for branding
 onMounted(() => {
-  businessSettingsStore.fetchSettings()
-  
-  if (authStore.isAuthenticated) {
-    startPeriodicSync()
-  }
-})
-
-onUnmounted(() => {
-  stopPeriodicSync()
-})
+  businessSettingsStore.fetchSettings();
+});
 </script>
 
 <template>
-  <OfflineModeIndicator />
   <RouterView />
-  <PWAUpdatePrompt />
   <FullPageLoader v-if="isLoading" :message="loadingMessage" />
 </template>
 

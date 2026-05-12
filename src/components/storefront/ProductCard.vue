@@ -4,14 +4,11 @@
     <router-link :to="`/store/product/${product.id}`" class="block">
       <div class="aspect-square bg-gray-100 relative overflow-hidden">
         <img
-          v-if="product.images?.length"
-          :src="product.images[0].thumbnailUrl || product.images[0].url"
+          :src="productImageSrc"
           :alt="product.name"
           class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          @error="onImageError"
         >
-        <div v-else class="w-full h-full flex items-center justify-center text-gray-400">
-          <i class="ti ti-photo text-4xl"></i>
-        </div>
 
         <!-- Out of stock overlay -->
         <div
@@ -67,10 +64,13 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { Product } from '@/services/products'
 import { useCurrency } from '@/composables/useCurrency'
+import { useBusinessSettingsStore } from '@/stores/businessSettings'
+import { getProductPlaceholder, resolveAssetUrl } from '@/utils/placeholder'
 
-defineProps<{
+const props = defineProps<{
   product: Product
 }>()
 
@@ -79,4 +79,25 @@ defineEmits<{
 }>()
 
 const { formatCurrency } = useCurrency()
+const settingsStore = useBusinessSettingsStore()
+
+const productFallbackImage = computed(() =>
+  getProductPlaceholder(props.product.name, settingsStore.defaultProductPlaceholderUrl),
+)
+
+const productImageSrc = computed(() => {
+  const source = props.product.images?.[0]?.thumbnailUrl || props.product.images?.[0]?.url
+  return resolveAssetUrl(source) || productFallbackImage.value
+})
+
+const onImageError = (event: Event) => {
+  const img = event.target as HTMLImageElement | null
+  if (!img) {
+    return
+  }
+
+  if (img.src !== productFallbackImage.value) {
+    img.src = productFallbackImage.value
+  }
+}
 </script>

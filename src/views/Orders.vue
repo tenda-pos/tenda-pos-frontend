@@ -205,7 +205,9 @@
           </div>
 
           <!-- Actions -->
-          <div class="mt-6 flex justify-end gap-3">
+          <div class="mt-6 flex flex-wrap justify-end gap-3">
+            <button @click="handlePrintReceipt(selectedOrder)" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">Print Receipt</button>
+            <button @click="handleDownloadReceipt(selectedOrder)" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">Download Receipt</button>
             <button @click="closeDetailModal" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">Close</button>
             <button v-if="selectedOrder.status === 'PENDING'" @click="confirmOrderAction(selectedOrder); closeDetailModal()" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">Confirm Order</button>
             <button v-if="selectedOrder.status === 'CONFIRMED'" @click="completeOrderAction(selectedOrder); closeDetailModal()" class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700">Complete Order</button>
@@ -240,10 +242,14 @@
 import { ref, computed, onMounted } from 'vue'
 import DashboardLayout from '@/layouts/DashboardLayout.vue'
 import { ordersService, type Order, type OrderStatus, type OrderStats } from '@/services/orders'
+import { paymentService } from '@/services/payment'
 import { useAuthStore } from '@/stores/auth'
 import { useCurrency } from '@/composables/useCurrency'
+import { useBusinessSettingsStore } from '@/stores/businessSettings'
+import { downloadReceipt, printReceipt } from '@/utils/receipt'
 
 const authStore = useAuthStore()
+const settingsStore = useBusinessSettingsStore()
 const isAdmin = computed(() => authStore.user?.role === 'ADMIN')
 const { formatCurrency } = useCurrency()
 
@@ -254,6 +260,13 @@ const stats = ref<OrderStats>({
   totalOrders: 0,
   totalRevenue: 0,
   averageOrderValue: 0,
+  completedOrders: 0,
+  totalCost: 0,
+  totalProfit: 0,
+  profitMargin: 0,
+  profitLossStatus: 'BREAK_EVEN',
+  cancellationRate: 0,
+  refundRate: 0,
   ordersByStatus: { PENDING: 0, CONFIRMED: 0, COMPLETED: 0, CANCELLED: 0, REFUNDED: 0 },
   topProducts: []
 })
@@ -275,6 +288,13 @@ const showDetailModal = ref(false)
 const selectedOrder = ref<Order | null>(null)
 const showRefundModal = ref(false)
 const refundReason = ref('')
+
+const toLocalDateInputValue = (date: Date): string => {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
 
 // Fetch orders
 const fetchOrders = async () => {
@@ -306,9 +326,8 @@ const fetchOrders = async () => {
 const fetchStats = async () => {
   if (!isAdmin.value) return
   try {
-    const today = new Date()
-    const dateFromStr = today.toISOString().split('T')[0]
-    stats.value = await ordersService.getOrderStats(dateFromStr)
+    const today = toLocalDateInputValue(new Date())
+    stats.value = await ordersService.getOrderStats(today, today)
   } catch (error) {
     console.error('Failed to fetch order stats:', error)
   }
@@ -404,6 +423,32 @@ const closeDetailModal = () => {
   selectedOrder.value = null
 }
 
+const handlePrintReceipt = (order: Order) => {
+  printReceipt({
+    order,
+    paymentMethodName: paymentService.getPaymentMethodName(order.paymentMethod as any),
+    formatCurrency,
+    businessName: settingsStore.businessName,
+    businessAddress: settingsStore.businessAddress,
+    businessLogo: settingsStore.businessLogoUrl,
+    receiptFooter: settingsStore.receiptFooter,
+    receiptPaperSize: settingsStore.receiptPaperSize,
+  })
+}
+
+const handleDownloadReceipt = (order: Order) => {
+  downloadReceipt({
+    order,
+    paymentMethodName: paymentService.getPaymentMethodName(order.paymentMethod as any),
+    formatCurrency,
+    businessName: settingsStore.businessName,
+    businessAddress: settingsStore.businessAddress,
+    businessLogo: settingsStore.businessLogoUrl,
+    receiptFooter: settingsStore.receiptFooter,
+    receiptPaperSize: settingsStore.receiptPaperSize,
+  })
+}
+
 // Helpers
 const formatDate = (dateStr: string, full = false) => {
   const date = new Date(dateStr)
@@ -432,6 +477,7 @@ const getStatusClasses = (status: OrderStatus) => {
 }
 
 onMounted(() => {
+  settingsStore.fetchBusinessSettings()
   fetchOrders()
   fetchStats()
 })
